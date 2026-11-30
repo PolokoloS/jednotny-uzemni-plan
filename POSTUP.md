@@ -4,6 +4,12 @@ Paměť pro přerušení a komprimaci kontextu. Po pokynu „pokračuj“ přeč
 
 Zadání (29. 10. 2026, přednáška): Fáze 1 pokrytí (všech 14 krajských měst, všechna sídla ORP, co nejvíc obcí), Fáze 2 zážitek na předvedení. Na konci jeden PR `prace` → `main`, odkaz na náhled, merge až na „nasaď“.
 
+## Ukázka pro investory (30. 11. 2026, větev `demo-investori`)
+
+- Mapová služba NGÚP (`mapy.gov.cz/server/rest/services/UPD/DUP_HLV`) od nasazení nové verze portálu (2. a 3. 11. 2026) neběží („not started“) a služba `UPD/DUP` chce token. Portál NGÚP ji načítá přes vlastní proxy, tu nepoužíváme (obcházela by přihlášení).
+- Appka při startu službu jedním dotazem ověří. Když neodpovídá, vynechá ji bez chybových hlášek, obce z NGÚP ukáže z dat krajů (nejsou v nich díry) a karta jinak pošle na dokumenty s poznámkou, že je služba státu mimo provoz.
+- Ukázka při první návštěvě je v Lounech (jednotný standard v ÚAP Ústeckého kraje, nová čtvrť na západě města, přes 80 ha nových ploch pro rodinné domy). Velká blikající šipka s bublinou „Klikněte sem“ ukazuje na plochu, tlačítko prohlídky pulzuje. Příklady a prohlídka jsou taky v Lounech, smoke test místo Liberce testuje Louny.
+
 ## Hotovo
 
 - [x] Drobnosti v `main` se `[skip netlify]`: PR #1 mergnutý, týdenní kontrola zdrojů zrušená, Postup práce v CLAUDE.md, issue #2 zavřené.

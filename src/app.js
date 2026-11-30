@@ -20,7 +20,7 @@
     rasterMinZoom: 13.05,
     coverageMaxZoom: 13.4,
     cardMinZoom: 11.5,
-    showcase: { lon: 15.090024, lat: 50.749004, z: 16.3 },
+    showcase: { lon: 13.784554, lat: 50.353199, z: 16.3 },
     // veřejná adresa pro QR kód (náhled i lokální soubor vedou sem)
     publicHost: 'venerable-custard-504746.netlify.app',
     publicUrl: 'https://venerable-custard-504746.netlify.app/'
@@ -43,6 +43,7 @@
   const SUP_ALL = new Set(SUP_EXTRA);
   Object.values(SUP).forEach(a => a.forEach(id => SUP_ALL.add(id)));
 
+  let demoOn = false;   // šipka ukázky při první návštěvě (viz showDemo)
   const S = { intent: null, plan: false, base: 'map', sel: null, layers: { up: true, parcels: true, radon: false, nature: false, flood: false, regional: true } };
 
   // ---------------------------------------------------------------------------
@@ -186,6 +187,23 @@
 
   const esri = new ol.format.EsriJSON();
   let upErrorAt = 0;
+  // Mapová služba NGÚP od nasazení nové verze portálu (listopad 2026) neběží nebo chce přihlášení (token).
+  // Při startu se ověří jedním dotazem: když neodpovídá, appka ji vynechá bez chybových hlášek,
+  // obce z ní ukáže z dat krajů, kde je mají, a karta jinak pošle na dokumenty.
+  // (dotaz až po startu mapy: skript JSONP spuštěný před událostí load by ji při výpadku držel)
+  let NGUP_DOWN = false, ngupProbe = null;
+  function probeNgup() {
+    return ngupProbe || (ngupProbe = jsonp(CFG.ngup + 'DUP_HLV/MapServer?f=json', 8000).then(() => false, () => true).then(down => {
+      NGUP_DOWN = down;
+      if (down) {
+        upRaster.setVisible(false); upLayer.setVisible(false);
+        regionalLayers.forEach(l => l.changed());
+        updatePerObec();
+      }
+      return down;
+    }));
+  }
+  const inNgup = kod => COVMAP.has(kod) && !NGUP_DOWN;
   function supersededFor(extent) {
     const e4 = ol.proj.transformExtent(extent, 'EPSG:3857', 'EPSG:4326');
     const ids = [];
@@ -258,6 +276,7 @@
         + '&geometryType=esriGeometryEnvelope&inSR=3857&outSR=3857&spatialRel=esriSpatialRelIntersects'
         + '&maxAllowableOffset=0.8&geometryPrecision=1&orderByFields=objectid&resultRecordCount=2000';
       track((async () => {
+        if (await probeNgup()) { success([]); return; }
         const feats = [];
         for (let off = 0, guard = 0; guard < 8; guard++) {
           const d = await jsonp(url + '&resultOffset=' + off);
@@ -276,7 +295,7 @@
         // výřez zkusit znovu až po chvíli: hned by se dotaz při výpadku opakoval pořád dokola (a ukazatel načítání nezmizel)
         setTimeout(() => upSource.removeLoadedExtent(extent), 20000);
         failure();
-        if (Date.now() - upErrorAt > 20000) { upErrorAt = Date.now(); toast('Server s územními plány (NGÚP) teď neodpovídá. Posuňte mapu nebo to zkuste za chvíli.'); }
+        if (!NGUP_DOWN && Date.now() - upErrorAt > 20000) { upErrorAt = Date.now(); toast('Server s územními plány (NGÚP) teď neodpovídá. Posuňte mapu nebo to zkuste za chvíli.'); }
       });
     }
   });
@@ -428,7 +447,7 @@
     if (!K) { ctx.rect(0, 0, 0, 0); ctx.clip(); ensureRegional(L.cfg); return; }
     const vx = e.frameState.extent;
     drawRings(e, ctx, K.rings);
-    L.holes.forEach(kod => { const o = OBEC_RINGS.get(kod); if (o && o.rings.length && ol.extent.intersects(o.box, vx)) drawRings(e, ctx, o.rings); });
+    L.holes.forEach(kod => { if (NGUP_DOWN && COVMAP.has(kod)) return; const o = OBEC_RINGS.get(kod); if (o && o.rings.length && ol.extent.intersects(o.box, vx)) drawRings(e, ctx, o.rings); });
     ctx.clip('evenodd');
   }
   async function fetchObecRings(codes) {
@@ -616,7 +635,7 @@
       if (token !== perObecToken) return;
       const c = view.getCenter();
       const obce = (d.features || []).map(f => ({ kod: +f.attributes.kod, nazev: f.attributes.nazev, okres: String(f.attributes.okres), rings: (f.geometry && f.geometry.rings) || [] }))
-        .filter(o => o.rings.length && !COVMAP.has(o.kod) && !REGIONAL.some(c => c.obec === o.kod))
+        .filter(o => o.rings.length && !inNgup(o.kod) && !REGIONAL.some(c => c.obec === o.kod))
         .map(o => { const b = ringsBox(o.rings); o.box = b; o.dist = Math.hypot((b[0] + b[2]) / 2 - c[0], (b[1] + b[3]) / 2 - c[1]); return o; })
         .sort((a, b) => a.dist - b.dist).slice(0, 24);
       const want = new Set();
@@ -1223,7 +1242,8 @@
     const z = view.getZoom();
     let msg = '';
     const so = S.sel && S.sel.obec;
-    if (S.covMap) msg = 'Barvy ukazují, odkud mapa zná plán obce. Klikněte na obec a otevře se její karta.';
+    if (demoOn) msg = '';
+    else if (S.covMap) msg = 'Barvy ukazují, odkud mapa zná plán obce. Klikněte na obec a otevře se její karta.';
     else if (so && (so[9] === 'd' || so[9] === 'x') && z >= CFG.rasterMinZoom - 0.4)
       msg = so[9] === 'x' ? `Obec ${so[10]} nemá územní plán v evidenci, v mapě proto žádný není.` : `Plán obce ${so[10]} v mapě zatím nemáme. Karta ukáže, kde ho najdete.`;
     else if (z < CFG.rasterMinZoom - 0.4) msg = 'Modré čtverečky jsou obce s jednotnými daty. Přibližte si obec nebo ji vyhledejte.';
@@ -1233,6 +1253,7 @@
         ? (regionalCfgsInView().some(c => c.layers.some(L => L.std || L.kind === 'arcgisVector')) ? 'Plány s typem plochy jsou přebarvené podle režimu, ostatní plány jsou šedě.' : 'Tady jednotná data nejsou, režim mapu nepřebarví. Šedě je plán obce z dat kraje.')
         : (() => {
           const cs = regionalCfgsInView();
+          if (cs.some(c => c.layers.some(L => L.std || (L.vector && L.vector.codes === 'std')))) return 'Plán obce v jednotném standardu z dat kraje. Klikněte na plochu a uvidíte, co se tu smí postavit.';
           const kde = cs.every(c => c.pdf) ? 'Výkres z PDF obce.' : cs.every(c => c.obec) ? 'Plán z dat města.'
             : cs.every(c => !c.obec && !c.only && !c.layers.some(L => L.obce)) ? 'Plán obce z dat kraje.' : 'Plány obcí z dat krajů, ORP a měst.';
           return kde + ' Jednotná data tu zatím nejsou.';
@@ -1270,6 +1291,7 @@
   function selectAt(coord, opts) {
     opts = opts || {};
     const token = ++selToken;
+    hideDemo();
     const sel = S.sel = { coord, ll: ol.proj.toLonLat(coord), sample: !!opts.sample, outlined: false };
     selSource.clear(); hoverSource.clear();
     const pin = new ol.Feature(new ol.geom.Point(coord)); pin.set('kind', 'pin'); selSource.addFeature(pin);
@@ -1283,7 +1305,7 @@
       const R = sel.ruian && !sel.ruian.error ? sel.ruian : null;
       sel.obec = R && R.obec ? obecRec(R.obec.kod) : null;
       if (S.sel === sel) updateHint();
-      const cfg = R && R.kraj && !(R.obec && COVMAP.has(+R.obec.kod)) ? regionalCfgFor(R.kraj.kod, R.obec && R.obec.kod) : null;
+      const cfg = R && R.kraj && !(R.obec && inNgup(+R.obec.kod)) ? regionalCfgFor(R.kraj.kod, R.obec && R.obec.kod) : null;
       if (!cfg) { sel.regional = { none: true }; return; }
       return identifyRegional(coord, cfg, R).then(r => {
         sel.regional = r;
@@ -1318,6 +1340,7 @@
       + '&geometry=' + encodeURIComponent(JSON.stringify({ x: +x.toFixed(2), y: +y.toFixed(2) })) + (extra || '');
   };
   async function identifyNgup(coord) {
+    if (await probeNgup()) throw new Error('NGÚP mimo provoz');
     const base = CFG.ngup + 'DUP/MapServer/identify?';
     const [poly, line] = await Promise.all([
       jsonp(base + pointQuery(coord, 100, '&tolerance=1&returnFieldName=true&returnUnformattedValues=true&layers=all:1,2,3,4,5,6,8,10,11,12,13,14,15,16')),
@@ -1497,11 +1520,11 @@
     const ob = sel.ruian && !sel.ruian.error && sel.ruian.obec ? +sel.ruian.obec.kod : null;
     const reg = !!(sel.regional && sel.regional.cfg);
     if (N && N.error) {
-      if (ob && COVMAP.has(ob)) return 'error';
+      if (ob && inNgup(ob)) return 'error';
       if (sel.regional === undefined) return null;
-      return reg ? 'regional' : 'error';
+      return reg ? 'regional' : NGUP_DOWN ? false : 'error';
     }
-    if (N && ob && COVMAP.has(ob)) return 'obec';
+    if (N && ob && inNgup(ob)) return 'obec';
     if (!N || !sel.ruian || sel.regional === undefined) return null;
     // obec, kterou data kraje podle ověření (scripts/pokryti.py) nepokrývají: bez nálezu v bodě je to obec bez dat
     // (týká se jen krajských mozaik; záznam města nebo výkres obce, který obec výslovně uvádí, platí vždy)
@@ -1823,7 +1846,8 @@
         html += `<p>Obec ${esc(obecName)} má platný ${esc(P.nazev.replace(/^Územní plán/, 'územní plán'))}${P.ucinnost ? `, účinný od ${esc(P.ucinnost)}` : ''}.`
           + (P.zmen ? ` Od té doby ${plural(P.zmen, 'vyšla', 'vyšly', 'vyšlo')} ${P.zmen} ${plural(P.zmen, 'změna', 'změny', 'změn')}${P.posledni ? `, poslední účinná od ${esc(P.posledni)}` : ''}.` : '')
           + (P.porizuje ? ' Obec teď pořizuje nový plán nebo další změnu.' : '')
-          + ` V mapě ho zatím nemáme, výkresy a textovou část najdete v dokumentech:</p>`;
+          + (NGUP_DOWN && sel.obec && sel.obec[9] === 'n' ? ' Plán je v jednotných datech státu, jejich mapová služba je ale teď mimo provoz. Výkresy a textovou část najdete v dokumentech:</p>'
+            : ` V mapě ho zatím nemáme, výkresy a textovou část najdete v dokumentech:</p>`);
       } else {
         html += `<p>Obec ${esc(obecName)} zatím nemá územní plán v datech, která umíme zobrazit. Platný plán i s výkresy najdete tady:</p>`;
       }
@@ -1842,7 +1866,7 @@
   }
   function renderCard() {
     const sel = S.sel; if (!sel) return;
-    const strip = sel.sample ? `<div class="sample-strip"><span><b>Ukázka z Liberce.</b> Nová čtvrť, kterou územní plán teprve chystá. Klikněte kamkoli do mapy nebo najděte svou adresu.</span><button class="link-btn" data-act="intro">Jak to funguje</button></div>` : '';
+    const strip = sel.sample ? `<div class="sample-strip"><span><b>Ukázka z Loun.</b> Nová čtvrť na západě města, kterou územní plán teprve chystá. Klikněte kamkoli do mapy nebo najděte svou adresu.</span><button class="link-btn" data-act="intro">Jak to funguje</button></div>` : '';
     const cov = coverageOf(sel);
     const pl = plochaOf(sel);
     const regPl = cov === 'regional' && pl && pl.regional;
@@ -2033,7 +2057,7 @@
   pop.addEventListener('change', e => {
     const t = e.target;
     if (t.name === 'base') { S.base = t.value; applyBase(); writeHash(); }
-    if (t.id === 'lyUp') { S.layers.up = t.checked; upLayer.setVisible(t.checked); upRaster.setVisible(t.checked); updateHint(); }
+    if (t.id === 'lyUp') { S.layers.up = t.checked; upLayer.setVisible(t.checked && !NGUP_DOWN); upRaster.setVisible(t.checked && !NGUP_DOWN); updateHint(); }
     if (t.id === 'lyRegional') { S.layers.regional = t.checked; updateRegionalVisibility(); updateHint(); scheduleLegend(); }
     if (t.id === 'lyParcels') { S.layers.parcels = t.checked; parcelLayer.setVisible(t.checked); }
     if (t.id === 'lyRadon') { S.layers.radon = t.checked; radonLayer.setVisible(t.checked); scheduleLegend(); }
@@ -2152,11 +2176,11 @@
   // Úvod, seznam obcí, dialogy
   // ---------------------------------------------------------------------------
   // Příklady na kliknutí: to nejlepší, co mapa umí (stejná místa používá i prohlídka)
-  const P0 = [15.090024, 50.749004], P1 = [15.0905, 50.7505];
+  const P0 = [CFG.showcase.lon, CFG.showcase.lat], P1 = [13.7830, 50.3520];
   function resetModes() { setSwipe(false); setCovMap(false); if (S.intent !== null) setIntent(null); if (S.plan) setPlan(false); }
   function setPlan(v) { S.plan = !!v; if (S.plan) S.intent = null; syncModeUI(); restyle(); renderLegend(); writeHash(); updateHint(); }
   const EXAMPLES = [
-    { t: 'Co se smí na pozemku', s: 'Liberec: nová čtvrť a rozluštěný kód plánu', go: () => { centerOn(ol.proj.fromLonLat(P0), 16.3); selectAt(ol.proj.fromLonLat(P0)); } },
+    { t: 'Co se smí na pozemku', s: 'Louny: nová čtvrť, kterou plán teprve chystá', go: () => { centerOn(ol.proj.fromLonLat(P0), 16.3); selectAt(ol.proj.fromLonLat(P0), { sample: true }); } },
     { t: 'Kde postavit rodinný dům', s: 'Mapa přebarvená podle záměru', go: () => { clearSelection(); flyTo(ol.proj.fromLonLat(P1), 14.6, 600); setIntent(0); } },
     { t: 'Co obec chystá', s: 'Plochy, které zatím stojí jen v plánu', go: () => { clearSelection(); flyTo(ol.proj.fromLonLat(P1), 14.6, 600); setPlan(true); } },
     { t: 'Dnes a podle plánu', s: 'Letecký snímek proti plánu', go: () => { clearSelection(); flyTo(ol.proj.fromLonLat(P1), 16.2, 600); setSwipe(true); } },
@@ -2165,6 +2189,17 @@
     { t: 'Kde mapa plán zná', s: 'Obce podle zdroje dat', go: () => setCovMap(true, true) },
     { t: 'Prohlídka pro prezentaci', s: 'Sedm kroků, ovládání šipkami', tour: true, go: () => tourGo(0) }
   ];
+  // Ukázka pro první návštěvu: velká blikající šipka nad plochou v nové čtvrti Loun a bublina, kam kliknout
+  const demoEl = $('#demoPoint');
+  const demoOverlay = new ol.Overlay({ element: demoEl, positioning: 'bottom-center', offset: [0, -2], stopEvent: true });
+  map.addOverlay(demoOverlay);
+  function showDemo() { demoOn = true; demoEl.hidden = false; demoOverlay.setPosition(ol.proj.fromLonLat(P0)); $('#tourBtn').classList.add('attn'); updateHint(); }
+  function hideDemo() { if (!demoOn) return; demoOn = false; demoEl.hidden = true; demoOverlay.setPosition(undefined); $('#tourBtn').classList.remove('attn'); updateHint(); }
+  // (prvky přes demoEl: overlay je přesune do mapy, která ještě nemusí být ve stránce)
+  const demoGo = () => { const c = ol.proj.fromLonLat(P0); centerOn(c, 16.3); selectAt(c, { sample: true }); };
+  demoEl.querySelector('#demoGo').addEventListener('click', demoGo);
+  demoEl.querySelector('#demoArrow').addEventListener('click', demoGo);
+  demoEl.querySelector('#demoTour').addEventListener('click', () => { hideDemo(); tourGo(0); });
   EXAMPLES.forEach(ex => {
     const b = document.createElement('button');
     b.className = 'example'; b.innerHTML = `<b>${esc(ex.t)}</b><small>${esc(ex.s)}</small>`;
@@ -2351,11 +2386,11 @@
     { t: 'Územní plány obcí z celé republiky', x: () => `Každá obec má vlastní územní plán. Stát ho sbírá v jednotné podobě, kraje a města ve vlastních mapách. Tady jsou pohromadě: barva ukazuje, odkud mapa zná plán které obce.`,
       go: () => { setSwipe(false); setIntent(null); clearSelection(); setCovMap(true, true); } },
     { t: 'Klik na pozemek řekne, co se tu smí', x: () => 'Karta převede plochu z územního plánu do lidské řeči: k čemu slouží, co se tu typicky smí postavit a na co si dát pozor.',
-      go: () => { setCovMap(false); setSwipe(false); setIntent(null); centerOn(lonlat(15.090024, 50.749004), 16.3); selectAt(lonlat(15.090024, 50.749004)); } },
+      go: () => { setCovMap(false); setSwipe(false); setIntent(null); centerOn(ol.proj.fromLonLat(P0), 16.3); selectAt(ol.proj.fromLonLat(P0), { sample: true }); } },
     { t: 'Chci postavit rodinný dům', x: () => 'Režim přebarví mapu podle záměru: zeleně tam, kde rodinný dům typicky jde, šrafou tam, kde záleží na podmínkách.',
-      go: () => { setCovMap(false); setSwipe(false); clearSelection(); flyTo(lonlat(15.0905, 50.7505), 14.6, 700); setIntent(0); } },
+      go: () => { setCovMap(false); setSwipe(false); clearSelection(); flyTo(ol.proj.fromLonLat(P1), 14.6, 700); setIntent(0); } },
     { t: 'Dnes a podle plánu', x: () => 'Vlevo letecký snímek, vpravo plán. Na dnešních polích plán počítá s novými domy. Předěl jde táhnout.',
-      go: () => { setCovMap(false); setIntent(null); clearSelection(); flyTo(lonlat(15.0905, 50.7505), 16.2, 700); setSwipe(true); } },
+      go: () => { setCovMap(false); setIntent(null); clearSelection(); flyTo(ol.proj.fromLonLat(P1), 16.2, 700); setSwipe(true); } },
     { t: 'Nový plán Hradce Králové', x: () => 'V Hradci Králové platí od 13. 3. 2026 nový územní plán. Mapa ukazuje jeho hlavní výkres přímo ze serveru města.',
       go: () => { setSwipe(false); setCovMap(false); setIntent(null); centerOn(lonlat(15.83272, 50.20918), 16.2); selectAt(lonlat(15.83272, 50.20918)); } },
     { t: 'Kde plán v mapě zatím není', x: () => 'U obcí, jejichž plán v mapě zatím není, karta řekne, jestli obec platný plán má, a pošle vás rovnou na jeho dokumenty.',
@@ -2365,6 +2400,7 @@
   ];
   let tourI = -1;
   function tourGo(i) {
+    hideDemo();
     tourI = Math.max(0, Math.min(TOUR.length - 1, i));
     const s = TOUR[tourI];
     $('#tour').hidden = false; $('#app').classList.add('tour-on');
@@ -2494,7 +2530,7 @@
   // Start
   // ---------------------------------------------------------------------------
   function start() {
-    loadObce();
+    loadObce(); probeNgup();
     const h = readHash();
     hashLock = true;
     if (h) {
@@ -2508,12 +2544,13 @@
       if (h.pokryti) setCovMap(true, !h.view);
       updateRegionalVisibility();
     } else {
-      // první návštěva: barevný plán Liberce a úvod s příklady (kartu otevře klik nebo příklad)
+      // první návštěva: barevný plán Loun, úvod s příklady a blikající šipka nad ukázkou (kartu otevře klik na ni)
       const c = ol.proj.fromLonLat([CFG.showcase.lon, CFG.showcase.lat]);
       requestAnimationFrame(() => {
-        centerOn(c, 14.4, false);
+        centerOn(c, 15, false);
         hashLock = false;
         updateRegionalVisibility();
+        showDemo();
       });
     }
     hashLock = false;
