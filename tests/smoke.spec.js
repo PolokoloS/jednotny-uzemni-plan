@@ -3,7 +3,8 @@
 const { test, expect } = require('@playwright/test');
 
 const PLACES = [
-  { name: 'Liberec, jednotná data NGÚP', hash: 'mapa=16.30/50.74900/15.08640&bod=50.749004,15.090024', title: /Bydlení/ },
+  // NGÚP od listopadu 2026 bez přihlášení neodpovídá, ukázka jednotného standardu je proto z dat kraje
+  { name: 'Louny, jednotný standard v datech kraje', hash: 'mapa=16.30/50.35320/13.78455&bod=50.353199,13.784554', title: /Rodinné domy/ },
   { name: 'Jihlava, data Kraje Vysočina', hash: 'mapa=15.40/49.39610/15.59110&bod=49.396100,15.591100', title: /Centrum města/ },
   { name: 'Okříšky, krajský jednotný standard', hash: 'mapa=15.30/49.24530/15.76970&bod=49.245300,15.769700', title: /Venkovské bydlení/ },
   { name: 'Písek, ÚAP Jihočeského kraje', hash: 'mapa=15.40/49.30900/14.14700&bod=49.309000,14.147000', title: /Veřejné prostranství/ },
