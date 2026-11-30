@@ -43,6 +43,7 @@
   const SUP_ALL = new Set(SUP_EXTRA);
   Object.values(SUP).forEach(a => a.forEach(id => SUP_ALL.add(id)));
 
+  let demoOn = false;   // šipka ukázky při první návštěvě (viz showDemo)
   const S = { intent: null, plan: false, base: 'map', sel: null, layers: { up: true, parcels: true, radon: false, nature: false, flood: false, regional: true } };
 
   // ---------------------------------------------------------------------------
@@ -1241,7 +1242,8 @@
     const z = view.getZoom();
     let msg = '';
     const so = S.sel && S.sel.obec;
-    if (S.covMap) msg = 'Barvy ukazují, odkud mapa zná plán obce. Klikněte na obec a otevře se její karta.';
+    if (demoOn) msg = '';
+    else if (S.covMap) msg = 'Barvy ukazují, odkud mapa zná plán obce. Klikněte na obec a otevře se její karta.';
     else if (so && (so[9] === 'd' || so[9] === 'x') && z >= CFG.rasterMinZoom - 0.4)
       msg = so[9] === 'x' ? `Obec ${so[10]} nemá územní plán v evidenci, v mapě proto žádný není.` : `Plán obce ${so[10]} v mapě zatím nemáme. Karta ukáže, kde ho najdete.`;
     else if (z < CFG.rasterMinZoom - 0.4) msg = 'Modré čtverečky jsou obce s jednotnými daty. Přibližte si obec nebo ji vyhledejte.';
@@ -1251,6 +1253,7 @@
         ? (regionalCfgsInView().some(c => c.layers.some(L => L.std || L.kind === 'arcgisVector')) ? 'Plány s typem plochy jsou přebarvené podle režimu, ostatní plány jsou šedě.' : 'Tady jednotná data nejsou, režim mapu nepřebarví. Šedě je plán obce z dat kraje.')
         : (() => {
           const cs = regionalCfgsInView();
+          if (cs.some(c => c.layers.some(L => L.std || (L.vector && L.vector.codes === 'std')))) return 'Plán obce v jednotném standardu z dat kraje. Klikněte na plochu a uvidíte, co se tu smí postavit.';
           const kde = cs.every(c => c.pdf) ? 'Výkres z PDF obce.' : cs.every(c => c.obec) ? 'Plán z dat města.'
             : cs.every(c => !c.obec && !c.only && !c.layers.some(L => L.obce)) ? 'Plán obce z dat kraje.' : 'Plány obcí z dat krajů, ORP a měst.';
           return kde + ' Jednotná data tu zatím nejsou.';
@@ -2190,11 +2193,13 @@
   const demoEl = $('#demoPoint');
   const demoOverlay = new ol.Overlay({ element: demoEl, positioning: 'bottom-center', offset: [0, -2], stopEvent: true });
   map.addOverlay(demoOverlay);
-  function showDemo() { demoEl.hidden = false; demoOverlay.setPosition(ol.proj.fromLonLat(P0)); $('#tourBtn').classList.add('attn'); }
-  function hideDemo() { if (demoEl.hidden) return; demoEl.hidden = true; demoOverlay.setPosition(undefined); $('#tourBtn').classList.remove('attn'); }
-  $('#demoGo').addEventListener('click', () => { const c = ol.proj.fromLonLat(P0); centerOn(c, 16.3); selectAt(c, { sample: true }); });
-  $('#demoArrow').addEventListener('click', () => $('#demoGo').click());
-  $('#demoTour').addEventListener('click', () => { hideDemo(); tourGo(0); });
+  function showDemo() { demoOn = true; demoEl.hidden = false; demoOverlay.setPosition(ol.proj.fromLonLat(P0)); $('#tourBtn').classList.add('attn'); updateHint(); }
+  function hideDemo() { if (!demoOn) return; demoOn = false; demoEl.hidden = true; demoOverlay.setPosition(undefined); $('#tourBtn').classList.remove('attn'); updateHint(); }
+  // (prvky přes demoEl: overlay je přesune do mapy, která ještě nemusí být ve stránce)
+  const demoGo = () => { const c = ol.proj.fromLonLat(P0); centerOn(c, 16.3); selectAt(c, { sample: true }); };
+  demoEl.querySelector('#demoGo').addEventListener('click', demoGo);
+  demoEl.querySelector('#demoArrow').addEventListener('click', demoGo);
+  demoEl.querySelector('#demoTour').addEventListener('click', () => { hideDemo(); tourGo(0); });
   EXAMPLES.forEach(ex => {
     const b = document.createElement('button');
     b.className = 'example'; b.innerHTML = `<b>${esc(ex.t)}</b><small>${esc(ex.s)}</small>`;
