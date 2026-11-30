@@ -1298,7 +1298,7 @@
     outlineSelected();
     showCard(); renderCard(); writeHash();
     const done = () => { if (token === selToken) renderCard(); };
-    track(identifyNgup(coord)).then(r => { sel.ngup = processNgup(r); }, e => { sel.ngup = { error: e }; }).then(done);
+    track(identifyNgup(coord)).then(r => { sel.ngup = processNgup(r); }, e => { sel.ngup = { error: e }; NGUP_DOWN = true; }).then(done);
     const ruianP = track(identifyRuian(coord)).then(r => { sel.ruian = processRuian(r); }, e => { sel.ruian = { error: e }; });
     ruianP.then(done);
     ruianP.then(() => Promise.race([loadObce(), new Promise(r => setTimeout(r, 4000))])).then(() => {
@@ -1520,9 +1520,9 @@
     const ob = sel.ruian && !sel.ruian.error && sel.ruian.obec ? +sel.ruian.obec.kod : null;
     const reg = !!(sel.regional && sel.regional.cfg);
     if (N && N.error) {
-      if (ob && inNgup(ob)) return 'error';
+      // NGÚP neodpověděl: karta nehlásí chybu, ukáže data kraje, nebo stav plánu a dokumenty
       if (sel.regional === undefined) return null;
-      return reg ? 'regional' : NGUP_DOWN ? false : 'error';
+      return reg ? 'regional' : false;
     }
     if (N && ob && inNgup(ob)) return 'obec';
     if (!N || !sel.ruian || sel.regional === undefined) return null;
@@ -2422,6 +2422,8 @@
   }
   function tourEnd() { tourI = -1; $('#tour').hidden = true; $('#app').classList.remove('tour-on'); if ($('#qrDlg').open) $('#qrDlg').close(); }
   $('#tourBtn').addEventListener('click', () => tourGo(0));
+  // velké tlačítko ukázky vpravo dole: spustí prohlídku, po prvním kliknutí přestane blikat
+  $('#demoBtn').addEventListener('click', e => { e.currentTarget.classList.remove('attn'); tourGo(0); });
   $('#tourNext').addEventListener('click', () => (tourI >= TOUR.length - 1 ? tourEnd() : tourGo(tourI + 1)));
   $('#tourPrev').addEventListener('click', () => tourGo(tourI - 1));
   $('#tourClose').addEventListener('click', tourEnd);
