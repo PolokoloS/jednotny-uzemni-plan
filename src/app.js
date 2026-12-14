@@ -1951,6 +1951,43 @@
     const terms = R.obec.nazev + (R.okres ? ` (Okres ${R.okres.nazev})` : '');
     return `${CFG.ngupDocs}?p_p_id=${pid}&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&${pre}territoryCode=${encodeURIComponent(R.obec.kod)}&${pre}territoryParamName=codeMunicipality&${pre}searchTerms=${encodeURIComponent(terms)}`;
   }
+  // Aktuálnost zdroje: o jakou verzi plánu jde, k jakému datu jsou data a co k tomu říká evidence NGÚP
+  const parseCz = t => { const m = /(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})/.exec(String(t || '')); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+  function currencyBlock(sel, cov) {
+    const P = planInfo(sel), rows = [], notes = [];
+    let verze = null, datum = null, datumLabel = 'Data k';
+    if (cov === 'regional') {
+      const r = sel.regional, cfg = r.cfg, d = r.doc || {};
+      verze = cfg.pdf ? cfg.pdf.verze : (d.title && d.title !== d.doc ? d.title : null) || d.doc || (cfg.obec ? cfg.name : null);
+      if (d.date) { datum = d.date; datumLabel = d.dateLabel || 'Data k'; }
+      if (!verze && cfg.versionNote) notes.push(['info', cfg.versionNote]);
+      if (cfg.kraj === 35 && !cfg.pdf)
+        notes.push(['warn', 'Data Jihočeského kraje nemusí obsahovat poslední změnu územního plánu, kraj je doplňuje se zpožděním. Platné znění ověřte v dokumentaci obce.']);
+    } else {
+      verze = P ? P.nazev + (P.ucinnost ? `, účinný od ${P.ucinnost}` : '') : null;
+      if (OBCE && OBCE.stavUP) datum = OBCE.stavUP.split('-').reverse().map(Number).join('. ');
+      datumLabel = 'Evidence NGÚP k';
+    }
+    rows.push(['Verze plánu', verze ? esc(verze) : '<span class="muted">zdroj verzi neuvádí</span>']);
+    rows.push([esc(datumLabel), datum ? esc(datum) : '<span class="muted">zdroj datum neuvádí</span>']);
+    if (P && P.stav === 'p' && cov === 'regional') {
+      rows.push(['Evidence NGÚP', esc(P.nazev) + (P.ucinnost ? `, účinný od ${esc(P.ucinnost)}` : '')
+        + (P.zmen ? `, ${P.zmen} ${plural(P.zmen, 'změna', 'změny', 'změn')}${P.posledni ? `, poslední účinná od ${esc(P.posledni)}` : ''}` : '')]);
+      // evidence zná novější změnu, než jakou verzi zdroj uvádí
+      const ev = parseCz(P.posledni) || parseCz(P.ucinnost), src = parseCz(verze) || parseCz(datum);
+      if (ev && src && ev - src > 86400000)
+        notes.push(['warn', `Evidence NGÚP uvádí změnu účinnou od ${P.posledni || P.ucinnost}, tedy novější, než je verze v mapě. Mapa ji možná ještě nemá, platné znění ověřte v dokumentaci obce.`]);
+    }
+    return `<dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`
+      + (notes.length ? `<ul class="flags" style="margin:8px 0">${notes.map(([c, t]) => `<li class="${c}"><span>${esc(t)}</span></li>`).join('')}</ul>` : '');
+  }
+  // odkazy na platnou dokumentaci: NGÚP (všechny vydané dokumenty), web obce, portál kraje
+  function docButtons(sel, R, kraj, primary) {
+    const P = planInfo(sel);
+    return `<div class="actions"><a class="btn${primary ? ' primary' : ''}" href="${esc(ngupDocsUrl(R))}" target="_blank" rel="noopener">Platná dokumentace obce (NGÚP)</a>`
+      + (P && P.web ? `<a class="btn" href="${esc(P.web)}" target="_blank" rel="noopener">Web obce</a>` : '')
+      + (kraj ? `<a class="btn" href="${esc(kraj.url)}" target="_blank" rel="noopener">${esc(kraj.label)}</a>` : '') + '</div>';
+  }
   function sourceSec(sel) {
     const cov = coverageOf(sel);
     const R = sel.ruian && !sel.ruian.error ? sel.ruian : null;
@@ -1960,11 +1997,14 @@
     if (cov === true || cov === 'obec') {
       const pl = plochaOf(sel);
       html += `<p>Územní plán obce ${esc(obecName)} v jednotném standardu z Národního geoportálu územního plánování (MMR).</p>`;
+      html += currencyBlock(sel, cov);
       html += `<p>Přesné podmínky (výšku, zastavěnost, co je přípustné) najdete v textové části územního plánu obce.</p>`;
-      html += `<div class="actions"><a class="btn primary" href="${esc(ngupDocsUrl(R))}" target="_blank" rel="noopener">Textová část a výkresy ÚP</a>${kraj ? `<a class="btn" href="${esc(kraj.url)}" target="_blank" rel="noopener">${esc(kraj.label)}</a>` : ''}</div>`;
+      html += docButtons(sel, R, kraj, true);
     } else if (cov === 'regional') {
-      html += `<p>Data pocházejí ${esc(sel.regional.cfg.from)}. Tyto mapové podklady jsou informativní, závazná je vydaná dokumentace obce. Najdete ji tady:</p>`;
-      html += `<div class="actions"><a class="btn" href="${esc(ngupDocsUrl(R))}" target="_blank" rel="noopener">Dokumenty obce v Národním geoportálu</a>${kraj ? `<a class="btn" href="${esc(kraj.url)}" target="_blank" rel="noopener">${esc(kraj.label)}</a>` : ''}</div>`;
+      html += `<p>Data pocházejí ${esc(sel.regional.cfg.from)}.</p>`;
+      html += currencyBlock(sel, cov);
+      html += `<p>Mapové podklady jsou informativní, závazná je vydaná dokumentace obce:</p>`;
+      html += docButtons(sel, R, kraj, true);
     } else if (cov === 'error') {
       html += `<p>Data územního plánu se teď nepodařilo načíst ze serveru NGÚP.</p><div class="actions"><button class="btn" data-act="retry">Zkusit znovu</button></div>`;
     } else if (cov === false) {
