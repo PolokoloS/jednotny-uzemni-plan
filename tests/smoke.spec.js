@@ -4,7 +4,8 @@ const { test, expect } = require('@playwright/test');
 
 const PLACES = [
   // NGÚP od listopadu 2026 bez přihlášení neodpovídá, ukázka jednotného standardu je proto z dat kraje
-  { name: 'Louny, jednotný standard v datech kraje', hash: 'mapa=16.30/50.35320/13.78455&bod=50.353199,13.784554', title: /Rodinné domy/ },
+  { name: 'Louny, jednotný standard v datech kraje', hash: 'mapa=16.30/50.35320/13.78455&bod=50.353199,13.784554', title: /Rodinné domy/,
+    text: [/Parcela zasahuje do 2 ploch/, /Park PZ, návrh/] },
   { name: 'Jihlava, data Kraje Vysočina', hash: 'mapa=15.40/49.39610/15.59110&bod=49.396100,15.591100', title: /Centrum města/ },
   { name: 'Okříšky, krajský jednotný standard', hash: 'mapa=15.30/49.24530/15.76970&bod=49.245300,15.769700', title: /Venkovské bydlení/ },
   { name: 'Písek, ÚAP Jihočeského kraje', hash: 'mapa=15.40/49.30900/14.14700&bod=49.309000,14.147000', title: /Veřejné prostranství/ },
@@ -20,7 +21,7 @@ const PLACES = [
   { name: 'Blatec, obec bez plánu v mapě', hash: 'mapa=16.00/49.52834/17.23857&bod=49.528340,17.238570', title: /jen v dokumentech/ },
   // parcela ve dvou plochách (bydlení a silnice), data Jihočeského kraje bez poslední změny plánu
   { name: 'Staré Hodějovice, parcela 308/2', hash: 'mapa=17.00/48.95294/14.52042&bod=48.952940,14.520420', title: /Bydlení/,
-    text: [/Parcela 308\/2/, /Plochy na pozemku/, /Bydlení B, návrh\s*9\d\s%/, /nemusí obsahovat poslední změnu/] },
+    text: [/Parcela 308\/2/, /Celá parcela leží v jedné ploše/, /Bydlení B, návrh\s*100\s%/, /nemusí obsahovat poslední změnu/] },
   // plán z NGÚP (od 11/2026 za přihlášením) náhradou z dat v jednotném standardu od města (data/js), s podíly ploch a regulativy
   { name: 'Liberec, jednotný standard od města', hash: 'mapa=16.30/50.74900/15.08640&bod=50.749004,15.090024', title: /Bydlení/,
     text: [/Plochy na pozemku/, /Výšková hladina/, /Z22 a Z31/, /Platná dokumentace obce/] }

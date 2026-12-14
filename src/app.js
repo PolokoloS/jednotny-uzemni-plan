@@ -1857,15 +1857,22 @@
       return;
     }
     sel.zones = { loading: true };
-    const pg = await fetchJSON(`${CFG.ruian}5/query?where=${encodeURIComponent('id=' + R.parcel.id)}&returnGeometry=true&outSR=3857&outFields=id&f=json`, 15000);
+    // Počítá se v S-JTSK, ve kterém data katastru i krajů vznikla: každý server převádí do Web Mercatoru
+    // trochu jinak a na malé parcele by posun o metr až dva změnil podíly (Staré Hodějovice 308/2: 93 % místo 100 %).
+    // Plochy, které už jsou v mapě (EPSG:3857), se porovnají s parcelou převedenou stejně jako v appce.
+    const pg = await fetchJSON(`${CFG.ruian}5/query?where=${encodeURIComponent('id=' + R.parcel.id)}&returnGeometry=true&outSR=5514&outFields=id&f=json`, 15000);
     const rings = (((pg.features || [])[0] || {}).geometry || {}).rings;
     if (!rings || !rings.length) throw new Error('parcela');
     const pc = await loadClipLib();
-    const parcel = ringsToGeom(pc, rings), total = multiArea(parcel);
-    const pts = rings.flat(), env = [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))];
+    const bbox = rs => { const pts = rs.flat(); return [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))]; };
+    const P5514 = { geom: ringsToGeom(pc, rings) }; P5514.total = multiArea(P5514.geom);
+    const rings3857 = rings.map(r => r.map(p => ol.proj.transform(p, 'EPSG:5514', 'EPSG:3857')));
+    const P3857 = { geom: ringsToGeom(pc, rings3857) }; P3857.total = multiArea(P3857.geom);
+    const env = bbox(rings3857), env5514 = bbox(rings);
     const rows = new Map();
-    const add = (typ, code, name, cash, zoneRings) => {
-      const share = multiArea(pc.intersection(parcel, ringsToGeom(pc, zoneRings))) / total;
+    const add = (typ, code, name, cash, zoneRings, P) => {
+      P = P || P3857;
+      const share = multiArea(pc.intersection(P.geom, ringsToGeom(pc, zoneRings))) / P.total;
       if (share < 0.005) return;                     // přesah pod půl procenta = nepřesnost hranic
       const key = (typ || String(code || name || '?')) + '|' + (cash || 0);
       const prev = rows.get(key);
@@ -1882,17 +1889,17 @@
     if (jl) (await jsLocalLoad(jl)).forEach(ft => {
       if (ol.extent.intersects(ft.getGeometry().getExtent(), env)) add(ft.get('typ'), ft.get('raw'), null, ft.get('cash'), ft.getGeometry().getCoordinates());
     });
-    const envQ = encodeURIComponent(JSON.stringify({ xmin: env[0], ymin: env[1], xmax: env[2], ymax: env[3], spatialReference: { wkid: 3857 } }));
+    const envQ = encodeURIComponent(JSON.stringify({ xmin: env5514[0], ymin: env5514[1], xmax: env5514[2], ymax: env5514[3], spatialReference: { wkid: 5514 } }));
     for (const z of srcs) {
       const fields = [...new Set([z.fields.code, z.fields.status, z.fields.name].filter(Boolean))].join(',');
-      const d = await getJSON(z, `${z.url}/query?f=json&geometry=${envQ}&geometryType=esriGeometryEnvelope&inSR=3857&spatialRel=esriSpatialRelIntersects`
-        + `&outFields=${encodeURIComponent(fields)}&returnGeometry=true&outSR=3857&geometryPrecision=2${z.where ? '&where=' + encodeURIComponent(z.where) : ''}`, 25000);
+      const d = await getJSON(z, `${z.url}/query?f=json&geometry=${envQ}&geometryType=esriGeometryEnvelope&inSR=5514&spatialRel=esriSpatialRelIntersects`
+        + `&outFields=${encodeURIComponent(fields)}&returnGeometry=true&outSR=5514&geometryPrecision=2${z.where ? '&where=' + encodeURIComponent(z.where) : ''}`, 25000);
       if (d && d.error) throw new Error(d.error.message || 'query');
       (d.features || []).forEach(ft => {
         const g = ft.geometry && ft.geometry.rings; if (!g || !g.length) return;
         const a = ft.attributes || {}, code = nul(a[z.fields.code]), name = z.fields.name ? nul(a[z.fields.name]) : null;
         const raw = code == null ? null : String(code).trim(), cm = raw ? /^([A-Za-z][\w.]{0,7})\s+[-–]\s+(.+)$/.exec(raw) : null;
-        add(classify(raw, name || (cm ? cm[2] : null), z.codes), cm ? cm[1] : raw, name || (cm ? cm[2] : null), statusOf(z, a), g);
+        add(classify(raw, name || (cm ? cm[2] : null), z.codes), cm ? cm[1] : raw, name || (cm ? cm[2] : null), statusOf(z, a), g, P5514);
       });
     }
     sel.zones = { rows: [...rows.values()].sort((a, b) => b.share - a.share), vymera: +R.parcel.vymeraparcely || null };
