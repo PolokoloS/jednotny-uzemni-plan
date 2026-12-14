@@ -128,8 +128,9 @@ if cov_stats:
     html = html.replace('<div class="cov-bar" aria-hidden="true" id="covBarBox"><span id="covBar" style="width:5.5%"></span><span id="covBarReg" class="reg" style="width:0"></span></div>',
                         f'<div class="cov-bar" aria-hidden="true" id="covBarBox">{bar}</div>')
     html = html.replace('<p id="covRest">U dalších obcí ukážeme výkres z dat krajů a měst. U zbytku karta řekne, jestli obec platný plán má, a pošle vás na dokumenty.</p>',
-                        f'<p id="covRest">V jednotném standardu s plným výkladem je {fmt(n.get("n", 0))} obcí, ostatní ukazujeme z dat krajů, měst a ORP. '
-                        f'U dalších {fmt(n.get("d", 0) + n.get("x", 0))} obcí karta řekne, jestli obec platný plán má, a pošle vás na dokumenty.</p>')
+                        '<p id="covRest">' + (f'V jednotném standardu s plným výkladem je {fmt(n["n"])} obcí, ostatní ukazujeme z dat krajů, měst a ORP. ' if n.get('n') else
+                        'Plány ukazujeme z dat krajů, měst, ORP a z výkresů obcí, u velké části s typem plochy a výkladem. Jednotná data státu (NGÚP) jsou od listopadu 2026 přístupná jen po přihlášení. ')
+                        + f'U dalších {fmt(n.get("d", 0) + n.get("x", 0))} obcí karta řekne, jestli obec platný plán má, a pošle vás na dokumenty.</p>')
 
 os.makedirs(os.path.join(ROOT, 'dist'), exist_ok=True)
 out = os.path.join(ROOT, 'dist/index.html')
@@ -141,6 +142,14 @@ print(f'{out}: {len(html)/1024:.1f} KB, obcí {len(cov)}, ploch {plochy_total}, 
 hr_f = os.path.join(ROOT, 'data/hranice_obci.json')
 if os.path.exists(hr_f):
     shutil.copyfile(hr_f, os.path.join(ROOT, 'dist/hranice.json'))
+
+# Plochy v jednotném standardu ze souborů obcí (scripts/js_obec.py), když mapová služba NGÚP není veřejná
+js_dir, js_out = os.path.join(ROOT, 'data/js'), os.path.join(ROOT, 'dist/js')
+if os.path.exists(js_out):
+    shutil.rmtree(js_out)
+if os.path.isdir(js_dir):
+    shutil.copytree(js_dir, js_out)
+    print(f'dist/js: {len(os.listdir(js_out))} obcí s plochami v jednotném standardu')
 
 # Dlaždice výkresů z PDF
 vyk_dir, vyk_out = os.path.join(ROOT, 'data/vykresy'), os.path.join(ROOT, 'dist/vykresy')

@@ -21,9 +21,9 @@ const PLACES = [
   // parcela ve dvou plochách (bydlení a silnice), data Jihočeského kraje bez poslední změny plánu
   { name: 'Staré Hodějovice, parcela 308/2', hash: 'mapa=17.00/48.95294/14.52042&bod=48.952940,14.520420', title: /Bydlení/,
     text: [/Parcela 308\/2/, /Plochy na pozemku/, /Bydlení B, návrh\s*9\d\s%/, /nemusí obsahovat poslední změnu/] },
-  // plán v NGÚP (od 11/2026 za přihlášením): karta to vysvětlí a ukáže výkres z mozaiky kraje
-  { name: 'Liberec, plán v NGÚP', hash: 'mapa=16.30/50.74900/15.08640&bod=50.749004,15.090024', title: /Výkres územního plánu/,
-    text: [/přístupná jen po přihlášení/, /Platná dokumentace obce/] }
+  // plán z NGÚP (od 11/2026 za přihlášením) náhradou z dat v jednotném standardu od města (data/js), s podíly ploch a regulativy
+  { name: 'Liberec, jednotný standard od města', hash: 'mapa=16.30/50.74900/15.08640&bod=50.749004,15.090024', title: /Bydlení/,
+    text: [/Plochy na pozemku/, /Výšková hladina/, /Z22 a Z31/, /Platná dokumentace obce/] }
 ];
 
 for (const p of PLACES) {
@@ -42,7 +42,7 @@ test('mapa pokrytí', async ({ page }) => {
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/#pokryti=1');
   await expect(page.locator('#legendTitle')).toHaveText('Pokrytí obcí', { timeout: 30000 });
-  await expect(page.locator('#legendBody')).toContainText('Jednotný standard', { timeout: 30000 });
+  await expect(page.locator('#legendBody')).toContainText('Data kraje', { timeout: 30000 });
   expect(errors, 'chyby v konzoli').toEqual([]);
 });
 

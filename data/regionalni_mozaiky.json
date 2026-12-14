@@ -4422,5 +4422,35 @@
     }
    }
   ]
+ },
+ {
+  "kraj": 78,
+  "obec": 563889,
+  "searchText": "Liberec",
+  "name": "Územní plán Liberec, úplné znění po změnách Z22 a Z31 (účinné od 10. 10. 2026)",
+  "from": "od města Liberec, které je zveřejnilo s 8. úplným zněním",
+  "obce": 1,
+  "attribution": "ÚP Liberec © Statutární město Liberec",
+  "std": true,
+  "dataDate": "14. 10. 2026",
+  "layers": [
+   {
+    "kind": "jsLocal",
+    "url": "js/563889.json",
+    "minZoom": 12,
+    "extent": [
+     -695344,
+     -981219,
+     -681430,
+     -967351
+    ]
+   }
+  ],
+  "links": [
+   {
+    "label": "Úplné znění na webu města",
+    "url": "https://docs.liberec.cz/Odb_HA/1_UP/VYDANE/Liberec/UP2022/uple_zneni/8.uplne/"
+   }
+  ]
  }
 ]

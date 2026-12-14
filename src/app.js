@@ -211,9 +211,10 @@
     return ngupProbe || (ngupProbe = jsonp(CFG.ngup + 'DUP_HLV/MapServer?f=json', 8000).then(() => false, () => true).then(down => {
       NGUP_DOWN = down;
       if (down) {
-        upRaster.setVisible(false); upLayer.setVisible(false);
+        upRaster.setVisible(false); upLayer.setVisible(false); covLayer.setVisible(false);
+        $('#covBtn').hidden = true;
         regionalLayers.forEach(l => l.changed());
-        updatePerObec();
+        updatePerObec(); updateHint(); renderCoverageNumbers();
       }
       return down;
     }));
@@ -572,6 +573,22 @@
       regionalLayers.push(L.layer);
       return;
     }
+    if (L.kind === 'jsLocal') {
+      // plochy v jednotném standardu ze souboru na našem webu (balíček dat obce, scripts/js_obec.py), načtou se najednou
+      const src = new ol.source.Vector({
+        loader(extent, resolution, projection, success, failure) {
+          jsLocalLoad(L).then(fs => { src.addFeatures(fs); success(fs); scheduleLegend(); }, () => { src.removeLoadedExtent(extent); failure(); });
+        }
+      });
+      L.layer = new ol.layer.VectorImage({
+        visible: false, zIndex: 9, minZoom: L.minZoom || 12, opacity: 0.66, source: src, style: upStyle, imageRatio: 1.25, extent: L.extent3857 || undefined,
+        className: 'ol-layer up-reg up-reg-std up-reg-' + L.key
+      });
+      L.layer.on('prerender', e => clipRegional(e, L));
+      L.layer.on('postrender', e => { if (e.context) e.context.restore(); });
+      regionalLayers.push(L.layer);
+      return;
+    }
     if (L.kind === 'arcgisVector') {
       // plochy jako vektory (služby bez obrázkového výstupu): kreslí se stejným stylem jako jednotná data, takže umí i režimy
       const src = new ol.source.Vector({
@@ -759,7 +776,7 @@
   function updateRegionalModes() {
     const on = S.intent !== null || S.plan;
     REGIONAL.forEach(cfg => cfg.layers.forEach(L => {
-      if (L.kind === 'arcgisVector' && L.layer) { L.layer.changed(); return; }
+      if (isVec(L) && L.layer) { L.layer.changed(); return; }
       if (!L.std || !L.layer) return;
       const p = on
         ? { layers: undefined, dynamicLayers: JSON.stringify(modeDynamicLayers(L.std.layer, L.std.typ, L.std.cash, null, STD_ALIAS)) }
@@ -860,7 +877,18 @@
     }
     return NAME_CACHE.get(url);
   }
+  // vrstvy s plochami jako vektory (typ plochy, režimy, legenda): služba ArcGIS nebo soubor v jednotném standardu
+  const isVec = L => L.kind === 'arcgisVector' || L.kind === 'jsLocal';
   const getJSON = (spec, url, timeout) => (spec.cors ? fetchJSON(url, timeout) : jsonp(url, timeout));
+  // soubor ploch obce: {f: [{t: typ, c: stav (1, 2), i: specifikace, g: kroužky v EPSG:3857}]}
+  function jsLocalLoad(L) {
+    return L.feats || (L.feats = fetchJSON(L.url, 60000).then(d => (d.f || []).map((x, i) => {
+      const f = new ol.Feature(new ol.geom.Polygon(x.g));
+      f.setId(L.key + ':' + i);
+      f.set('typ', classify(x.t, null, 'std')); f.set('raw', x.t); f.set('cash', x.c === 2 ? 2 : 1); f.set('ident', x.i || null); f.set('id_metadata', 0);
+      return f;
+    })).catch(e => { L.feats = null; throw e; }));
+  }
   async function loadRegVector(L, src, extent, resolution) {
     const V = L.vector, names = await namesFor(Object.assign({ url: L.url, cors: L.cors }, V));
     const env = encodeURIComponent(JSON.stringify({ xmin: extent[0], ymin: extent[1], xmax: extent[2], ymax: extent[3], spatialReference: { wkid: 3857 } }));
@@ -1172,7 +1200,7 @@
       // mapa pokrytí: kategorie s počtem obcí a podílem obyvatel
       const n = {}, pop = {}; let all = 0, allPop = 0;
       if (OBCE) Object.values(OBCE.o).forEach(r => { n[r[9]] = (n[r[9]] || 0) + 1; pop[r[9]] = (pop[r[9]] || 0) + (+r[11] || 0); all++; allPop += +r[11] || 0; });
-      html = COV_CAT.map(([k, label, rgb]) => `<div class="lg-row wide"><span class="sw" style="background:${rgba(rgb, 0.85)}"></span><span>${esc(label)}</span><span class="lg-num num">${fmtInt(n[k] || 0)}</span></div>`).join('');
+      html = COV_CAT.filter(([k]) => n[k]).map(([k, label, rgb]) => `<div class="lg-row wide"><span class="sw" style="background:${rgba(rgb, 0.85)}"></span><span>${esc(label)}</span><span class="lg-num num">${fmtInt(n[k] || 0)}</span></div>`).join('');
       const inMap = ['n', 'k', 'm', 'p'].reduce((s, k) => s + (n[k] || 0), 0), inPop = ['n', 'k', 'm', 'p'].reduce((s, k) => s + (pop[k] || 0), 0);
       if (all) html += `<p class="lg-note">Plán přímo v mapě má <b>${fmtInt(inMap)}</b> obcí z ${fmtInt(all)}, žije v nich ${Math.round(100 * inPop / allPop)} % obyvatel. U ostatních karta odkáže na dokumenty obce. Stav k ${esc(OBCE.stav.split('-').reverse().map(Number).join('. '))}.</p>`;
       $('#legendTitle').textContent = 'Pokrytí obcí';
@@ -1204,7 +1232,7 @@
       const counts = {}; let navrh = false;
       const countF = f => { const t = f.get('typ'); if (!t) return; counts[t] = (counts[t] || 0) + 1; if (f.get('cash') === 2) navrh = true; };
       upSource.forEachFeatureInExtent(ext, countF);
-      REGIONAL.forEach(c => c.layers.forEach(L => { if (L.kind === 'arcgisVector' && L.layer && L.layer.getVisible() && S.layers.regional) L.layer.getSource().forEachFeatureInExtent(ext, countF); }));
+      REGIONAL.forEach(c => c.layers.forEach(L => { if (isVec(L) && L.layer && L.layer.getVisible() && S.layers.regional) L.layer.getSource().forEachFeatureInExtent(ext, countF); }));
       const codes = Object.keys(counts).sort((a, b) => (FAMILY_OF[a] ?? 99) - (FAMILY_OF[b] ?? 99) || counts[b] - counts[a]);
       if (!codes.length) {
         html = `<p class="lg-note">V tomhle výřezu zatím nejsou plochy z jednotných dat.</p>`;
@@ -1228,10 +1256,10 @@
     });
     const regCfgs = regionalCfgsInView();
     if (regCfgs.length && S.intent === null && !S.plan) {
-      html += `<div class="lg-fam">Obce bez jednotných dat</div>` + regCfgs.map(c => `<div class="lg-row wide"><span class="sw" style="background:repeating-linear-gradient(90deg,#e0a0a0 0 6px,#f0d060 6px 11px,#a8c8a0 11px 16px)"></span><span>${esc(cap(c.name))}: ${c.layers.every(L => L.kind === 'arcgisVector') ? 'barvy podle jednotné legendy' : 'barvy podle legendy obce'}, ${c.info ? 'po kliknutí ukážeme, co plocha znamená' : c.doc || c.links || c.pdf ? 'legendu najdete po kliknutí' : 'legendu najdete v dokumentech obce'}.</span></div>`).join('');
+      html += `<div class="lg-fam">Plány z dat krajů a měst</div>` + regCfgs.map(c => `<div class="lg-row wide"><span class="sw" style="background:repeating-linear-gradient(90deg,#e0a0a0 0 6px,#f0d060 6px 11px,#a8c8a0 11px 16px)"></span><span>${esc(cap(c.name))}: ${c.layers.every(isVec) ? 'barvy podle jednotné legendy' : 'barvy podle legendy obce'}, ${c.info ? 'po kliknutí ukážeme, co plocha znamená' : c.doc || c.links || c.pdf ? 'legendu najdete po kliknutí' : 'legendu najdete v dokumentech obce'}.</span></div>`).join('');
     } else if (regCfgs.length) {
-      const std = regCfgs.some(c => c.layers.some(L => L.std || L.kind === 'arcgisVector'));
-      const grey = regCfgs.some(c => c.layers.some(L => !L.std && L.kind !== 'arcgisVector'));
+      const std = regCfgs.some(c => c.layers.some(L => L.std || isVec(L)));
+      const grey = regCfgs.some(c => c.layers.some(L => !L.std && !isVec(L)));
       html += `<p class="lg-note">${std ? 'Plány z dat krajů a měst, které znají typ plochy, jsou přebarvené stejně. ' : ''}${grey ? 'Šedě jsou výkresy, ty se podle režimu přebarvit nedají.' : ''}</p>`;
     }
     $('#legendTitle').textContent = title;
@@ -1268,14 +1296,14 @@
     else if (S.covMap) msg = 'Barvy ukazují, odkud mapa zná plán obce. Klikněte na obec a otevře se její karta.';
     else if (so && (so[9] === 'd' || so[9] === 'x') && z >= CFG.rasterMinZoom - 0.4)
       msg = so[9] === 'x' ? `Obec ${so[10]} nemá územní plán v evidenci, v mapě proto žádný není.` : `Plán obce ${so[10]} v mapě zatím nemáme. Karta ukáže, kde ho najdete.`;
-    else if (z < CFG.rasterMinZoom - 0.4) msg = 'Modré čtverečky jsou obce s jednotnými daty. Přibližte si obec nebo ji vyhledejte.';
+    else if (z < CFG.rasterMinZoom - 0.4) msg = NGUP_DOWN ? 'Přibližte si obec nebo ji vyhledejte. Odkud mapa zná plán které obce, ukáže mapa pokrytí.' : 'Modré čtverečky jsou obce s jednotnými daty. Přibližte si obec nebo ji vyhledejte.';
     else if (S.layers.up && !coverageInView()) msg = !regionalInView()
       ? 'Tady jednotná data zatím nejsou. Klikněte do mapy a ukážeme, kde najdete územní plán obce.'
       : (S.intent !== null || S.plan)
-        ? (regionalCfgsInView().some(c => c.layers.some(L => L.std || L.kind === 'arcgisVector')) ? 'Plány s typem plochy jsou přebarvené podle režimu, ostatní plány jsou šedě.' : 'Tady jednotná data nejsou, režim mapu nepřebarví. Šedě je plán obce z dat kraje.')
+        ? (regionalCfgsInView().some(c => c.layers.some(L => L.std || isVec(L))) ? 'Plány s typem plochy jsou přebarvené podle režimu, ostatní plány jsou šedě.' : 'Tady jednotná data nejsou, režim mapu nepřebarví. Šedě je plán obce z dat kraje.')
         : (() => {
           const cs = regionalCfgsInView();
-          if (cs.some(c => c.layers.some(L => L.std || (L.vector && L.vector.codes === 'std')))) return 'Plán obce v jednotném standardu z dat kraje. Klikněte na plochu a uvidíte, co se tu smí postavit.';
+          if (cs.some(c => c.std || c.layers.some(L => L.std || (L.vector && L.vector.codes === 'std')))) return 'Plán obce v jednotném standardu z dat kraje. Klikněte na plochu a uvidíte, co se tu smí postavit.';
           const kde = cs.every(c => c.pdf) ? 'Výkres z PDF obce.' : cs.every(c => c.obec) ? 'Plán z dat města.'
             : cs.every(c => !c.obec && !c.only && !c.layers.some(L => L.obce)) ? 'Plán obce z dat kraje.' : 'Plány obcí z dat krajů, ORP a měst.';
           return kde + ' Jednotná data tu zatím nejsou.';
@@ -1396,6 +1424,14 @@
     return fetchJSON(CFG.ruian + 'identify?' + pointQuery(coord, 60, '&tolerance=1&returnFieldName=true&layers=all:5,7,12,15,17,22,24,28,30,32,34,40,42,44,46,48,50,52,54,56,58,60,62'), 15000);
   }
   async function identifyRegional(coord, cfg, R) {
+    const jl = cfg.layers.find(L => L.kind === 'jsLocal');
+    if (jl) {
+      const doc = { title: cfg.name, date: cfg.dataDate || null, dateLabel: 'Data k' };
+      const f = (await jsLocalLoad(jl)).filter(x => x.getGeometry().intersectsCoordinate(coord)).sort((a, b) => b.get('cash') - a.get('cash'))[0];
+      if (!f) return { cfg, hit: null, doc };
+      return { cfg, doc, hit: { inf: { codes: 'std', fields: {} }, raw: f.get('raw'), name: null, typ: f.get('typ'), cash: f.get('cash'), text: null, ident: f.get('ident'),
+        geom: { rings: f.getGeometry().getCoordinates() }, extra: [], doc } };
+    }
     const perT = cfg.layers.find(L => L.kind === 'tilesPerObec');
     let perTitle = null;
     if (perT) {
@@ -1672,7 +1708,8 @@
     // obec s plánem v NGÚP, jehož mapová služba chce přihlášení: plocha je náhradou z dat kraje nebo města
     const ngupOff = NGUP_DOWN && sel.obec && sel.obec[9] === 'n';
     const uvod = ngupOff ? NGUP_OFF + ' Náhradou jsme plochu' : 'Obec zatím nemá plán v jednotných datech. Plochu jsme';
-    if (pl && pl.regional) lead = `${uvod} vzali ${esc(r.cfg.from)} a její význam převedli do jednotné legendy, proto berte výklad jako orientační.`;
+    if (pl && pl.regional && r.cfg.std) lead = `Plocha je z dat územního plánu v jednotném standardu ${esc(r.cfg.from)}, význam je proto stejný jako v jednotné legendě.`;
+    else if (pl && pl.regional) lead = `${uvod} vzali ${esc(r.cfg.from)} a její význam převedli do jednotné legendy, proto berte výklad jako orientační.`;
     else if (r.hit) lead = `${uvod} našli ${esc(r.cfg.from)}, ale její typ neumíme spolehlivě převést do jednotné legendy.`;
     else if (r.cfg.pdf) {
       // výkres z PDF obce (scripts/vykresy.py): vlícovaný proti katastru, přesnost změřená v oknech po celé obci
@@ -1813,8 +1850,9 @@
     if (!R || R.error || !R.parcel || !nul(R.parcel.id)) return;
     const cov = coverageOf(sel), cfg = sel.regional && sel.regional.cfg;
     const ngupFeats = cov === true || cov === 'obec';
-    const srcs = cov === 'regional' && cfg ? zoneSources(cfg) : [];
-    if (!ngupFeats && !srcs.length) {
+    const jl = cov === 'regional' && cfg ? cfg.layers.find(L => L.kind === 'jsLocal') : null;
+    const srcs = cov === 'regional' && cfg && !jl ? zoneSources(cfg) : [];
+    if (!ngupFeats && !srcs.length && !jl) {
       if (cov === 'regional' && cfg) sel.zones = { na: (cfg.info || []).some(i => i.kind) ? 'point' : 'image' };
       return;
     }
@@ -1841,6 +1879,9 @@
         add(ft.get('typ'), ft.get('typ'), null, ft.get('cash'), cs);
       });
     }
+    if (jl) (await jsLocalLoad(jl)).forEach(ft => {
+      if (ol.extent.intersects(ft.getGeometry().getExtent(), env)) add(ft.get('typ'), ft.get('raw'), null, ft.get('cash'), ft.getGeometry().getCoordinates());
+    });
     const envQ = encodeURIComponent(JSON.stringify({ xmin: env[0], ymin: env[1], xmax: env[2], ymax: env[3], spatialReference: { wkid: 3857 } }));
     for (const z of srcs) {
       const fields = [...new Set([z.fields.code, z.fields.status, z.fields.name].filter(Boolean))].join(',');
@@ -2120,10 +2161,10 @@
     $('#app').classList.toggle('cov-on', S.covMap);
     if ($('#lyCov')) $('#lyCov').checked = S.covMap;
     if ($('#covMapBtn')) { $('#covMapBtn').setAttribute('aria-pressed', String(S.covMap)); $('#covMapBtn').textContent = S.covMap ? 'Skrýt mapu pokrytí' : 'Ukázat pokrytí na mapě'; }
-    covLayer.setVisible(!S.covMap);
+    covLayer.setVisible(!S.covMap && !NGUP_DOWN);
     if (S.covMap) {
       loadHranice().then(() => { covMapLayer.setVisible(S.covMap); renderLegend(); })
-        .catch(() => { S.covMap = false; covLayer.setVisible(true); toast('Mapu pokrytí se nepodařilo načíst.'); renderLegend(); });
+        .catch(() => { S.covMap = false; covLayer.setVisible(!NGUP_DOWN); toast('Mapu pokrytí se nepodařilo načíst.'); renderLegend(); });
       // přehled celé republiky: oddálit i tehdy, když se mapa pokrytí zapne z detailu ulic
       if (fit || view.getZoom() > 12.5) fitCesko();
     } else covMapLayer.setVisible(false);
@@ -2387,7 +2428,9 @@
       $('#covN').textContent = fmtInt(inMap);
       $('#covOf').innerHTML = `obcí z <span class="num">${fmtInt(all)}</span> má územní plán přímo v mapě, žije v nich ${Math.round(100 * inPop / allPop)} % obyvatel`;
       $('#covBarBox').innerHTML = COV_CAT.map(([k, label, rgb]) => `<span title="${esc(label)}" style="width:${(100 * (n[k] || 0) / all).toFixed(2)}%;background:${rgba(rgb, 0.92)}"></span>`).join('');
-      $('#covRest').textContent = `V jednotném standardu s plným výkladem je ${fmtInt(n.n || 0)} obcí, ostatní ukazujeme z dat krajů, měst a ORP. U dalších ${fmtInt((n.d || 0) + (n.x || 0))} obcí karta řekne, jestli obec platný plán má, a pošle vás na dokumenty.`;
+      $('#covRest').textContent = (n.n ? `V jednotném standardu s plným výkladem je ${fmtInt(n.n)} obcí, ostatní ukazujeme z dat krajů, měst a ORP.`
+        : 'Plány ukazujeme z dat krajů, měst, ORP a z výkresů obcí, u velké části s typem plochy a výkladem. Jednotná data státu (NGÚP) jsou od listopadu 2026 přístupná jen po přihlášení.')
+        + ` U dalších ${fmtInt((n.d || 0) + (n.x || 0))} obcí karta řekne, jestli obec platný plán má, a pošle vás na dokumenty.`;
     } else if (!$('#covN').dataset.final) {
       // bez čísel z buildu (lokální šablona): předběžně obce s jednotnými daty ze snímku
       $('#covN').textContent = fmtInt(COV.length);
@@ -2395,7 +2438,7 @@
       const t = obceTotal || 6258;
       if ($('#covBar')) $('#covBar').style.width = Math.max(1, (COV.length / t) * 100).toFixed(1) + '%';
     }
-    $('#aboutStamp').textContent = covLive
+    $('#aboutStamp').textContent = NGUP_DOWN ? 'Jednotná data Národního geoportálu územního plánování jsou od listopadu 2026 přístupná jen po přihlášení, mapa je proto teď nenačítá.' : covLive
       ? `Přehled obcí s daty se právě načetl z Národního geoportálu: ${fmtInt(COV.length)} obcí, ${fmtInt(covPlochy)} ploch v aktuálních verzích.`
       : `Přehled obcí s daty: stav k ${SNAP.date}, ${fmtInt(COV.length)} obcí, ${fmtInt(covPlochy)} ploch v aktuálních verzích. Mapa samotná načítá data živě.`;
   }
