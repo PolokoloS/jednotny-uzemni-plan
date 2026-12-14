@@ -12,6 +12,7 @@ Zadání: 1. spolehlivost (proč se nenačítají data NGÚP, opakování dotaz�
 - [x] Krok 1, opakování: `jsonp` a `fetchJSON` (a dotazy WMS a WFS) zkusí výpadek sítě nebo přetížení serveru ještě dvakrát, vypršený čas jednou. Dlaždice a obrázky výkresů se při chybě načtou znovu (dva pokusy), teprve pak se hlásí výpadek. Hlášky v kartě a v oznámení říkají, který server neodpověděl ani na opakovaný dotaz, a nabízejí nový pokus.
 - [x] Krok 1, NGÚP v kartě: obce s plánem v NGÚP (385, třeba Liberec) karta vysvětlí („mapová služba je od listopadu 2026 přístupná jen po přihlášení“) a ukáže náhradu z dat kraje, jinak dokumenty.
 - [ ] Krok 1, náhrada pro velká města: průzkum vlastních služeb měst (Ostrava, Liberec, Opava…) běží.
+- [x] Krok 2: karta vezme hranici parcely z katastru (RÚIAN, vrstva 5), plochy ze zdroje, který vrací tvary (vektory ArcGIS, dotazy na plochu, jednotná data v mapě), a spočítá podíl parcely v každé ploše (knihovna polygon-clipping z jsDelivr, načte se až při výběru). Vypíše plochy s procenty a m² podle výměry z katastru, přesahy pod 0,5 % vynechá. U výkresů jako obrázek (dlaždice, PDF, mozaiky) a u zdrojů s dotazem jen na bod (WMS, WFS) napíše, že podíl určit nejde. Ověřeno: Louny, parcela 3630/184: 92 % BI návrh, 8,5 % PZ návrh.
 
 ## Ukázka pro investory (30. 11. 2026, větev `demo-investori`)
 

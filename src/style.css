@@ -499,3 +499,10 @@ details.rules li { margin: 0 0 2px; }
   .demo-btn.attn { animation: demo-pulse 1.6s ease-out infinite; }
 }
 @media (prefers-reduced-motion: reduce) { .demo-btn.attn { animation: none; } }
+
+/* Plochy na pozemku: podíl parcely v plochách územního plánu */
+.zones { list-style: none; margin: 6px 0 8px; padding: 0; display: grid; gap: 6px; }
+.zones li { display: grid; grid-template-columns: 18px 1fr auto auto; align-items: center; gap: 8px; font-size: 14.5px; }
+.zones .zsw { width: 18px; height: 18px; border-radius: 3px; border: 1px solid var(--rule); }
+.zones .zl { min-width: 0; }
+.zones b { font-size: 15px; }

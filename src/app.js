@@ -1340,7 +1340,8 @@
           } catch (_) { /* geometrie bez obrysu */ }
         }
       }, () => { sel.regional = { cfg, failed: true }; });
-    }).then(done);
+    }).then(done).then(() => { if (token !== selToken) return; const p = analyzeParcel(sel); renderCard(); return p; })
+      .catch(() => { if (S.sel === sel) sel.zones = { error: true }; }).then(done);
     identifyRadon(coord).then(r => { sel.radon = processRadon(r); }, e => { sel.radon = { error: e }; }).then(done);
     identifyFlood(coord).then(r => { sel.flood = processFlood(r); }, e => { sel.flood = { error: e }; }).then(done);
   }
@@ -1780,6 +1781,109 @@
     return `<section class="sec"><h3>Na co si dát pozor</h3>${body}</section>`;
   }
   const ZPF = /orná|zahrad|sad|travní|vinic|chmel/i;
+  // ---------------------------------------------------------------------------
+  // Pozemek ve více plochách: hranice parcely z katastru proti plochám územního plánu
+  // ---------------------------------------------------------------------------
+  let clipLib = null;
+  const loadClipLib = () => (clipLib = clipLib || new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js';
+    s.onload = () => (window.polygonClipping ? res(window.polygonClipping) : rej(new Error('clip')));
+    s.onerror = () => { clipLib = null; rej(new Error('clip')); };
+    document.head.appendChild(s);
+  }));
+  // plocha mnohoúhelníku po kroužcích (vnější minus díry), v jednotkách souřadnic
+  const ringArea = r => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] + r[i][0]) * (r[j][1] - r[i][1]); return Math.abs(a / 2); };
+  const multiArea = mp => mp.reduce((s, poly) => s + poly.reduce((t, ring, k) => t + (k ? -1 : 1) * ringArea(ring), 0), 0);
+  // kroužky ArcGIS (vnější i díry) na mnohoúhelník pravidlem sudé-liché
+  const ringsToGeom = (pc, rings) => (rings.length === 1 ? [[rings[0]]] : pc.xor(...rings.map(r => [r])));
+  // zdroje ploch, které vrací tvary ploch (vektorové vrstvy ArcGIS, dotazy na plochu); WMS a WFS vrací jen bod
+  function zoneSources(cfg) {
+    const out = [];
+    cfg.layers.forEach(L => {
+      if (L.kind === 'arcgisVector' && L.vector) out.push({ url: L.url, where: L.where, cors: L.cors, fields: { code: L.vector.code, status: L.vector.status, name: L.vector.name }, navrh: L.vector.navrh, codes: L.vector.codes || 'minis' });
+    });
+    if (!out.length) (cfg.info || []).forEach(inf => {
+      if (!inf.kind && inf.url) out.push({ url: inf.url, where: inf.where, cors: inf.cors, fields: inf.fields || {}, navrh: inf.navrh, fixedStatus: inf.fixedStatus, codes: inf.codes || 'minis' });
+    });
+    return out;
+  }
+  async function analyzeParcel(sel) {
+    const R = sel.ruian;
+    if (!R || R.error || !R.parcel || !nul(R.parcel.id)) return;
+    const cov = coverageOf(sel), cfg = sel.regional && sel.regional.cfg;
+    const ngupFeats = cov === true || cov === 'obec';
+    const srcs = cov === 'regional' && cfg ? zoneSources(cfg) : [];
+    if (!ngupFeats && !srcs.length) {
+      if (cov === 'regional' && cfg) sel.zones = { na: (cfg.info || []).some(i => i.kind) ? 'point' : 'image' };
+      return;
+    }
+    sel.zones = { loading: true };
+    const pg = await fetchJSON(`${CFG.ruian}5/query?where=${encodeURIComponent('id=' + R.parcel.id)}&returnGeometry=true&outSR=3857&outFields=id&f=json`, 15000);
+    const rings = (((pg.features || [])[0] || {}).geometry || {}).rings;
+    if (!rings || !rings.length) throw new Error('parcela');
+    const pc = await loadClipLib();
+    const parcel = ringsToGeom(pc, rings), total = multiArea(parcel);
+    const pts = rings.flat(), env = [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))];
+    const rows = new Map();
+    const add = (typ, code, name, cash, zoneRings) => {
+      const share = multiArea(pc.intersection(parcel, ringsToGeom(pc, zoneRings))) / total;
+      if (share < 0.005) return;                     // přesah pod půl procenta = nepřesnost hranic
+      const key = (typ || String(code || name || '?')) + '|' + (cash || 0);
+      const prev = rows.get(key);
+      rows.set(key, { typ, code: code == null ? '' : String(code), name, cash, share: (prev ? prev.share : 0) + share });
+    };
+    if (ngupFeats) {
+      // jednotná data v mapě (vektory na úrovni ulic) už jsou načtená
+      upSource.getFeaturesInExtent(env).forEach(ft => {
+        const g = ft.getGeometry(); if (!g || !g.getCoordinates) return;
+        const cs = g.getType() === 'MultiPolygon' ? g.getCoordinates().flat() : g.getCoordinates();
+        add(ft.get('typ'), ft.get('typ'), null, ft.get('cash'), cs);
+      });
+    }
+    const envQ = encodeURIComponent(JSON.stringify({ xmin: env[0], ymin: env[1], xmax: env[2], ymax: env[3], spatialReference: { wkid: 3857 } }));
+    for (const z of srcs) {
+      const fields = [...new Set([z.fields.code, z.fields.status, z.fields.name].filter(Boolean))].join(',');
+      const d = await getJSON(z, `${z.url}/query?f=json&geometry=${envQ}&geometryType=esriGeometryEnvelope&inSR=3857&spatialRel=esriSpatialRelIntersects`
+        + `&outFields=${encodeURIComponent(fields)}&returnGeometry=true&outSR=3857&geometryPrecision=2${z.where ? '&where=' + encodeURIComponent(z.where) : ''}`, 25000);
+      if (d && d.error) throw new Error(d.error.message || 'query');
+      (d.features || []).forEach(ft => {
+        const g = ft.geometry && ft.geometry.rings; if (!g || !g.length) return;
+        const a = ft.attributes || {}, code = nul(a[z.fields.code]), name = z.fields.name ? nul(a[z.fields.name]) : null;
+        const raw = code == null ? null : String(code).trim(), cm = raw ? /^([A-Za-z][\w.]{0,7})\s+[-–]\s+(.+)$/.exec(raw) : null;
+        add(classify(raw, name || (cm ? cm[2] : null), z.codes), cm ? cm[1] : raw, name || (cm ? cm[2] : null), statusOf(z, a), g);
+      });
+    }
+    sel.zones = { rows: [...rows.values()].sort((a, b) => b.share - a.share), vymera: +R.parcel.vymeraparcely || null };
+  }
+  const pctTxt = x => (x * 100).toFixed(x < 0.095 ? 1 : 0).replace('.', ',') + ' %';
+  function zonesSec(sel) {
+    const Z = sel.zones;
+    if (!Z || Z.na || Z.error) return '';
+    if (Z.loading) return `<section class="sec"><h3>Plochy na pozemku</h3>${skel()}</section>`;
+    if (!Z.rows.length) return `<section class="sec"><h3>Plochy na pozemku</h3><p class="muted">Pod parcelou plán žádnou plochu nevymezuje.</p></section>`;
+    const items = Z.rows.map(r => {
+      const t = r.typ && TYPE[r.typ], rgb = t ? t.rgb : [200, 200, 200];
+      const label = r.typ && PLAIN[r.typ] ? PLAIN[r.typ].t : t ? t.n : (r.name ? cap(r.name) : 'Plocha ' + (r.code || ''));
+      const m2 = Z.vymera ? `${fmtInt(Z.vymera * r.share)} m²` : '';
+      return `<li><span class="zsw" style="background:${r.cash === 2 ? `repeating-linear-gradient(-45deg, ${rgba(rgb, 0.95)} 0 3px, ${rgba(rgb, 0.35)} 3px 7px)` : rgba(rgb, 0.95)}"></span>`
+        + `<span class="zl">${esc(label)} <span class="muted">${esc(r.code || r.typ || '')}${r.cash === 2 ? ', návrh' : ''}</span></span><b class="num">${pctTxt(r.share)}</b><span class="muted num">${m2}</span></li>`;
+    }).join('');
+    const sum = Z.rows.reduce((a, r) => a + r.share, 0);
+    const lead = Z.rows.length === 1 && Z.rows[0].share > 0.97 ? 'Celá parcela leží v jedné ploše.' : `Parcela zasahuje do ${Z.rows.length} ${plural(Z.rows.length, 'plochy', 'ploch', 'ploch')} územního plánu:`;
+    return `<section class="sec"><h3>Plochy na pozemku</h3><p>${lead}</p><ul class="zones">${items}</ul>`
+      + (sum < 0.97 ? `<p class="note">Zbylých ${pctTxt(Math.max(0, 1 - sum))} parcely plán plochou nepokrývá, nebo jde o nepřesnost hranic.</p>` : '')
+      + `<p class="note">Spočítáno z hranice parcely v katastru a ploch v datech plánu. Přesahy pod půl procenta nepočítáme, bývají to nepřesnosti hranic. Výměra podle katastru${Z.vymera ? ` (${fmtInt(Z.vymera)} m²)` : ''}.</p></section>`;
+  }
+  // zpráva v části Pozemek, když podíly ploch určit nejde
+  function zonesNote(sel) {
+    const Z = sel.zones;
+    if (!Z) return '';
+    if (Z.na === 'image') return `<p class="note">Plán je tu jen jako obrázek výkresu, takže kolik pozemku leží v které ploše, z něj určit nejde. Hranice ploch porovnejte s výkresem.</p>`;
+    if (Z.na === 'point') return `<p class="note">Tenhle zdroj vrací plochu jen pro jedno místo, kolik pozemku leží v které ploše, z něj určit nejde.</p>`;
+    if (Z.error) return `<p class="note">Plochy pod parcelou se nepodařilo spočítat, server s daty plánu neodpověděl ani na opakovaný dotaz.</p>`;
+    return '';
+  }
   function parcelSec(sel) {
     const R = sel.ruian;
     if (!R) return `<section class="sec"><h3>Pozemek</h3>${skel()}</section>`;
@@ -1801,7 +1905,7 @@
     const kn = `https://nahlizenidokn.cuzk.gov.cz/MapaIdentifikace.aspx?l=KN&x=${Math.round(s[0])}&y=${Math.round(s[1])}`;
     const links = [`<a href="${kn}" target="_blank" rel="noopener">Nahlížení do katastru (vlastník, LV)</a>`];
     if (R.parcel && nul(R.parcel.id)) links.push(`<a href="https://vdp.cuzk.gov.cz/vdp/ruian/parcely/${encodeURIComponent(R.parcel.id)}" target="_blank" rel="noopener">Detail parcely v RÚIAN</a>`);
-    return `<section class="sec"><h3>Pozemek</h3><dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><div class="links">${links.join('')}</div></section>`;
+    return `<section class="sec"><h3>Pozemek</h3><dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>${zonesNote(sel)}<div class="links">${links.join('')}</div></section>`;
   }
   function natureSec(sel) {
     const R = sel.ruian;
@@ -1899,7 +2003,7 @@
     const lead = (cov === false || cov === 'error') ? sourceSec(sel) : (cov === 'regional' && !regPl ? regionalSec(sel) + rulesSec(sel) : '');
     const mid = regPl ? rulesSec(sel) + regionalSec(sel) : '';
     const tail = (cov === false || cov === 'error') ? '' : sourceSec(sel);
-    $('#card').innerHTML = strip + titleBlock(sel) + lead + meaningSec(sel) + canSec(sel) + mid + flagsSec(sel) + parcelSec(sel) + natureSec(sel) + floodSec(sel) + radonSec(sel) + tail;
+    $('#card').innerHTML = strip + titleBlock(sel) + zonesSec(sel) + lead + meaningSec(sel) + canSec(sel) + mid + flagsSec(sel) + parcelSec(sel) + natureSec(sel) + floodSec(sel) + radonSec(sel) + tail;
   }
   $('#card').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
