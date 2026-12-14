@@ -4769,5 +4769,64 @@
     }
    }
   ]
+ },
+ {
+  "kraj": 35,
+  "obec": 545881,
+  "searchText": "Jindřichův Hradec",
+  "name": "Územní plán Jindřichův Hradec, úplné znění po změnách č. 1, 3, 2 a 4 (účinné od 4. 11. 2026)",
+  "from": "z hlavního výkresu a ploch územního plánu na geoportálu města Jindřichův Hradec (geoportal.jh.cz)",
+  "obce": 1,
+  "attribution": "ÚP Jindřichův Hradec © Město Jindřichův Hradec",
+  "drawing": true,
+  "layers": [
+   {
+    "kind": "tiles5514",
+    "url": "https://geoportal.jh.cz/services/mapserver/local/up/gservice/wmts/1.0.0/up-hlv-545881-Z4/default/EPSG:5514/{z}/{y}/{x}.png",
+    "origin": [
+     -1025000,
+     -920000
+    ],
+    "resolutions": [
+     2048.256,
+     1024.128,
+     512.064,
+     256.032,
+     128.016,
+     64.008,
+     32.004,
+     16.002,
+     8.001,
+     4.0005,
+     2.00025,
+     1.000125,
+     0.5000625,
+     0.25003125,
+     0.125015625,
+     0.0625078125
+    ],
+    "extent": [
+     -721995,
+     -1157087,
+     -709376,
+     -1143962
+    ]
+   }
+  ],
+  "info": [
+   {
+    "kind": "wfs",
+    "url": "https://geoportal.jh.cz/services/mapserver/local/up/gservice",
+    "typename": "regulativy_p",
+    "version": "2.0.0",
+    "crs": "EPSG:5514",
+    "codes": "std",
+    "fields": {
+     "code": "kod_fp",
+     "name": "info_title",
+     "doc": "nazev_up"
+    }
+   }
+  ]
  }
 ]

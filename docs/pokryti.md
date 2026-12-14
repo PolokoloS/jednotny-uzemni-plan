@@ -5,8 +5,8 @@ Vytváří `python scripts/pokryti.py`. Zdroj u každé obce je ověřený dotaz
 | Zdroj | Obcí | Obyvatel |
 |---|---:|---:|
 | jednotná data NGÚP | 0 | 0 |
-| data města | 29 | 1 542 835 |
-| kraj, typ plochy | 1 232 | 1 547 044 |
+| data města | 30 | 1 563 204 |
+| kraj, typ plochy | 1 231 | 1 526 675 |
 | kraj, jen výkres | 3 206 | 6 074 609 |
 | výkres z PDF | 39 | 353 123 |
 | nic | 1 752 | 1 398 228 |
