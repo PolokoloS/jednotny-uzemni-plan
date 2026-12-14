@@ -4,6 +4,15 @@ Paměť pro přerušení a komprimaci kontextu. Po pokynu „pokračuj“ přeč
 
 Zadání (29. 10. 2026, přednáška): Fáze 1 pokrytí (všech 14 krajských měst, všechna sídla ORP, co nejvíc obcí), Fáze 2 zážitek na předvedení. Na konci jeden PR `prace` → `main`, odkaz na náhled, merge až na „nasaď“.
 
+## Zpětná vazba BARTL Group (14. 12. 2026, větev `bartl`)
+
+Zadání: 1. spolehlivost (proč se nenačítají data NGÚP, opakování dotazů a hlášky u všech zdrojů), 2. parcela ve více plochách s podílem v procentech, 3. aktuálnost zdroje v kartě (datum dat, verze plánu, odkaz na dokumentaci, u Jihočeského kraje upozornění), 4. regulativy jen průzkumem (Staré Hodějovice, ukázat výsledek před rozšířením). Smoke testy pro parcelu 308/2 ve Starých Hodějovicích a pro Liberec. Commit po každém kroku, nasazení až na „nasaď“.
+
+- [x] Krok 1, příčina: mapová služba NGÚP chce od 2. a 3. 11. 2026 token pro celou složku `UPD` (`DUP` „Token Required“, `DUP_HLV` zrušená) a balíčky dat (ZIP) v evidenci nejdou stáhnout, jdou jen PDF. Data jednotného standardu tak veřejně dostupná nejsou. Proxy portálu NGÚP nepoužíváme (obcházela by přihlášení).
+- [x] Krok 1, opakování: `jsonp` a `fetchJSON` (a dotazy WMS a WFS) zkusí výpadek sítě nebo přetížení serveru ještě dvakrát, vypršený čas jednou. Dlaždice a obrázky výkresů se při chybě načtou znovu (dva pokusy), teprve pak se hlásí výpadek. Hlášky v kartě a v oznámení říkají, který server neodpověděl ani na opakovaný dotaz, a nabízejí nový pokus.
+- [x] Krok 1, NGÚP v kartě: obce s plánem v NGÚP (385, třeba Liberec) karta vysvětlí („mapová služba je od listopadu 2026 přístupná jen po přihlášení“) a ukáže náhradu z dat kraje, jinak dokumenty.
+- [ ] Krok 1, náhrada pro velká města: průzkum vlastních služeb měst (Ostrava, Liberec, Opava…) běží.
+
 ## Ukázka pro investory (30. 11. 2026, větev `demo-investori`)
 
 - Mapová služba NGÚP (`mapy.gov.cz/server/rest/services/UPD/DUP_HLV`) od nasazení nové verze portálu (2. a 3. 11. 2026) neběží („not started“) a služba `UPD/DUP` chce token. Portál NGÚP ji načítá přes vlastní proxy, tu nepoužíváme (obcházela by přihlášení).

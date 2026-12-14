@@ -65,7 +65,20 @@
   const niceRound = n => { const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1)); return Math.round(n / p) * p; };
 
   let jsonpSeq = 0;
-  function jsonp(url, timeout) {
+  // Opakování dotazu: výpadek sítě a přetížený server (502 až 504) se zkusí ještě dvakrát, vypršený čas jednou.
+  // Věcnou odpověď serveru (služba neexistuje, chce přihlášení) opakovat nemá smysl.
+  const TRANSIENT = /timeout|network|HTTP 50[234]|aborted|Failed to fetch|NetworkError|Load failed|Unable to complete operation/i;
+  async function withRetry(fn) {
+    for (let i = 1; ; i++) {
+      try { return await fn(); } catch (e) {
+        const msg = String((e && (e.message || e.name)) || e);
+        if (!TRANSIENT.test(msg) || i >= (/timeout|aborted/i.test(msg) ? 2 : 3)) { if (e && typeof e === 'object') e.tries = i; throw e; }
+        await new Promise(r => setTimeout(r, 700 * i));
+      }
+    }
+  }
+  function jsonp(url, timeout) { return withRetry(() => jsonpOnce(url, timeout)); }
+  function jsonpOnce(url, timeout) {
     return new Promise((resolve, reject) => {
       const cb = '__jup' + (++jsonpSeq);
       const s = document.createElement('script');
@@ -81,7 +94,8 @@
       document.head.appendChild(s);
     });
   }
-  async function fetchJSON(url, timeout) {
+  function fetchJSON(url, timeout) { return withRetry(() => fetchJSONOnce(url, timeout)); }
+  async function fetchJSONOnce(url, timeout) {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), timeout || 15000);
     try {
@@ -192,6 +206,7 @@
   // obce z ní ukáže z dat krajů, kde je mají, a karta jinak pošle na dokumenty.
   // (dotaz až po startu mapy: skript JSONP spuštěný před událostí load by ji při výpadku držel)
   let NGUP_DOWN = false, ngupProbe = null;
+  const NGUP_OFF = 'Plán obce je v jednotných datech Národního geoportálu územního plánování. Jeho mapová služba je ale od listopadu 2026 přístupná jen po přihlášení, takže plochy z ní teď v mapě neukážeme.';
   function probeNgup() {
     return ngupProbe || (ngupProbe = jsonp(CFG.ngup + 'DUP_HLV/MapServer?f=json', 8000).then(() => false, () => true).then(down => {
       NGUP_DOWN = down;
@@ -523,15 +538,22 @@
       const now = Date.now();
       if (now - st.warned < 60000) return;
       st.warned = now;
-      toast(`Server s výkresem ${cfg.obec ? 'města' : 'kraje'} teď neodpovídá (${cfg.name}). Zkuste to za chvíli, ostatní data mapa ukazuje dál.`, 7000);
+      toast(`Server s výkresem ${cfg.obec ? 'města' : 'kraje'} neodpovídá ani na opakované dotazy (${cfg.name}). Zkuste to za chvíli, ostatní data mapa ukazuje dál.`, 7000);
     };
-    const bad = () => {
+    const bad = e => {
+      // dlaždici nebo obrázek výkresu zkusit ještě dvakrát, teprve pak počítat jako výpadek
+      const t = e && e.tile, n = t ? (t.__retry || 0) : (src.__retry || 0);
+      if (n < 2) {
+        if (t) { t.__retry = n + 1; setTimeout(() => t.load(), 700 * (n + 1)); }
+        else { src.__retry = n + 1; setTimeout(() => src.refresh(), 700 * (n + 1)); }
+        return;
+      }
       const now = Date.now();
       if (now - st.t > 20000) { st.err = 0; st.ok = 0; st.t = now; }
       st.err++;
       if (st.err >= 4 && st.ok === 0) warn();
     };
-    const good = () => { st.ok++; };
+    const good = e => { st.ok++; if (!(e && e.tile)) src.__retry = 0; };
     // server, který neodpoví vůbec (požadavky visí): když do 20 s nedorazí ani jedna dlaždice, říct to
     const start = () => {
       if (st.waiting) return;
@@ -1392,8 +1414,8 @@
     const infos = cfg.info || [], docs = cfg.doc || [];
     const fieldsOf = (F, inf) => (inf && (inf.rulesFields) ? ['*'] : [...new Set(Object.values(F).concat(inf && inf.namesFrom ? [inf.namesFrom] : [], ((inf && inf.extra) || []).map(x => x[1])).filter(Boolean))]);
     const [hits, docHits, nameMaps] = await Promise.all([
-      Promise.all(infos.map(inf => (inf.kind === 'wms' ? wmsQuery(inf, coord) : inf.kind === 'wfs' ? wfsQuery(inf, coord) : regionalQuery(inf.url, ll, fieldsOf(inf.fields, inf), inf.timeout, true, inf)).catch(() => null))),
-      Promise.all(docs.map(dc => (dc.kind === 'wms' ? wmsQuery(dc, coord) : regionalQuery(dc.url, ll, fieldsOf(dc.fields), dc.timeout, false, dc)).catch(() => null))),
+      Promise.all(infos.map(inf => (inf.kind === 'wms' ? withRetry(() => wmsQuery(inf, coord)) : inf.kind === 'wfs' ? withRetry(() => wfsQuery(inf, coord)) : regionalQuery(inf.url, ll, fieldsOf(inf.fields, inf), inf.timeout, true, inf)).catch(() => null))),
+      Promise.all(docs.map(dc => (dc.kind === 'wms' ? withRetry(() => wmsQuery(dc, coord)) : regionalQuery(dc.url, ll, fieldsOf(dc.fields), dc.timeout, false, dc)).catch(() => null))),
       Promise.all(infos.map(inf => namesFor(inf)))
     ]);
     let hit = null;
@@ -1583,8 +1605,9 @@
       } else if (r.failed) {
         const kdo = r.cfg.obec ? 'města' : 'kraje';
         sw = `<div class="tb-swatch none"><b>!</b></div>`;
-        title = r.cfg.drawing ? 'Výkres územního plánu' : `Server ${kdo} teď neodpovídá`;
-        official = (r.cfg.drawing ? `Typ plochy se nepodařilo načíst, server ${kdo} neodpověděl. ` : 'Plochu se nepodařilo načíst. ') + '<button class="link-btn" data-act="retry">Zkusit znovu</button>';
+        title = r.cfg.drawing ? 'Výkres územního plánu' : `Server ${kdo} neodpovídá`;
+        official = `${r.cfg.drawing ? 'Typ plochy' : 'Plochu'} se nepodařilo načíst: server ${kdo} (${esc(r.cfg.attribution || r.cfg.name)}) neodpověděl ani na opakovaný dotaz. Bývá to přetížením nebo odstávkou, zkuste to za chvíli. `
+          + '<button class="link-btn" data-act="retry">Zkusit znovu</button>';
       } else {
         sw = `<div class="tb-swatch none"><b>${r.cfg.pdf ? 'PDF' : 'ÚP'}</b></div>`;
         title = r.cfg.pdf ? 'Výkres územního plánu z PDF' : r.cfg.drawing ? 'Výkres územního plánu' : `Plocha v datech ${r.cfg.obec ? 'města' : 'kraje'} nenalezena`;
@@ -1645,8 +1668,11 @@
   function regionalSec(sel) {
     const r = sel.regional, d = r.doc || {}, pl = plochaOf(sel);
     let lead;
-    if (pl && pl.regional) lead = `Obec zatím nemá plán v jednotných datech. Plochu jsme vzali ${esc(r.cfg.from)} a její význam převedli do jednotné legendy, proto berte výklad jako orientační.`;
-    else if (r.hit) lead = `Obec zatím nemá plán v jednotných datech. Plochu jsme našli ${esc(r.cfg.from)}, ale její typ neumíme spolehlivě převést do jednotné legendy.`;
+    // obec s plánem v NGÚP, jehož mapová služba chce přihlášení: plocha je náhradou z dat kraje nebo města
+    const ngupOff = NGUP_DOWN && sel.obec && sel.obec[9] === 'n';
+    const uvod = ngupOff ? NGUP_OFF + ' Náhradou jsme plochu' : 'Obec zatím nemá plán v jednotných datech. Plochu jsme';
+    if (pl && pl.regional) lead = `${uvod} vzali ${esc(r.cfg.from)} a její význam převedli do jednotné legendy, proto berte výklad jako orientační.`;
+    else if (r.hit) lead = `${uvod} našli ${esc(r.cfg.from)}, ale její typ neumíme spolehlivě převést do jednotné legendy.`;
     else if (r.cfg.pdf) {
       // výkres z PDF obce (scripts/vykresy.py): vlícovaný proti katastru, přesnost změřená v oknech po celé obci
       const P = r.cfg.pdf, ch = String(Math.max(1, Math.ceil(P.chyba))).replace('.', ',');
@@ -1655,10 +1681,10 @@
     else if (r.cfg.drawing) {
       // obec může mít zveřejněný jen koordinační výkres (plochy i limity, závazný je ale hlavní výkres)
       const kov = /koordinační/i.test(d.title || '');
-      lead = r.cfg.lead ? esc(r.cfg.lead) : `Obec zatím nemá plán v jednotných datech, takže ho neumíme převést do lidské řeči. V mapě vidíte ${kov ? 'koordinační' : 'hlavní'} výkres jejího územního plánu ${esc(r.cfg.from)}. Barvy a zkratky čtěte podle legendy obce.`
+      lead = r.cfg.lead ? esc(r.cfg.lead) : `${ngupOff ? NGUP_OFF + ' Náhradou v mapě vidíte' : 'Obec zatím nemá plán v jednotných datech, takže ho neumíme převést do lidské řeči. V mapě vidíte'} ${kov ? 'koordinační' : 'hlavní'} výkres jejího územního plánu ${esc(r.cfg.from)}. Barvy a zkratky čtěte podle legendy obce.`
         + (kov ? ' Koordinační výkres ukazuje kromě ploch i limity a záměry, závazný je hlavní výkres.' : '');
     }
-    else lead = `Obec zatím nemá plán v jednotných datech a ${esc(r.cfg.from)} jsme pro toto místo plochu nenašli.`;
+    else lead = `${ngupOff ? NGUP_OFF + ' Ani' : 'Obec zatím nemá plán v jednotných datech a'} ${esc(r.cfg.from)} jsme pro toto místo plochu nenašli.`;
     let html = `<p${pl && pl.regional ? '' : ' class="meaning"'}>${lead}</p>`;
     // zdroj, u kterého neznáme verzi plánu (krajská mozaika bez data a čísla změny)
     if (r.cfg.versionNote) html += `<p class="note">${esc(r.cfg.versionNote)}</p>`;
@@ -1757,7 +1783,7 @@
   function parcelSec(sel) {
     const R = sel.ruian;
     if (!R) return `<section class="sec"><h3>Pozemek</h3>${skel()}</section>`;
-    if (R.error) return `<section class="sec"><h3>Pozemek</h3><p class="err">Katastr teď neodpovídá. Zkuste kliknout znovu.</p></section>`;
+    if (R.error) return `<section class="sec"><h3>Pozemek</h3><p class="err">Katastr ČÚZK neodpověděl ani na opakovaný dotaz, údaje o pozemku teď chybí. <button class="link-btn" data-act="retry">Zkusit znovu</button></p></section>`;
     const s = toSjtsk(sel.coord);
     const ll = sel.ll;
     const rows = [];
@@ -1794,7 +1820,7 @@
   function floodSec(sel) {
     const f = sel.flood;
     if (!f) return `<section class="sec"><h3>Povodně</h3>${skel()}</section>`;
-    if (f.error) return `<section class="sec"><h3>Povodně</h3><p class="muted">Mapa záplavových území (VÚV TGM) teď neodpovídá.</p></section>`;
+    if (f.error) return `<section class="sec"><h3>Povodně</h3><p class="muted">Mapa záplavových území (VÚV TGM) neodpověděla ani na opakovaný dotaz. Zkuste to za chvíli.</p></section>`;
     if (f.none) return `<section class="sec"><h3>Povodně</h3><p class="muted">Místo neleží ve stanoveném záplavovém území. Záplavová území ale nejsou vymezená u všech potoků.</p></section>`;
     return `<section class="sec"><h3>Povodně</h3><ul class="flags"><li class="${f.cls}"><span><b>${esc(f.t)}</b>${f.tok ? ' (' + esc(f.tok) + ')' : ''}. ${esc(f.d)}</span></li></ul>
       <div class="links"><a href="https://www.dibavod.cz/" target="_blank" rel="noopener">Data VÚV TGM (DIBAVOD)</a></div></section>`;
@@ -1803,7 +1829,7 @@
   function radonSec(sel) {
     const r = sel.radon;
     if (!r) return `<section class="sec"><h3>Radon v podloží</h3>${skel()}</section>`;
-    if (r.error) return `<section class="sec"><h3>Radon v podloží</h3><p class="muted">Mapa radonu České geologické služby teď neodpovídá.</p></section>`;
+    if (r.error) return `<section class="sec"><h3>Radon v podloží</h3><p class="muted">Mapa radonu České geologické služby neodpověděla ani na opakovaný dotaz. Zkuste to za chvíli.</p></section>`;
     if (r.none || !r.index) return `<section class="sec"><h3>Radon v podloží</h3><p class="muted">Pro toto místo mapa radonového indexu nemá údaj.</p></section>`;
     const idx = Math.max(1, Math.min(3, r.index));
     const scale = [1, 2, 3].map(i => `<span class="${i <= idx ? 'on' : ''}" style="--rc:${RADON_C[idx]}"></span>`).join('');
@@ -1846,7 +1872,7 @@
         html += `<p>Obec ${esc(obecName)} má platný ${esc(P.nazev.replace(/^Územní plán/, 'územní plán'))}${P.ucinnost ? `, účinný od ${esc(P.ucinnost)}` : ''}.`
           + (P.zmen ? ` Od té doby ${plural(P.zmen, 'vyšla', 'vyšly', 'vyšlo')} ${P.zmen} ${plural(P.zmen, 'změna', 'změny', 'změn')}${P.posledni ? `, poslední účinná od ${esc(P.posledni)}` : ''}.` : '')
           + (P.porizuje ? ' Obec teď pořizuje nový plán nebo další změnu.' : '')
-          + (NGUP_DOWN && sel.obec && sel.obec[9] === 'n' ? ' Plán je v jednotných datech státu, jejich mapová služba je ale teď mimo provoz. Výkresy a textovou část najdete v dokumentech:</p>'
+          + (NGUP_DOWN && sel.obec && sel.obec[9] === 'n' ? ' ' + NGUP_OFF + ' Výkresy a textovou část najdete v dokumentech:</p>'
             : ` V mapě ho zatím nemáme, výkresy a textovou část najdete v dokumentech:</p>`);
       } else {
         html += `<p>Obec ${esc(obecName)} zatím nemá územní plán v datech, která umíme zobrazit. Platný plán i s výkresy najdete tady:</p>`;
