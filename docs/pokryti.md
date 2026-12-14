@@ -5,11 +5,11 @@ Vytváří `python scripts/pokryti.py`. Zdroj u každé obce je ověřený dotaz
 | Zdroj | Obcí | Obyvatel |
 |---|---:|---:|
 | jednotná data NGÚP | 0 | 0 |
-| data města | 24 | 1 337 287 |
-| kraj, typ plochy | 1 234 | 1 627 943 |
-| kraj, jen výkres | 3 208 | 6 153 052 |
+| data města | 29 | 1 542 835 |
+| kraj, typ plochy | 1 232 | 1 547 044 |
+| kraj, jen výkres | 3 206 | 6 074 609 |
 | výkres z PDF | 39 | 353 123 |
-| nic | 1 753 | 1 444 434 |
+| nic | 1 752 | 1 398 228 |
 | **celkem** | **6 258** | **10 915 839** |
 
 ## Po krajích
@@ -22,7 +22,7 @@ Vytváří `python scripts/pokryti.py`. Zdroj u každé obce je ověřený dotaz
 | Plzeňský kraj | 501 | 302 | 199 | 89 174 |
 | Karlovarský kraj | 134 | 122 | 12 | 23 696 |
 | Ústecký kraj | 354 | 252 | 102 | 183 600 |
-| Liberecký kraj | 215 | 59 | 156 | 168 713 |
+| Liberecký kraj | 215 | 60 | 155 | 122 507 |
 | Královéhradecký kraj | 448 | 328 | 120 | 120 688 |
 | Pardubický kraj | 451 | 440 | 11 | 2 399 |
 | Kraj Vysočina | 704 | 675 | 29 | 4 521 |
@@ -121,15 +121,15 @@ Seřazeno podle počtu obyvatel bez dat, u každého ORP největší obce.
 - ORP Litoměřice: 2 obcí, 830 obyv. Třebušín (630), Chotiněves (200)
 - ORP Lovosice: 1 obcí, 282 obyv. Chotiměř (282)
 
-### Liberecký kraj: 156 obcí, 168 713 obyvatel
+### Liberecký kraj: 155 obcí, 122 507 obyvatel
 
-- ORP Jablonec nad Nisou: 11 obcí, 55 050 obyv. Jablonec nad Nisou (46 206), Lučany nad Nisou (1 958), Janov nad Nisou (1 488), Rádlo (1 039), Nová Ves nad Nisou (905), Josefův Důl (860), Frýdštejn (853), Maršovice (638), Pulečný (489), Bedřichov (389), Dalešice (225)
 - ORP Turnov: 35 obcí, 33 651 obyv. Turnov (14 607), Mírová pod Kozákovem (1 730), Rovensko pod Troskami (1 369), Příšovice (1 343), Jenišovice (1 306), Malá Skála (1 254), Ohrazenice (1 105), Přepeře (1 067), Karlovice (885), Pěnčín (745), Tatobity (626), Všeň (612) a dalších 23
 - ORP Liberec: 22 obcí, 18 751 obyv. Stráž nad Nisou (2 448), Mníšek (1 830), Šimonovice (1 536), Osečná (1 199), Bílý Kostel nad Nisou (1 097), Chotyně (1 092), Dlouhý Most (990), Světlá pod Ještědem (972), Nová Ves (967), Bílá (951), Křižany (861), Rynoltice (861) a dalších 10
 - ORP Česká Lípa: 33 obcí, 18 544 obyv. Ralsko (2 209), Žandov (1 915), Dubá (1 682), Stružnice (1 018), Jestřebí (857), Kravaře (770), Volfartice (736), Provodín (730), Horní Police (724), Zahrádky (708), Sosnová (691), Dubnice (659) a dalších 21
 - ORP Jilemnice: 19 obcí, 13 835 obyv. Horní Branná (1 868), Studenec (1 843), Jablonec nad Jizerou (1 592), Benecko (1 111), Poniklá (1 096), Roztoky u Jilemnice (1 083), Víchová nad Jizerou (837), Martinice v Krkonoších (623), Mříčná (593), Čistá u Horek (591), Kruh (513), Vítkovice (366) a dalších 7
 - ORP Semily: 20 obcí, 11 766 obyv. Košťálov (1 672), Vysoké nad Jizerou (1 263), Chuchelna (976), Libštát (900), Benešov u Semil (866), Stružinec (690), Háje nad Jizerou (677), Slaná (677), Nová Ves nad Popelkou (666), Bozkov (591), Záhoří (515), Jesenný (511) a dalších 8
 - ORP Železný Brod: 10 obcí, 10 144 obyv. Železný Brod (5 993), Koberovy (998), Zásada (901), Skuhrov (643), Držkov (581), Líšný (262), Jílové u Držkova (233), Loužnice (212), Radčice (179), Vlastiboř (142)
+- ORP Jablonec nad Nisou: 10 obcí, 8 844 obyv. Lučany nad Nisou (1 958), Janov nad Nisou (1 488), Rádlo (1 039), Nová Ves nad Nisou (905), Josefův Důl (860), Frýdštejn (853), Maršovice (638), Pulečný (489), Bedřichov (389), Dalešice (225)
 - ORP Tanvald: 6 obcí, 6 972 obyv. Velké Hamry (2 716), Harrachov (1 361), Plavy (1 024), Kořenov (934), Zlatá Olešnice (506), Jiřetín pod Bukovou (431)
 
 ### Královéhradecký kraj: 120 obcí, 120 688 obyvatel

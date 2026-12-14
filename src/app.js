@@ -853,7 +853,7 @@
     const f = inf.fields.status; if (!f || a[f] == null) return null;
     const v = String(a[f]).trim().toUpperCase();
     if ((inf.navrh || []).map(x => String(x).toUpperCase()).includes(v) || /^2(\b|$)|NAVRH|NÁVRH/.test(v)) return 2;
-    if (/^1(\b|$)|STAV|^ST$/.test(v)) return 1;
+    if (/^1(\b|$)|STAV|STABIL|^ST$/.test(v)) return 1;
     return null;
   }
   const fmtDateVal = v => {
@@ -1842,6 +1842,7 @@
     });
     if (!out.length) (cfg.info || []).forEach(inf => {
       if (!inf.kind && inf.url) out.push({ url: inf.url, where: inf.where, cors: inf.cors, fields: inf.fields || {}, navrh: inf.navrh, fixedStatus: inf.fixedStatus, codes: inf.codes || 'minis' });
+      else if (inf.kind === 'wfs' && (inf.crs || 'EPSG:5514') === 'EPSG:5514') out.push({ wfs: inf, fields: inf.fields || {}, navrh: inf.navrh, fixedStatus: inf.fixedStatus, codes: inf.codes || 'minis' });
     });
     return out;
   }
@@ -1853,7 +1854,7 @@
     const jl = cov === 'regional' && cfg ? cfg.layers.find(L => L.kind === 'jsLocal') : null;
     const srcs = cov === 'regional' && cfg && !jl ? zoneSources(cfg) : [];
     if (!ngupFeats && !srcs.length && !jl) {
-      if (cov === 'regional' && cfg) sel.zones = { na: (cfg.info || []).some(i => i.kind) ? 'point' : 'image' };
+      if (cov === 'regional' && cfg) sel.zones = { na: (cfg.info || []).some(i => i.kind === 'wms') ? 'point' : 'image' };
       return;
     }
     sel.zones = { loading: true };
@@ -1891,6 +1892,21 @@
     });
     const envQ = encodeURIComponent(JSON.stringify({ xmin: env5514[0], ymin: env5514[1], xmax: env5514[2], ymax: env5514[3], spatialReference: { wkid: 5514 } }));
     for (const z of srcs) {
+      if (z.wfs) {
+        // WFS GetFeature v obdélníku parcely, plochy v S-JTSK (GeoJSON Polygon i MultiPolygon)
+        const w = z.wfs, v2 = (w.version || '2.0.0').indexOf('2.') === 0;
+        const q = { SERVICE: 'WFS', VERSION: w.version || '2.0.0', REQUEST: 'GetFeature', OUTPUTFORMAT: w.format || 'application/json; charset=utf-8',
+          BBOX: env5514.map(v => v.toFixed(2)).join(',') + ',' + (v2 ? 'urn:ogc:def:crs:EPSG::5514' : 'EPSG:5514') };
+        q[v2 ? 'TYPENAMES' : 'TYPENAME'] = w.typename; q[v2 ? 'COUNT' : 'MAXFEATURES'] = 200;
+        if (!v2) q.SRSNAME = 'EPSG:5514';
+        const j = await fetchJSON(w.url + (w.url.indexOf('?') >= 0 ? '&' : '?') + Object.entries(q).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&'), 25000);
+        (j.features || []).forEach(ft => {
+          const g = ft.geometry; if (!g || !/Polygon/.test(g.type)) return;
+          const a = ft.properties || {}, code = nul(a[z.fields.code]), name = z.fields.name ? nul(a[z.fields.name]) : null;
+          add(classify(code, name, z.codes), code, name, statusOf(z, a), g.type === 'MultiPolygon' ? g.coordinates.flat() : g.coordinates, P5514);
+        });
+        continue;
+      }
       const fields = [...new Set([z.fields.code, z.fields.status, z.fields.name].filter(Boolean))].join(',');
       const d = await getJSON(z, `${z.url}/query?f=json&geometry=${envQ}&geometryType=esriGeometryEnvelope&inSR=5514&spatialRel=esriSpatialRelIntersects`
         + `&outFields=${encodeURIComponent(fields)}&returnGeometry=true&outSR=5514&geometryPrecision=2${z.where ? '&where=' + encodeURIComponent(z.where) : ''}`, 25000);
@@ -2009,7 +2025,7 @@
       verze = cfg.pdf ? cfg.pdf.verze : (d.title && d.title !== d.doc ? d.title : null) || d.doc || (cfg.obec ? cfg.name : null);
       if (d.date) { datum = d.date; datumLabel = d.dateLabel || 'Data k'; }
       if (!verze && cfg.versionNote) notes.push(['info', cfg.versionNote]);
-      if (cfg.kraj === 35 && !cfg.pdf)
+      if (cfg.kraj === 35 && !cfg.pdf && /Jihočesk/i.test(`${cfg.attribution || ''} ${cfg.from || ''}`))
         notes.push(['warn', 'Data Jihočeského kraje nemusí obsahovat poslední změnu územního plánu, kraj je doplňuje se zpožděním. Platné znění ověřte v dokumentaci obce.']);
     } else {
       verze = P ? P.nazev + (P.ucinnost ? `, účinný od ${P.ucinnost}` : '') : null;
