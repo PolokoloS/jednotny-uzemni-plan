@@ -1368,7 +1368,8 @@
           } catch (_) { /* geometrie bez obrysu */ }
         }
       }, () => { sel.regional = { cfg, failed: true }; });
-    }).then(done).then(() => { if (token !== selToken) return; const p = analyzeParcel(sel); renderCard(); return p; })
+    }).then(() => { const R = sel.ruian && !sel.ruian.error ? sel.ruian : null; return R && R.obec ? loadRegData(+R.obec.kod).then(D => { sel.regData = D; }) : null; })
+      .then(done).then(() => { if (token !== selToken) return; const p = analyzeParcel(sel); renderCard(); return p; })
       .catch(() => { if (S.sel === sel) sel.zones = { error: true }; }).then(done);
     identifyRadon(coord).then(r => { sel.radon = processRadon(r); }, e => { sel.radon = { error: e }; }).then(done);
     identifyFlood(coord).then(r => { sel.flood = processFlood(r); }, e => { sel.flood = { error: e }; }).then(done);
@@ -1470,17 +1471,26 @@
         const name = v('name') || rName || (v('text') ? String(v('text')).split(/\r?\n/)[0].trim().slice(0, 140) : null) || (cm ? cm[2] : null);
         if (!raw && !name && !v('label')) continue;
         const extra = (inf.extra || []).map(([lab, f, suf]) => { const x = nul(typeof a[f] === 'string' ? a[f].trim() : a[f]); return x == null || /^[-–—]$/.test(String(x)) ? null : [lab, String(x) + (suf || '')]; }).filter(Boolean);
-        hit = { inf, raw, name, typ: classify(raw0, name, inf.codes), cash: statusOf(inf, a), text, obec: v('obec'), ident: v('label'), geom: a.__geom, extra,
+        hit = { inf, raw, name, typ: classify(raw0, name, inf.codes), cash: statusOf(inf, a), text, obec: v('obec'), ident: v('label'), geom: a.__geom, extra, attrs: a,
           doc: { doc: cleanDoc(v('doc')), date: fmtDateVal(v('date')), dateLabel: inf.dateLabel, author: v('author') } };
         break;
       }
     }
+    // text podmínek z jiné vrstvy téhož zdroje (Vysočina: typ ze std vrstvy, text z hlavního výkresu), jen u plochy stejného typu,
+    // na hranici může mít druhá vrstva v bodě sousední plochu
+    if (hit && !hit.text) infos.forEach((inf, j) => {
+      const a = (hits[j] || [])[0];
+      if (hit.text || !a || !inf.fields || !inf.fields.text || !a[inf.fields.text]) return;
+      const c = inf.fields.code && a[inf.fields.code] != null ? String(a[inf.fields.code]).trim() : null;
+      if (c && classify(c, null, inf.codes) !== hit.typ) return;
+      hit.text = String(a[inf.fields.text]);
+    });
     const doc = Object.assign({}, hit ? hit.doc : {});
     if (perTitle && !doc.title) doc.title = perTitle;
     docs.forEach((dc, i) => {
       const a = (docHits[i] || [])[0]; if (!a) return;
       const v = k => pickVal(a, dc.fields, k);
-      ['title', 'doc', 'author', 'maker', 'obec', 'court', 'courtNote'].forEach(k => { if (!doc[k] && v(k)) doc[k] = String(v(k)); });
+      ['title', 'doc', 'author', 'maker', 'obec', 'court', 'courtNote', 'zm'].forEach(k => { if (!doc[k] && v(k)) doc[k] = String(v(k)); });
       if (!doc.date && v('date')) { doc.date = fmtDateVal(v('date')); doc.dateLabel = dc.dateLabel; }
       // odkaz může přijít i jako HTML obrázek (<img src='…'>), např. legenda z GetFeatureInfo Pardubického kraje
       ['text', 'link', 'legend', 'docs', 'changes'].forEach(k => {
@@ -1728,7 +1738,7 @@
     if (r.cfg.versionNote) html += `<p class="note">${esc(r.cfg.versionNote)}</p>`;
     if (d.court) html += `<ul class="flags" style="margin:8px 0"><li class="warn"><span><b>Tuto část územního plánu zrušil soud</b> (č. j. ${esc(d.court)}). Ověřte si na úřadu, co tu teď platí.${d.courtNote ? ' ' + esc(d.courtNote) : ''}</span></li></ul>`;
     const ex = (r.hit && r.hit.extra) || [];
-    if (ex.length) html += `<dl class="kv" style="margin-bottom:8px">${ex.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+    if (ex.length && !regulativy(sel)) html += `<dl class="kv" style="margin-bottom:8px">${ex.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
     const rows = [];
     if (d.title && d.title !== d.doc) rows.push(['Územní plán', esc(d.title)]);
     if (d.sheet) rows.push(['Výkres', esc(d.sheet)]);
@@ -1771,13 +1781,146 @@
     const content = (secs || intro) ? intro + secs : body(t);
     return `<section class="sec"><h3>Co říká územní plán obce</h3><details class="rules"${t.length < 900 ? ' open' : ''}><summary>${esc(title || 'Podmínky využití této plochy')}<span class="muted"> · znění z územního plánu</span></summary>${content}</details></section>`;
   }
+  // ---------------------------------------------------------------------------
+  // Regulativy plochy: zastavitelnost, výška, zeleň, minimální výměra a další číselné podmínky se stranou textové části.
+  // Zdroje: ručně vytěžené plány v data/regulativy/<kód obce>.json (Staré Hodějovice: podle typu plochy a zastavitelné
+  // plochy se speciálními plochami SP; Olomouc: výklad označení z tabulky ploch) a text podmínek plochy v datech Kraje Vysočina.
+  // Jinde se sekce neukazuje, karta jen odkáže na textovou část.
+  // ---------------------------------------------------------------------------
+  const REG_CACHE = new Map();
+  function loadRegData(kod) {
+    if (!REGULATIVY.includes(kod)) return Promise.resolve(null);
+    if (!REG_CACHE.has(kod)) REG_CACHE.set(kod, fetchJSON(`regulativy/${kod}.json`, 20000).catch(() => { REG_CACHE.delete(kod); return null; }));
+    return REG_CACHE.get(kod);
+  }
+  // podíl „0,4“ i procenta „40%“ (s % je to vždycky v procentech)
+  const pctOf = s => { const n = parseFloat(String(s).replace(',', '.')); return isFinite(n) ? `${String(+(n <= 1 && !/%/.test(s) ? n * 100 : n).toFixed(1)).replace('.', ',')} %` : null; };
+  // ručně vytěžený plán: typ a zastavitelná plocha z označení plochy. ÚAP Jihočeského kraje: návrhové plochy mají CISLO „BR_Z7“,
+  // stabilizované CISLO nemají a typ plánu je jen na začátku FV_ARCH („BR PLOCHY BYDLENÍ…“), jinde jen jeho název
+  const normTxt = x => fold(x).replace(/[^a-z]/g, '');
+  function regPlan(D, h) {
+    const fv = String((h.attrs && h.attrs.FV_ARCH) || '').trim();
+    let id = String(h.ident || '').trim();
+    if (!id) { const c = /^([A-ZÁ-Ž]{1,4})\s+\S/.exec(fv); id = c ? c[1] : ''; }
+    if (!id && fv) id = Object.keys(D.typy).find(k => D.typy[k].nazev && normTxt(D.typy[k].nazev) === normTxt(fv)) || '';
+    const m = /^([A-ZÁ-Ž]{1,4})(?:_(.+))?$/.exec(id || String(h.raw || '').trim());
+    if (!m) return null;
+    const typ = m[1], plocha = m[2] ? ((/^[ZP]\d+/.exec(m[2].trim()) || [])[0] || null) : null;
+    const T = D.typy[typ] || ((D.bezPodminek || []).includes(typ) ? {} : null);
+    if (!T) return null;
+    const sp = plocha ? (D.sp || []).filter(s => s.plochy.includes(plocha)) : [];
+    const pick = k => sp.map(s => s[k]).find(Boolean) || T[k] || null;      // speciální plocha může výšku zpřísnit
+    const dalsi = (T.dalsi || []).concat(plocha ? [] : (T.stabilizovane || []), ...sp.map(s => (s.dalsi || []).map(([t, p]) => [`${s.kod}: ${t}`, p])));
+    return { plocha: [typ + (T.nazev ? ` (${T.nazev.replace(/^Plochy /, '').toLowerCase()})` : ''), plocha && `zastavitelná plocha ${plocha}`, ...sp.map(s => `speciální plocha ${s.kod}`)].filter(Boolean).join(', '),
+      rows: [['Zastavitelnost', pick('zastavitelnost')], ['Výška', pick('vyska')], ['Zeleň', T.zelen || null], ['Min. výměra pozemku', T.vymera || null]],
+      dalsi, obecne: D.obecne || [], verze: D.verze, pdf: D.pdf, posun: D.pdfPosun || 0 };
+  }
+  // Olomouc: hodnoty z tabulky ploch (atributy služby města), výklad a strany z textové části
+  function regOlomouc(D, h) {
+    const a = h.attrs || {}, kod = nul(a['kód_plochy']);
+    if (!kod) return null;
+    const v = k => { const x = String(a[k] == null ? '' : a[k]).trim(); return x && !/^[–—-]$/.test(x) ? x : null; };
+    const S = D.strany, vy = v('max__výška_zástavby__m_'), zs = v('max__zastavěnost'), zl = v('min__podíl_zeleně'), st = v('struktura_zástavby');
+    const xy = vy && /^(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)$/.exec(vy);
+    const vyska = !vy ? null : xy ? `římsa, okapní hrana nebo atika nejvýš ${xy[1]} m, hřeben nejvýš ${xy[2]} m, měřeno od úrovně veřejného prostranství před průčelím` : D.vyskaKody[vy] ? `${vy}: ${D.vyskaKody[vy]}` : vy;
+    const zast = !zs ? null : /^\d+([.,]\d+)?\s*%?$/.test(zs) ? `nejvýš ${pctOf(zs)} stavebního pozemku (součet zastavěných ploch staveb, bez zpevněných ploch)` : D.zastKody[zs] ? `${zs}: ${D.zastKody[zs]}` : zs;
+    const zel = !zl ? null : /^\d+([.,]\d+)?\s*%?$/.test(zl) ? `nejméně ${pctOf(zl)} stavebního pozemku` : D.zelenKody[zl] ? `${zl}: ${D.zelenKody[zl]}` : zl;
+    const pril = D.priloha[kod];
+    const dalsi = [];
+    if (st) dalsi.push([`struktura zástavby ${D.strukturaKody[st] ? `${st}: ${D.strukturaKody[st]}` : st}`, S.struktura]);
+    const zp = v('zpřesnění_podmínek_využití'); if (zp) dalsi.push([`zpřesnění podmínek využití: ${zp}`, null]);
+    const pz = v('poznámky'); if (pz) dalsi.push([pz, null]);
+    return { plocha: `${kod}${v('kód_návrhové_plochy') ? `, návrhová plocha ${v('kód_návrhové_plochy')}` : ''}`,
+      rows: [['Zastavitelnost', zast && [zast, S.zastavitelnost]], ['Výška', vyska && [vyska, S.vyska]], ['Zeleň', zel && [zel, S.zelen]], ['Min. výměra pozemku', null]],
+      dalsi, obecne: [], verze: D.verze, pdf: D.pdf, posun: D.pdfPosun || 0,
+      tabulka: pril ? [`Hodnoty pro plochu ${kod} jsou v Příloze č. 1 (Tabulka ploch) na s. ${pril}.`, pril + (D.prilohaPosun || 0)] : null };
+  }
+  // Kraj Vysočina: podmínky prostorového uspořádání z textu podmínek plochy (stranu textové části data kraje nenesou)
+  const REG_ABBR = /\b(ul|č|max|min|tzv|resp|např|cca|apod|odst|písm|vč|tj|kap|obr|tab|Sb|ing|arch|st|p)\.$/i;
+  function regSentences(blk) {
+    const out = [];
+    blk.split(/\n+/).forEach(line => {
+      line = line.replace(/^\s*(?:[a-z]\)|\d{1,2}[.)]|[-–•*])\s*/, '').replace(/\s+/g, ' ').trim();
+      if (!line) return;
+      // věty (bez zkratek „max.“, „tj.“ …) a středníkem oddělené podmínky; krátký zbytek patří k předchozí podmínce
+      const sent = line.replace(/([.!?])\s+(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ])/g, '$1\u0001').split('\u0001')
+        .reduce((acc, x) => { if (acc.length && REG_ABBR.test(acc[acc.length - 1])) acc[acc.length - 1] += ' ' + x; else acc.push(x); return acc; }, []);
+      sent.forEach(x => x.split(/;\s+/).reduce((acc, c) => { if (acc.length && c.trim().split(/\s+/).length < 4) acc[acc.length - 1] += '; ' + c; else acc.push(c); return acc; }, [])
+        .forEach(c => { c = c.trim().replace(/[;,]$/, ''); if (c.length > 3) out.push(c); }));
+    });
+    return out;
+  }
+  function regVysocina(text, sel) {
+    const t = String(text).replace(/\r/g, '');
+    const i = t.search(/Podmínky prostorového uspořádání[^:\n]*:/i);
+    if (i < 0) return null;
+    let blk = t.slice(i).replace(/^[^:\n]*:\s*/, '');
+    const end = blk.search(/\n\s*[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^\n:;]{3,90}:\s*(\n|$)/);   // další nadpis (PLOCHY BYDLENÍ - …:)
+    if (end > 0) blk = blk.slice(0, end);
+    const sent = regSentences(blk);
+    const used = new Set(), take = re => {
+      const out = sent.filter(x => !used.has(x) && re.test(x));
+      out.forEach(x => used.add(x));
+      return out.length ? out.map(x => (/[.!?]$/.test(x) ? x : x + '.')).join(' ') : null;
+    };
+    // pořadí rozhoduje: věta o vsakování s „výměrou pozemku“ je zeleň, „zastavitelné plochy“ nejsou zastavitelnost
+    const zel = take(/zeleň|zelen[ěiýá]|vsak|ozelen|\bKZ\b|biologick/i);
+    const zast = take(/zastavitelnost|zastavěnost|koeficient\w* zastav|\bKZP\b|intenzit\w* (využití|zastav)|zastavěn\w* ploch\w*[^.;]{0,30}(\d|max|nejvýš|nepřekro)/i);
+    const vys = take(/výšk|výšce|podlaž|\bNP\b|podkrov/i);
+    const vym = take(/(?=.*(minim|nejméně|alespoň|min\.|\bmin\b))(?=.*((výměr|velikost)\w*[^.;]{0,40}pozemk|pozem\w*[^.;]{0,30}(výměr|velikost)))/i);
+    if (!zel && !vym && !zast && !vys) return null;
+    // další číselné podmínky: číslo s jednotkou nebo podílem (odkaz „viz kapitola C. 2.“ není podmínka)
+    const dalsi = sent.filter(x => !used.has(x) && /\d+(?:[.,]\d+)?\s*(?:%|m²|m2\b|m\b|ha\b|NP\b|nadzem|podlaž)|\b0,\d/i.test(x)).map(x => [x, null]);
+    const r = sel.regional, d = (r && r.doc) || {}, obec = sel.ruian && !sel.ruian.error && sel.ruian.obec ? sel.ruian.obec.nazev : '';
+    const P = planInfo(sel);
+    // verze: číslo změny z dat kraje v jednotném standardu, jinak aspoň stav podle evidence NGÚP
+    const verze = d.zm || d.date ? `Územní plán ${obec}${d.zm ? `, po změně č. ${d.zm}` : ''}${d.date ? `, platí od ${d.date}` : ''}`
+      : `Územní plán ${obec} podle dat Kraje Vysočina${P && P.stav === 'p' ? `; evidence NGÚP uvádí plán účinný od ${P.ucinnost || '?'}${P.zmen ? `, ${P.zmen} ${plural(P.zmen, 'změna', 'změny', 'změn')}${P.posledni ? `, poslední účinná od ${P.posledni}` : ''}` : ''}` : ''}`;
+    return { plocha: null, rows: [['Zastavitelnost', zast && [zast]], ['Výška', vys && [vys]], ['Zeleň', zel && [zel]], ['Min. výměra pozemku', vym && [vym]]],
+      dalsi, obecne: [], verze, pdf: d.text || null, posun: 0, nostrana: true };
+  }
+  function regulativy(sel) {
+    const r = sel.regional, h = r && r.hit;
+    if (!h || coverageOf(sel) !== 'regional') return null;
+    const D = sel.regData;
+    if (D && D.obec === 500496) return regOlomouc(D, h);
+    if (D) return regPlan(D, h);
+    if (r.cfg.kraj === 108 && h.text) return regVysocina(h.text, sel);
+    return null;
+  }
+  function regSec(sel) {
+    const G = regulativy(sel);
+    if (!G) return '';
+    const page = (p, posun) => {
+      if (!p) return '';
+      const n = parseInt(String(p), 10);
+      return G.pdf && isFinite(n) ? ` <a class="pg" href="${esc(G.pdf)}#page=${n + posun}" target="_blank" rel="noopener">s. ${esc(p)}</a>` : ` <span class="pg">s. ${esc(p)}</span>`;
+    };
+    const val = x => (x ? `${esc(x[0])}${page(x[1], G.posun)}` : '<span class="muted">neurčuje</span>');
+    const rows = G.rows.map(([k, x]) => `<dt>${k}</dt><dd>${val(x)}</dd>`).join('')
+      + (G.dalsi.length ? `<dt>Další podmínky</dt><dd><ul class="reg-dalsi">${G.dalsi.map(([t, p]) => `<li>${esc(t)}${page(p, G.posun)}</li>`).join('')}</ul></dd>` : '');
+    return `<section class="sec reg"><h3>Regulativy</h3>`
+      + (G.plocha ? `<p class="reg-plocha">Plocha ${esc(G.plocha)}</p>` : '')
+      + `<dl class="kv reg">${rows}</dl>`
+      + (G.obecne.length ? `<details class="reg-obecne"><summary>Obecné podmínky v celé obci</summary><ul class="reg-dalsi">${G.obecne.map(([t, p]) => `<li>${esc(t)}${page(p, G.posun)}</li>`).join('')}</ul></details>` : '')
+      + (G.tabulka ? `<p class="note">${esc(G.tabulka[0])}${G.pdf ? ` <a href="${esc(G.pdf)}#page=${G.tabulka[1]}" target="_blank" rel="noopener">Otevřít</a>` : ''}</p>` : '')
+      + `<p class="note">${esc(G.verze)}.${G.nostrana ? ' Text podmínek plochy je z dat Kraje Vysočina, stranu textové části kraj neuvádí. Obecná pravidla pro celou obec v něm nejsou, „neurčuje“ se proto týká jen podmínek této plochy.' : ''}${G.pdf ? ` <a href="${esc(G.pdf)}" target="_blank" rel="noopener">Textová část (PDF)</a>` : ''}</p>`
+      + `<p class="note">Závazné je znění územního plánu, tady je jen výtah z něj.</p></section>`;
+  }
+  // bez regulativů: jen odkaz na textovou část (PDF z dat kraje nebo města, jinak dokumenty obce v NGÚP)
+  function textLink(sel) {
+    const r = sel.regional, d = (r && r.doc) || {};
+    const R = sel.ruian && !sel.ruian.error ? sel.ruian : null;
+    const u = d.text || ngupDocsUrl(R);
+    return ` <a href="${esc(u)}" target="_blank" rel="noopener">${d.text ? 'Textová část (PDF)' : 'Textová část v dokumentech obce'}</a>`;
+  }
   function canSec(sel) {
     const pl = plochaOf(sel);
     if (!pl || !PLAIN[pl.typ]) return '';
     const v = PLAIN[pl.typ].i;
     const rows = INTENTS.map((it, k) => `<li${S.intent === k ? ' class="hl"' : ''}>${icon(it.icon)}<span>${esc(it.label)}</span><span class="v v${v[k]}">${icon(VERDICT_ICON[v[k]])}${VERDICT[v[k]]}</span></li>`);
     return `<section class="sec"><h3>Co se tu typicky smí postavit</h3><ul class="can">${rows.join('')}</ul>
-      <p class="note">Orientačně podle typu plochy. Výšku, zastavěnost a další podmínky stanoví textová část územního plánu obce.</p></section>`;
+      <p class="note">Orientačně podle typu plochy. Výšku, zastavěnost a další podmínky stanoví textová část územního plánu obce.${regulativy(sel) ? '' : textLink(sel)}</p></section>`;
   }
   const VPS_LABEL = { VD: 'dopravní stavba', VT: 'technická infrastruktura', VO: 'občanské vybavení', VZ: 'zelená infrastruktura', VP: 'veřejné prostranství', VN: 'ochrana před povodněmi a jinými riziky', VU: 'prvek ÚSES', VH: 'ochrana přírodního nebo kulturního dědictví', VB: 'obrana a bezpečnost státu' };
   const USES_LABEL = { NRBK: 'nadregionální biokoridor', NRBC: 'nadregionální biocentrum', RBK: 'regionální biokoridor', RBC: 'regionální biocentrum', LBK: 'lokální biokoridor', LBC: 'lokální biocentrum' };
@@ -2107,7 +2250,7 @@
     const lead = (cov === false || cov === 'error') ? sourceSec(sel) : (cov === 'regional' && !regPl ? regionalSec(sel) + rulesSec(sel) : '');
     const mid = regPl ? rulesSec(sel) + regionalSec(sel) : '';
     const tail = (cov === false || cov === 'error') ? '' : sourceSec(sel);
-    $('#card').innerHTML = strip + titleBlock(sel) + zonesSec(sel) + lead + meaningSec(sel) + canSec(sel) + mid + flagsSec(sel) + parcelSec(sel) + natureSec(sel) + floodSec(sel) + radonSec(sel) + tail;
+    $('#card').innerHTML = strip + titleBlock(sel) + zonesSec(sel) + lead + meaningSec(sel) + canSec(sel) + regSec(sel) + mid + flagsSec(sel) + parcelSec(sel) + natureSec(sel) + floodSec(sel) + radonSec(sel) + tail;
   }
   $('#card').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;

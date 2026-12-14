@@ -222,3 +222,12 @@ Prošel jsem všechny záznamy `regionalni_mozaiky.json` s `info[]` nebo vrstvou
   - Naskenovaná PDF potřebují OCR a spolehlivost u nich klesá.
 - **Plocha pro konkrétní parcelu:** Jihočeský kraj dobře (vektor ÚAP s označením Z). Data ale mohou zaostávat za poslední změnou, proto je kontrola proti rastru úplného znění nutná. Kraje jen s rastry potřebují vlícování výkresu (`scripts/vykresy.py`).
 - **Celkově:** U obcí s úplným zněním v krajském registru a textovým PDF je jedna obec na desítky minut s ruční kontrolou. Plná automatika bez kontroly by u podmínek vázaných na konkrétní plochy chybovala.
+
+## Krok 5: regulativy v kartě (14. 12. 2026)
+
+Výsledek průzkumu je v kartě pozemku, sekce Regulativy:
+- Staré Hodějovice: `data/regulativy/545074.json` z tabulky výše.
+- Olomouc: `data/regulativy/500496.json`, vytvoří `scripts/regulativy_olomouc.py` z PDF úplného znění.
+- Kraj Vysočina: text podmínek plochy z dat kraje.
+
+Návrh a odhad pro další obce (obce leadů) je v `docs/regulativy/leady.md`.

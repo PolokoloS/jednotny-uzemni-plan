@@ -139,7 +139,9 @@
      "code": "FUNKCE_KOD",
      "name": "NAZEV_JEVU",
      "obec": "OBEC",
-     "doc": "ZDR_POPIS"
+     "doc": "ZDR_POPIS",
+     "label": "CISLO",
+     "kodUP": "FV_ARCH"
     }
    },
    {
@@ -150,7 +152,9 @@
      "code": "FUNKCE_KOD",
      "name": "NAZEV_JEVU",
      "obec": "OBEC",
-     "doc": "ZDR_POPIS"
+     "doc": "ZDR_POPIS",
+     "label": "CISLO",
+     "kodUP": "FV_ARCH"
     }
    }
   ]
@@ -210,7 +214,9 @@
     "fields": {
      "code": "FUNKCE_KOD",
      "name": "NAZEV_JEVU",
-     "doc": "ZDR_POPIS"
+     "doc": "ZDR_POPIS",
+     "label": "CISLO",
+     "kodUP": "FV_ARCH"
     }
    },
    {
@@ -220,7 +226,9 @@
     "fields": {
      "code": "FUNKCE_KOD",
      "name": "NAZEV_JEVU",
-     "doc": "ZDR_POPIS"
+     "doc": "ZDR_POPIS",
+     "label": "CISLO",
+     "kodUP": "FV_ARCH"
     }
    }
   ]
@@ -1896,7 +1904,8 @@
      "date": "plati_od",
      "author": "proj_jmeno",
      "maker": "zhot_nazev",
-     "obec": "obec_nazev"
+     "obec": "obec_nazev",
+     "zm": "zm_cislo"
     }
    }
   ]
