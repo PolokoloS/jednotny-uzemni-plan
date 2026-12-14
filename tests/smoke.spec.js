@@ -17,7 +17,13 @@ const PLACES = [
   { name: 'Slatiňany, plochy ORP Chrudim', hash: 'mapa=17.00/49.92130/15.81370&bod=49.921300,15.813700', title: /Městská zástavba/ },
   { name: 'Ústí nad Orlicí, výkres z PDF', hash: 'mapa=17.00/49.97390/16.39360&bod=49.973900,16.393600', title: /Výkres územního plánu z PDF/ },
   { name: 'Vyškov, výkres z PDF na otočeném listu', hash: 'mapa=17.00/49.27750/16.99900&bod=49.277500,16.999000', title: /Výkres územního plánu z PDF/ },
-  { name: 'Blatec, obec bez plánu v mapě', hash: 'mapa=16.00/49.52834/17.23857&bod=49.528340,17.238570', title: /jen v dokumentech/ }
+  { name: 'Blatec, obec bez plánu v mapě', hash: 'mapa=16.00/49.52834/17.23857&bod=49.528340,17.238570', title: /jen v dokumentech/ },
+  // parcela ve dvou plochách (bydlení a silnice), data Jihočeského kraje bez poslední změny plánu
+  { name: 'Staré Hodějovice, parcela 308/2', hash: 'mapa=17.00/48.95294/14.52042&bod=48.952940,14.520420', title: /Bydlení/,
+    text: [/Parcela 308\/2/, /Plochy na pozemku/, /Bydlení B, návrh\s*9\d\s%/, /nemusí obsahovat poslední změnu/] },
+  // plán v NGÚP (od 11/2026 za přihlášením): karta to vysvětlí a ukáže výkres z mozaiky kraje
+  { name: 'Liberec, plán v NGÚP', hash: 'mapa=16.30/50.74900/15.08640&bod=50.749004,15.090024', title: /Výkres územního plánu/,
+    text: [/přístupná jen po přihlášení/, /Platná dokumentace obce/] }
 ];
 
 for (const p of PLACES) {
@@ -26,6 +32,7 @@ for (const p of PLACES) {
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('/#' + p.hash);
     await expect(page.locator('#card .tb-title')).toHaveText(p.title, { timeout: 90000 });
+    for (const t of p.text || []) await expect(page.locator('#card')).toContainText(t, { timeout: 60000 });
     expect(errors, 'chyby v konzoli').toEqual([]);
   });
 }
