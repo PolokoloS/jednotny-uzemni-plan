@@ -55,6 +55,11 @@ okr = {str(k): [n, kr] for k, n, kr in obce['okresy']}
 # osiřelé balíčky bez řešeného území: starší verze téže obce
 sup_extra = [39888, 39898, 39909]
 
+# Pojistka proti výpadkům krajů (scripts/zaloha_karet.js): poslední funkční výsledek karty pro vybrané parcely
+# (leady, ukázky v mapě). Appka zná ID parcel z katastru a soubor načte, až když zdroj kraje pro takovou parcelu nic nevrátí.
+zal_f = os.path.join(ROOT, 'data/zaloha_karet.json')
+zaloha = [p for p in (json.load(open(zal_f, encoding='utf-8'))['parcely'] if os.path.exists(zal_f) else []) if p.get('parcela') and p.get('hit')]
+
 data_js = (
     'const STD = ' + json.dumps(std, ensure_ascii=False, separators=(',', ':')) + ';\n'
     'const COV = ' + json.dumps(cov, ensure_ascii=False, separators=(',', ':')) + ';\n'
@@ -67,6 +72,7 @@ data_js = (
     'const SNAP = ' + json.dumps({'date': '22. 10. 2026', 'plochy': plochy_total}, ensure_ascii=False) + ';\n'
     'const REGULATIVY = ' + json.dumps(sorted(int(f[:-5]) for f in os.listdir(os.path.join(ROOT, 'data/regulativy')) if f.endswith('.json'))
                                        if os.path.isdir(os.path.join(ROOT, 'data/regulativy')) else []) + ';\n'
+    'const ZALOHA = ' + json.dumps(sorted({int(p['parcela']) for p in zaloha})) + ';\n'
 )
 
 os.makedirs(os.path.join(ROOT, 'dist'), exist_ok=True)
@@ -151,6 +157,11 @@ if os.path.exists(reg_out):
     shutil.rmtree(reg_out)
 if os.path.isdir(reg_dir):
     shutil.copytree(reg_dir, reg_out)
+
+# Uložené výsledky karty jen s tím, co karta potřebuje (bez bodů a poznámek, odkud parcela je)
+with open(os.path.join(ROOT, 'dist/zaloha_karet.json'), 'w', encoding='utf-8') as f:
+    json.dump({'parcely': [{k: p[k] for k in ('parcela', 'datum', 'verze', 'hit', 'doc', 'zones') if k in p} for p in zaloha]},
+              f, ensure_ascii=False, separators=(',', ':'))
 
 # Plochy v jednotném standardu ze souborů obcí (scripts/js_obec.py), když mapová služba NGÚP není veřejná
 js_dir, js_out = os.path.join(ROOT, 'data/js'), os.path.join(ROOT, 'dist/js')

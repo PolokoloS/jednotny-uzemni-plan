@@ -30,6 +30,30 @@ Registr ÚPD Kraje Vysočina (`gispbox`) 16. 12. 2026 odpoledne vracel chybu 500
 
 Výpadek dat kraje 16. 12. 2026: služba ÚAP Jihočeského kraje nevrací vrstvy 18 a 19 pro 139 z 534 obcí kraje. 56 z nich má vrstva 7 (mezi nimi Lužnice, Větřní a Litochovice), 83 nemá nic, hlavně ORP České Budějovice včetně Starých Hodějovic. Tam karta plochu nenajde, dokud kraj data nevrátí.
 
+Pojistka proti výpadkům krajů (16. 12. 2026): v `data/zaloha_karet.json` je uložený poslední funkční výsledek karty pro jednu zkušební parcelu v každé obci (body z ověření regulativů) a pro pozemky z inzerátů (body od zadavatele 16. 12. 2026). Když zdroj kraje pro parcelu nic nevrátí, karta ho ukáže s větou „Zdroj kraje je teď nedostupný, údaje jsou ke dni X.“ Další pozemek se doplní záznamem s bodem v parcele a `node scripts/zaloha_karet.js`.
+
+Pozemky z inzerátů (bod → parcela podle katastru, plocha uložená 16. 12. 2026):
+
+| Obec | Bod | Parcela | Plocha na parcele |
+|---|---|---|---|
+| Brtnice | 49.345480, 15.697670 | 607/56, k. ú. Střížov (silnice, 289 m²) | PD 100 % (veřejné prostranství) |
+| Brtnice, vedlejší zahrada | 49.345765, 15.697786 | 607/53, k. ú. Střížov (875 m²) | BR 100 % (rodinné domy) |
+| Staré Hodějovice | 48.952904, 14.520519 | 308/2 (stejný záznam jako z průzkumu 14. 12.) | BR, Z7, 100 % |
+| Lužnice | 49.056960, 14.752870 | 190/115 | BV návrh 100 % |
+| Kostelní Radouň | 49.228139, 15.008528 | 53/13 | SO návrh 99 % |
+| Škrdlovice | 49.631470, 15.927030 | 637/4 | SV návrh 100 % |
+| Větřní | 48.728290, 14.334100 | 21/9, k. ú. Zátoňské Dvory | SV návrh 100 % |
+| Litochovice | 49.162360, 13.942770 | 382/40 | SV návrh 100 % |
+| Rouchovany | 49.053340, 16.117180 | 155/1, k. ú. Šemíkovice | SV 100 % |
+| Kámen | 49.730140, 15.532950 | 71/5, k. ú. Jiříkov u Kamene | SV návrh 99 % |
+| Bartoušov | 49.580970, 15.643570 | 250/23 | SV návrh 100 % |
+| Štoky | 49.495910, 15.587320 | st. 460 (46 m²) | BI 100 % |
+| Polná | 49.491320, 15.713040 | 2753/3 | SM návrh 100 % |
+| Náchod | 50.417503, 16.163372 | st. 7, k. ú. Náchod | nic k uložení |
+| Náchod | 50.398207, 16.150555 | 335/12, k. ú. Bražec | nic k uložení |
+
+Bod v Brtnici leží 17 cm od hranice na silniční parcele 607/56. Hned vedle je zahrada 607/53 v ploše BR, nejspíš pozemek z inzerátu; pro ukázku je lepší bod uvnitř ní. Náchod: obec nemá plán v jednotném standardu a Královéhradecký kraj ho má jen v bezešvém hlavním výkresu, tedy jako obrázek bez ploch s typem. Karta ukáže výkres a katastr, plochu ani podíly z obrázku určit nejde, uložit není co (v záznamu je důvod v `neulozeno`).
+
 ## Návrh z 14. 12. 2026
 
 Stav k 14. 12. 2026, před vytěžením. Podklady jsem ověřil dotazy na data Kraje Vysočina (`UPD_Hlavni_vykres_vse`, vrstva 7, pole `infotext`), na registr ÚPD Jihočeského kraje a na evidenci NGÚP (snímek z 29. 10. 2026 v `dist/obce.json`).
