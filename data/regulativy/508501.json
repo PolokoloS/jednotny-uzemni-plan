@@ -1,9 +1,10 @@
 {
  "obec": 508501,
  "nazev": "Lužnice",
- "verze": "Územní plán Lužnice, úplné znění po změně č. 3 (účinné od 31. 10. 2023); změna č. 4 se teprve pořizuje (zadání schváleno 25. 11. 2026), v tomto znění není",
+ "verze": "Územní plán Lužnice, úplné znění po změně č. 3 (účinné od 31. 10. 2023)",
  "pdf": "https://twist-gp.kraj-jihocesky.gov.cz/ost/filebox/ug_file.php?upload_modul=table&_set_sess_cache_limit_=1&FILE_ID=59328",
  "pdfPosun": 0,
+ "porizuje": {"zmeny": [4], "pozn": "Zadání schválilo zastupitelstvo 25. 11. 2026.", "podklady": "https://twist-gp.kraj-jihocesky.gov.cz/ost/filebox/ug_file.php?upload_modul=table&_set_sess_cache_limit_=1&FILE_ID=71053", "podkladyNazev": "Zpráva o uplatňování se zadáním změny (PDF)"},
  "popis": "Ručně vytěženo z textové části úplného znění (kapitola E.9 na s. 27 a 28, kapitola F na s. 29 až 36), audit v docs/regulativy/obce/508501_luznice.md. Klíče typů jsou kódy plánu; v datech ÚAP Jihočeského kraje je Lužnice ve vrstvě jednotného standardu UP_PlochyRZV_P s kódem typu na začátku NAZEV_JEVU (odlišné kódy dat převádí kody), označení zastavitelných ploch (Z.1 až Z.13) data nemají, proto jsou jejich podmínky u typu.",
  "kody": {"AZ": "AU", "DS": "DU", "DD": "DU", "LE": "LU", "NP": "NU", "PX": "PU", "TX": "TU", "WT": "WU", "ZU": "ZP"},
  "typy": {

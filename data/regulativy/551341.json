@@ -1,9 +1,10 @@
 {
  "obec": 551341,
  "nazev": "Litochovice",
- "verze": "Územní plán Litochovice, úplné znění po změně č. 2 (účinné od 7. 12. 2024), obsahuje změny č. 1 a 2; změna č. 3 v něm není, je teprve v návrhu (mění veřejné prostranství v SV a stavby v AX, AU, LU a MU)",
+ "verze": "Územní plán Litochovice, úplné znění po změně č. 2 (účinné od 7. 12. 2024), obsahuje změny č. 1 a 2",
  "pdf": "https://twist-gp.kraj-jihocesky.gov.cz/ost/filebox/ug_file.php?upload_modul=table&_set_sess_cache_limit_=1&FILE_ID=64615",
  "pdfPosun": 0,
+ "porizuje": {"zmeny": [3], "pozn": "Návrh mění veřejné prostranství v SV a stavby v AX, AU, LU a MU.", "podklady": "https://www.strakonice.eu/content/zmena-c-3-uzemniho-planu-litochovice", "podkladyNazev": "Návrh změny na webu MěÚ Strakonice"},
  "popis": "Ručně vytěženo z kapitoly 6 textové části úplného znění (s. 10 až 14), audit v docs/regulativy/obce/551341_litochovice.md. Typ plochy se bere z pole LABEL vrstvy jednotného standardu ÚAP Jihočeského kraje (např. s-PLOCHY_SV_n převede „kody“ na SV), návrh nebo stav z pole STAV_ID; označení zastavitelných ploch Z.1 až Z.24 data kraje nemají.",
  "kody": {
   "s-PLOCHY_AU": "AU", "s-PLOCHY_AX": "AX",

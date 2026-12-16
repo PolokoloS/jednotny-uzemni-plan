@@ -1912,9 +1912,20 @@
     if (!h || coverageOf(sel) !== 'regional') return null;
     const D = sel.regData;
     if (D && D.obec === 500496) return regOlomouc(D, h);
-    if (D) { const g = regPlan(D, h); if (g) return g; }          // typ, který soubor obce nezná, vezme text kraje
-    if (r.cfg.kraj === 108 && h.text) return regVysocina(h.text, sel);
-    return null;
+    let g = D ? regPlan(D, h) : null;
+    if (!g && r.cfg.kraj === 108 && h.text) g = regVysocina(h.text, sel);     // typ, který soubor obce nezná, vezme text kraje
+    if (g && D && D.porizuje) g.porizuje = D.porizuje;                         // obec pořizuje změnu plánu
+    return g;
+  }
+  // „Obec pořizuje změnu č. 4…“ s odkazem na podklady (bez vlastního odkazu evidence NGÚP, ta má záznam změny u obce)
+  function zmenaNote(Z, sel) {
+    const c = Z.zmeny || [];
+    if (!c.length) return '';
+    const co = c.length > 1 ? `změny č. ${c.slice(0, -1).join(', ')} a ${c[c.length - 1]}` : `změnu č. ${c[0]}`;
+    const R = sel.ruian && !sel.ruian.error ? sel.ruian : null;
+    const u = Z.podklady || ngupDocsUrl(R);
+    return `<p class="note reg-zmena">Obec pořizuje ${co} územního plánu, podmínky se můžou změnit.${Z.pozn ? ' ' + esc(Z.pozn) : ''}`
+      + ` <a href="${esc(u)}" target="_blank" rel="noopener">${esc(Z.podklady ? (Z.podkladyNazev || 'Podklady ke změně') : 'Podklady v evidenci NGÚP')}</a></p>`;
   }
   function regSec(sel) {
     const G = regulativy(sel);
@@ -1929,6 +1940,7 @@
       + (G.dalsi.length ? `<dt>Další podmínky</dt><dd><ul class="reg-dalsi">${G.dalsi.map(([t, p]) => `<li>${esc(t)}${page(p, G.posun)}</li>`).join('')}</ul></dd>` : '');
     return `<section class="sec reg"><h3>Regulativy</h3>`
       + (G.plocha ? `<p class="reg-plocha">Plocha ${esc(G.plocha)}</p>` : '')
+      + (G.porizuje ? zmenaNote(G.porizuje, sel) : '')
       + `<dl class="kv reg">${rows}</dl>`
       + (G.obecne.length ? `<details class="reg-obecne"><summary>Obecné podmínky v celé obci</summary><ul class="reg-dalsi">${G.obecne.map(([t, p]) => `<li>${esc(t)}${page(p, G.posun)}</li>`).join('')}</ul></details>` : '')
       + (G.tabulka ? `<p class="note">${esc(G.tabulka[0])}${G.pdf ? ` <a href="${esc(G.pdf)}#page=${G.tabulka[1]}" target="_blank" rel="noopener">Otevřít</a>` : ''}</p>` : '')

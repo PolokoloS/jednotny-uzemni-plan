@@ -1,9 +1,10 @@
 {
  "obec": 509108,
  "nazev": "Kostelní Radouň",
- "verze": "Územní plán Kostelní Radouň, úplné znění po změně č. 2 (účinné od 29. 12. 2021); změna č. 3 se teprve pořizuje (zpráva o uplatňování s pokyny schválena 4. 6. 2026), v tomto znění není",
+ "verze": "Územní plán Kostelní Radouň, úplné znění po změně č. 2 (účinné od 29. 12. 2021)",
  "pdf": "https://twist-gp.kraj-jihocesky.gov.cz/ost/filebox/ug_file.php?upload_modul=table&_set_sess_cache_limit_=1&FILE_ID=52091",
  "pdfPosun": 0,
+ "porizuje": {"zmeny": [3], "pozn": "Změna č. 3 má zavést stavební pozemek nejméně 1\u00a0000\u00a0m².", "podklady": "https://twist-gp.kraj-jihocesky.gov.cz/ost/filebox/ug_file.php?upload_modul=table&_set_sess_cache_limit_=1&FILE_ID=69365", "podkladyNazev": "Zpráva o uplatňování s pokyny pro změnu (PDF)"},
  "popis": "Ručně vytěženo z textové části úplného znění (kapitola f na s. 11 až 15 a koncepce na s. 3 až 10), audit v docs/regulativy/obce/509108_kostelni_radoun.md. Typ se bere z FUNKCE_KOD v datech ÚAP Jihočeského kraje (vrstvy 18 a 19, stav po změně č. 2), jednopísmenné kódy dat převádí kody na kódy plánu; označení lokalit (L1 až L25) data nemají.",
  "kody": {"O": "OV", "D": "DI", "T": "TI", "W": "VV", "NP": "PP", "P": "VP", "Z": "VP", "VPz": "VP"},
  "typy": {

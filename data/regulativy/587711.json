@@ -4,6 +4,7 @@
  "verze": "Územní plán Polná, úplné znění po změně č. 7 (účinné od 15. 5. 2026)",
  "pdf": "https://gispbox.kr-vysocina.cz/ost/filebox/ug_file.php?upload_modul=table&_set_sess_cache_limit_=1&FILE_ID=56168",
  "pdfPosun": 0,
+ "porizuje": {"zmeny": [9]},
  "popis": "Ručně vytěženo z textové části úplného znění po změně č. 7 (kapitola f, s. 26 až 54, pojmy s. 4 až 6, územní studie s. 57), viz docs/regulativy/obce/587711_polna.md. Plocha se páruje podle kódu typu (pole typ jednotného standardu, v datech kraje KOD), kódy se shodují s textem; konkrétní plochy (Z.40-po apod.) data neoznačují, proto jsou jejich podmínky u typu mezi podmínkami návrhových ploch.",
  "typy": {
   "BH": {"nazev": "Plochy bydlení – hromadné",

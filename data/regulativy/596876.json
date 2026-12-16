@@ -4,6 +4,7 @@
  "verze": "Územní plán Škrdlovice, úplné znění po změně č. 1 (účinné od 21. 10. 2022)",
  "pdf": "https://gispbox.kr-vysocina.cz/ost/filebox/ug_file.php?upload_modul=table&_set_sess_cache_limit_=1&FILE_ID=30828",
  "pdfPosun": 0,
+ "porizuje": {"zmeny": [2]},
  "popis": "Ručně vytěženo z textové části úplného znění po změně č. 1 (kapitola I.6.2 na s. 21 až 38, k tomu kapitoly I.3, I.12 a I.14), viz docs/regulativy/obce/596876_skrdlovice.md. Typ se páruje podle pole KOD ve vrstvě Podmínky využití ploch ÚP Kraje Vysočina. Zastavitelné plochy Z-I až Z-XI a přestavba P-I v datech označené nejsou (OZNACENI se rovná KOD, NZ1 a NZ2 jsou kódy typů), jejich podmínky jsou proto u typu v navrh.",
  "typy": {
   "SC": {"nazev": "Plochy smíšené obytné – centrum",

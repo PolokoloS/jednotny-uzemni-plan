@@ -4,6 +4,7 @@
   "verze": "Územní plán Štoky, úplné znění po změně č. 3 (účinné od 8. 7. 2026)",
   "pdf": "https://gispbox.kr-vysocina.cz/ost/filebox/ug_file.php?upload_modul=table&_set_sess_cache_limit_=1&FILE_ID=57219",
   "pdfPosun": 2,
+  "porizuje": {"zmeny": [4, 5]},
   "popis": "Ručně vytěženo z textové části úplného znění po změně č. 3 (kapitola 6 na s. 30 až 46, tabulky zastavitelných a transformačních ploch na s. 8 až 21, obecné podmínky a pojmy s. 5, 23, 26 a 48), viz docs/regulativy/obce/569593_stoky.md. Typ se páruje podle pole typ jednotného standardu (v hlavním výkresu kraje KOD), kódy se shodují s textem, jen MUs a VZ1 z hlavního výkresu převádí kody na MU.s a VZ.1; konkrétní plochy (Z.1, T.4 apod.) data neoznačují, proto jsou jejich podmínky u typu v navrh a stručně v hlavních řádcích.",
   "typy": {
     "BH": {

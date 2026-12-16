@@ -4,6 +4,7 @@
  "verze": "Územní plán Rouchovany, původní znění bez změn (účinné od 29. 12. 2018)",
  "pdf": "https://gispbox.kr-vysocina.cz/ost/filebox/ug_file.php?upload_modul=table&_set_sess_cache_limit_=1&FILE_ID=11108",
  "pdfPosun": 2,
+ "porizuje": {"zmeny": [1]},
  "popis": "Ručně vytěženo z výrokové části ÚP Rouchovany (kapitola F, s. 18 až 30, struktury zástavby v C.3 na s. 11 až 12, etapizace s. 32); stejné PDF obsahuje za výrokem i odůvodnění. Viz docs/regulativy/obce/591629_rouchovany.md. Plocha se páruje podle KOD v datech kraje Vysočina, kódy se shodují s textem; konkrétní plochy data neoznačují.",
  "typy": {
   "BH": {"nazev": "Plochy bydlení – v bytových domech",

@@ -4,6 +4,7 @@
   "verze": "Územní plán Brtnice, úplné znění po změně č. 2 (účinné od 29. 8. 2016)",
   "pdf": "https://gispbox.kr-vysocina.cz/ost/filebox/ug_file.php?upload_modul=table&_set_sess_cache_limit_=1&FILE_ID=4173",
   "pdfPosun": 1,
+  "porizuje": {"zmeny": [3]},
   "stavZDat": false,
   "popis": "Ručně vytěženo z textové části úplného znění po změně č. 2 (kapitola 6 na s. 41 až 55, tabulky zastavitelných ploch a ploch přestavby na s. 13 až 25, obecné podmínky s. 7, 34 a 59), viz docs/regulativy/obce/586943_brtnice.md; rozpracovaná změna č. 3 zahrnutá není. Typ se páruje podle pole KOD ve vrstvě Podmínky využití ploch ÚP Kraje Vysočina, kódy se shodují s textem; zastavitelné plochy (BR 2, VD 1 apod.) data neoznačují a STAV_ID je u všech ploch 1, proto jsou podmínky ploch změn v navrh a zároveň stručně v hlavních řádcích s rozlišením stabilizovaných a zastavitelných ploch.",
   "typy": {
