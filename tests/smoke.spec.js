@@ -25,7 +25,18 @@ const PLACES = [
   // tamtéž, kód plánu v LABEL „s-PLOCHY_SV_n“ převádí `kody` v data/regulativy/551341.json; návrhová plocha ukáže i podmínku zastavitelných ploch
   { name: 'Litochovice, regulativy návrhové plochy', hash: 'mapa=17.00/49.16085/13.93995&bod=49.160850,13.939950', title: /Vesnická zástavba/,
     text: [/Regulativy/, /Plocha SV/, /v zastavitelných plochách nejvýš 40 %/, /veřejné prostranství nejméně 1 000 m²/, /po změně č\. 2/, /Obec pořizuje změnu č\. 3/] },
-  { name: 'Písek, ÚAP Jihočeského kraje', hash: 'mapa=15.40/49.30900/14.14700&bod=49.309000,14.147000', title: /Veřejné prostranství/ },
+  // stejný typ v hlavičce i v Plochách na pozemku: Brtnice BR „Bydlení v rodinných domech“ (dřív v plochách BX), Škrdlovice SV podle legendy
+  // plánu („Plochy smíšené obytné – venkovské“, data kraje mají v názvu jen „PLOCHY SMÍŠENÉ OBYTNÉ“)
+  { name: 'Brtnice, rodinné domy v hlavičce i v plochách', hash: 'mapa=17.00/49.30810/15.66715&bod=49.308099,15.667152', title: /Rodinné domy/,
+    text: [/Parcela 1744\/128/, /Celá parcela leží v jedné ploše/, /Rodinné domy BR\s*100\s%/] },
+  { name: 'Škrdlovice, typ podle legendy plánu', hash: 'mapa=17.00/49.63147/15.92703&bod=49.631470,15.927030', title: /Vesnická zástavba/,
+    text: [/Celá parcela leží v jedné ploše/, /Vesnická zástavba SV, návrh\s*100\s%/] },
+  // bod z inzerátu 17 cm od hranice silniční parcely: server kraje vrátí sousední plochu BR, karta zjistí plochu znovu uvnitř parcely (sjednotPlochu)
+  { name: 'Brtnice, bod na hranici parcely', hash: 'mapa=17.00/49.34548/15.69767&bod=49.345480,15.697670', title: /Veřejné prostranství/,
+    text: [/Parcela 607\/56/, /Celá parcela leží v jedné ploše/, /Veřejné prostranství PD\s*100\s%/] },
+  // bod u hranice: server kraje ho převede do ulice (PU), katastr do budovy st. 143/2. Karta ukáže plochu parcely v hlavičce i v plochách.
+  { name: 'Písek, ÚAP Jihočeského kraje', hash: 'mapa=15.40/49.30900/14.14700&bod=49.309000,14.147000', title: /Občanské vybavení/,
+    text: [/Parcela st\. 143\/2/, /Celá parcela leží v jedné ploše/, /Občanské vybavení OU\s*100\s%/] },
   { name: 'Plzeň, data města', hash: 'mapa=15.20/49.74750/13.37760&bod=49.747500,13.377600', title: /Městská obytná/ },
   { name: 'Olomouc, data města', hash: 'mapa=15.20/49.59380/17.25090&bod=49.593800,17.250900', title: /Veřejné prostranství/ },
   { name: 'Zlín, vektory města', hash: 'mapa=15.20/49.22650/17.66670&bod=49.226500,17.666700', title: /Veřejné prostranství/ },
@@ -83,8 +94,8 @@ for (const p of PLACES) {
   });
 }
 
-// Pojistka proti výpadku zdroje kraje (data/zaloha_karet.json): parcela 308/2 s nedostupnou ÚAP Jihočeského kraje ukáže
-// uložený výsledek karty z průzkumu 14. 12. 2026. Server kraje se zablokuje v prohlížeči, test na jeho stavu nezávisí.
+// Pojistka proti výpadku zdroje kraje (data/zaloha_karet.json): bod z inzerátu na parcele 308/2 s nedostupnou ÚAP Jihočeského kraje
+// ukáže uložený výsledek karty z průzkumu 14. 12. 2026. Server kraje se zablokuje v prohlížeči, test na jeho stavu nezávisí.
 const PRAZDNA_ODPOVED = route => {
   const u = new URL(route.request().url()), cb = u.searchParams.get('callback');
   if (!u.pathname.endsWith('/query')) return route.abort();       // dlaždice výkresu
@@ -95,7 +106,7 @@ for (const [jak, odpoved] of [['neodpovídá', route => route.abort()], ['vrací
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.route(/^https:\/\/gis\.kraj-jihocesky\.cz\//, odpoved);
-    await page.goto('/#mapa=17.00/48.95294/14.52042&bod=48.952940,14.520420');
+    await page.goto('/#mapa=17.00/48.95290/14.52052&bod=48.952904,14.520519');
     const card = page.locator('#card');
     await expect(card.locator('.zaloha-strip')).toContainText('Zdroj kraje je teď nedostupný, údaje jsou ke dni 14. 12. 2026.', { timeout: 90000 });
     await expect(card.locator('.tb-title')).toHaveText(/Bydlení/);

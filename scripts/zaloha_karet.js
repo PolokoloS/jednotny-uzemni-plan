@@ -4,7 +4,8 @@
 // Spuštění: python build.py, pak node scripts/zaloha_karet.js [--jen <část názvu>], pak znovu python build.py.
 // Skript pustí appku z dist/ na vlastním serveru, otevře kartu v bodě každého záznamu a přečte window.JUP_ZALOHA().
 // Záznam přepíše, jen když karta má plochu ze zdroje kraje a podíly ploch na parcele. Jinak nechá uložený výsledek
-// (třeba ruční záznam z průzkumu) a vypíše proč. Nové místo: záznam s `nazev`, `proc` a `bod` [šířka, délka] uvnitř parcely.
+// (třeba ruční záznam z průzkumu) a vypíše proč. Místo bez uloženého výsledku dostane `neulozeno` s důvodem (třeba Náchod:
+// jen výkres bez ploch s typem). Nové místo: záznam s `nazev`, `proc` a `bod` [šířka, délka] uvnitř parcely.
 // Lokálně běží v nainstalovaném Edge, s proměnnou CI v Chromiu z Playwrightu.
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
@@ -13,7 +14,7 @@ const { chromium } = require('@playwright/test');
 const ROOT = path.join(__dirname, '..'), DIST = path.join(ROOT, 'dist'), DATA = path.join(ROOT, 'data', 'zaloha_karet.json');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
-const KEYS = ['nazev', 'proc', 'bod', 'parcela', 'misto', 'datum', 'puvod', 'verze', 'hit', 'doc', 'zones'];
+const KEYS = ['nazev', 'proc', 'bod', 'parcela', 'misto', 'neulozeno', 'datum', 'puvod', 'verze', 'hit', 'doc', 'zones'];
 
 function server() {
   return new Promise(resolve => {
@@ -65,12 +66,17 @@ async function karta(browser, base, [lat, lon]) {
       if (jen && !`${e.nazev} ${e.misto || ''}`.includes(jen)) continue;
       const r = await karta(browser, base, e.bod);
       if (r.stav !== 'ok') {
-        console.log(`nechávám  ${e.nazev}: ${r.stav}${e.hit ? `, platí uložený výsledek ke dni ${e.datum}` : ', zatím bez uloženého výsledku'}`);
+        const proc = r.stav + (r.proc ? `: ${r.proc}` : '');
+        if (!e.hit) { if (r.misto) e.misto = r.misto; e.neulozeno = `${proc} (${today()})`; }
+        console.log(`nechávám  ${e.nazev}${r.misto ? ` (${r.misto})` : ''}: ${proc}${e.hit ? `, platí uložený výsledek ke dni ${e.datum}` : ', bez uloženého výsledku'}`);
         continue;
       }
       if (e.parcela && e.parcela !== r.parcela) console.log(`pozor     ${e.nazev}: v bodě je jiná parcela než minule (${e.parcela} -> ${r.parcela})`);
       Object.assign(e, { parcela: r.parcela, misto: r.misto, datum: today(), puvod: `karta, ${r.zdroj}`, verze: r.verze || undefined, hit: r.hit, doc: r.doc, zones: r.zones || undefined });
+      delete e.neulozeno;
       nove++;
+      // hlavička karty a Plochy na pozemku mají ukázat stejný typ (typPlochy, sjednotPlochu v src/app.js)
+      if (r.zones && !r.zones.rows.some(x => x.typ === r.hit.typ)) console.log(`pozor     ${e.nazev}: v hlavičce ${r.hit.typ}, v plochách ${r.zones.rows.map(x => x.typ).join(', ')}`);
       const z = r.zones ? r.zones.rows.map(x => `${x.code || x.typ} ${Math.round(x.share * 100)} %`).join(', ') : 'podíly ploch zdroj neumí';
       console.log(`uloženo   ${e.nazev}: ${r.misto}, ${r.hit.typ} ${r.hit.ident || r.hit.raw || ''}, ${z}`);
     }
