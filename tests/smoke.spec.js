@@ -49,9 +49,10 @@ const PLACES = [
   { name: 'Blatec, obec bez plánu v mapě', hash: 'mapa=16.00/49.52834/17.23857&bod=49.528340,17.238570', title: /jen v dokumentech/ },
   // parcela celá v ploše bydlení (silnice zasahuje jen 0,08 %, pod hranicí půl procenta), data Jihočeského kraje bez poslední změny plánu.
   // Když kraj v bodě nevrátí žádnou plochu (výpadek dat kraje od 16. 12. 2026), test se přeskočí. Uložený výsledek karty kontroluje test níž.
-  { name: 'Staré Hodějovice, parcela 308/2', hash: 'mapa=17.00/48.95294/14.52042&bod=48.952940,14.520420', title: /Bydlení/,
+  // typ z popisu plochy FV_ARCH „plochy bydlení- rodinné domy“ (kód B je jen bydlení všeobecné), v hlavičce i v plochách
+  { name: 'Staré Hodějovice, parcela 308/2', hash: 'mapa=17.00/48.95294/14.52042&bod=48.952940,14.520420', title: /Rodinné domy/,
     zdroj: { nazev: 'ÚAP Jihočeského kraje', vrstvy: [JCK + '/7', JCK + '/19', JCK + '/18'] },
-    text: [/Parcela 308\/2/, /Celá parcela leží v jedné ploše/, /Bydlení B, návrh\s*100\s%/, /nemusí obsahovat poslední změnu/,
+    text: [/Parcela 308\/2/, /Celá parcela leží v jedné ploše/, /Rodinné domy B, návrh\s*100\s%/, /nemusí obsahovat poslední změnu/,
       // regulativy z textové části úplného znění (data/regulativy/545074.json): plocha Z7 ve speciální ploše SP 03
       /Regulativy/, /zastavitelná plocha Z7/, /speciální plocha SP 03/, /do 35 %, nejvýš 350 m²/, /nejvýš 10,5 m/, /veřejnou kanalizaci/, /přední polovině pozemku/] },
   // plán z NGÚP (od 11/2026 za přihlášením) náhradou z dat v jednotném standardu od města (data/js), s podíly ploch a regulativy
@@ -109,8 +110,8 @@ for (const [jak, odpoved] of [['neodpovídá', route => route.abort()], ['vrací
     await page.goto('/#mapa=17.00/48.95290/14.52052&bod=48.952904,14.520519');
     const card = page.locator('#card');
     await expect(card.locator('.zaloha-strip')).toContainText('Zdroj kraje je teď nedostupný, údaje jsou ke dni 14. 12. 2026.', { timeout: 90000 });
-    await expect(card.locator('.tb-title')).toHaveText(/Bydlení/);
-    for (const t of [/Parcela 308\/2/, /BR_Z7/, /Celá parcela leží v jedné ploše/, /Bydlení B, návrh\s*100\s%/, /Uložený výsledek karty ke dni 14\. 12\. 2026/,
+    await expect(card.locator('.tb-title')).toHaveText(/Rodinné domy/);
+    for (const t of [/Parcela 308\/2/, /BR_Z7/, /Celá parcela leží v jedné ploše/, /Rodinné domy B, návrh\s*100\s%/, /Uložený výsledek karty ke dni 14\. 12\. 2026/,
       /účinnost- 18\.12\.2020/, /Údaje ke dni\s*14\. 12\. 2026, uložený výsledek karty/,
       // typ BR, plocha Z7 a speciální plocha SP 03 s regulativy z data/regulativy/545074.json
       /Plocha BR/, /zastavitelná plocha Z7/, /speciální plocha SP 03/, /do 35 %, nejvýš 350 m²/, /nejvýš 10,5 m/]) await expect(card).toContainText(t, { timeout: 30000 });

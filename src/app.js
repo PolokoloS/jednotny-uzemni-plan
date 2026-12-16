@@ -1027,18 +1027,23 @@
     const cm = raw0 ? /^([A-Za-z][\w.]{0,7})\s+[-–]\s+(.+)$/.exec(raw0) : null;
     const rName = names && inf.namesFrom ? names.get(String(a[inf.namesFrom])) : null;
     const name = v('name') || rName || (v('text') ? String(v('text')).split(/\r?\n/)[0].trim().slice(0, 140) : null) || (cm ? cm[2] : null);
-    return { raw0, raw: cm ? cm[1] : raw0, name };
+    return { raw0, raw: cm ? cm[1] : raw0, name, popis: v('kodUP') == null ? null : String(v('kodUP')).trim() };
   }
   // Typ plochy: u obce s vytěženou legendou plánu (data/regulativy, `typy[kód].nazev`) rozhoduje legenda. Data kraje mají někde
   // v názvu jen skupinu („SV PLOCHY SMÍŠENÉ OBYTNÉ“ ve Škrdlovicích, legenda plánu „Plochy smíšené obytné – venkovské“).
   // Jen kódy plánu obce, kódy jednotného standardu jsou typ samy o sobě.
+  // Popis plochy podle plánu (`kodUP`, ÚAP JčK `FV_ARCH`): když určuje typ přesněji než kód, platí typ z popisu. U 308/2 ve Starých
+  // Hodějovicích je kód B (bydlení všeobecné) a popis „plochy bydlení- rodinné domy“, karta ukáže Rodinné domy. Jen zpřesnění
+  // všeobecného typu (BU na BI, SU na SV) nebo typ tam, kde kód žádný nedá. Popis s typem jiné skupiny by byl rozpor v datech, platí kód.
   function typPlochy(p, codes, D) {
+    let t = null;
     if (D && D.typy && codes !== 'std' && p.raw) {
       const k = String(p.raw).trim(), c = D.typy[k] ? k : (D.kody && D.typy[D.kody[k]] ? D.kody[k] : null);
-      const t = c && D.typy[c].nazev ? classify(c, D.typy[c].nazev, 'minis') : null;
-      if (t) return t;
+      t = c && D.typy[c].nazev ? classify(c, D.typy[c].nazev, 'minis') : null;
     }
-    return classify(p.raw0, p.name, codes);
+    if (!t) t = classify(p.raw0, p.name, codes);
+    const tp = codes !== 'std' && p.popis ? stdFromName(p.popis) : null;
+    return tp && (!t || (tp !== t && t[1] === 'U' && tp[0] === t[0])) ? tp : t;
   }
 
   // obce s daty (přehled při malém měřítku)
@@ -2213,7 +2218,7 @@
             continue;
           }
           // název plochy jako u plochy v bodě: pole s názvem, jinak popisek z rendereru nebo první řádek textu podmínek
-          const fields = [...new Set([z.fields.code, z.fields.status, z.fields.name, z.fields.name ? null : z.fields.text, z.namesFrom].filter(Boolean))].join(',');
+          const fields = [...new Set([z.fields.code, z.fields.status, z.fields.name, z.fields.name ? null : z.fields.text, z.fields.kodUP, z.namesFrom].filter(Boolean))].join(',');
           const d = await getJSON(z, `${z.url}/query?f=json&geometry=${envQ}&geometryType=esriGeometryEnvelope&inSR=5514&spatialRel=esriSpatialRelIntersects`
             + `&outFields=${encodeURIComponent(fields)}&returnGeometry=true&outSR=5514&geometryPrecision=2${z.where ? '&where=' + encodeURIComponent(z.where) : ''}`, 25000);
           if (d && d.error) throw new Error(d.error.message || 'query');

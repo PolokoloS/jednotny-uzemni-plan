@@ -8,11 +8,11 @@
       "parcela": 5342918301,
       "misto": "Parcela 308/2, k. ú. Staré Hodějovice",
       "datum": "2026-12-14",
-      "puvod": "ručně z průzkumu 14. 12. 2026 (docs/regulativy/regulativy.md): ÚAP Jihočeského kraje, vrstva 19, plocha BR_Z7 pokrývá 100 % parcely, vrstva 18 jen 0,08 % (silnice, pod hranicí půl procenta). Kraj parcelu od 16. 12. 2026 nevrací.",
+      "puvod": "ručně z průzkumu 14. 12. 2026 (docs/regulativy/regulativy.md): ÚAP Jihočeského kraje, vrstva 19, plocha BR_Z7 pokrývá 100 % parcely, vrstva 18 jen 0,08 % (silnice, pod hranicí půl procenta). Kraj parcelu od 16. 12. 2026 nevrací. Typ BI (rodinné domy) z popisu plochy FV_ARCH „plochy bydlení- rodinné domy“, kód B dává jen bydlení všeobecné (úprava 16. 12. 2026).",
       "verze": "ÚP Staré Hodějovice, Ing. arch. Petr Žížala, účinnost- 18.12.2020;",
-      "hit": {"info":1,"raw":"B","name":"B - plocha bydlení","typ":"BU","cash":2,"ident":"BR_Z7","attrs":{"FV_ARCH":"plochy bydlení- rodinné domy"},"extra":[]},
+      "hit": {"info":1,"raw":"B","name":"B - plocha bydlení","typ":"BI","cash":2,"ident":"BR_Z7","attrs":{"FV_ARCH":"plochy bydlení- rodinné domy"},"extra":[]},
       "doc": {"doc":"ÚP Staré Hodějovice, Ing. arch. Petr Žížala, účinnost- 18.12.2020;"},
-      "zones": {"rows":[{"typ":"BU","code":"B","name":"B - plocha bydlení","cash":2,"share":1}],"vymera":1282}
+      "zones": {"rows":[{"typ":"BI","code":"B","name":"B - plocha bydlení","cash":2,"share":1}],"vymera":1282}
     },
     {
       "nazev": "Louny, ukázka v mapě",
