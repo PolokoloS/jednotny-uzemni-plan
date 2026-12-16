@@ -154,6 +154,9 @@ a { color: var(--blueprint); text-underline-offset: 2px; }
 .card { padding: 14px 14px 22px; display: flex; flex-direction: column; gap: 16px; }
 .sample-strip { display: flex; gap: 10px; align-items: start; background: color-mix(in srgb, var(--blueprint) 9%, transparent); border-left: 3px solid var(--blueprint); padding: 8px 10px; font-size: 13px; }
 .sample-strip button { margin-left: auto; flex: none; }
+/* uložený výsledek karty, když zdroj kraje pro parcelu nic nevrátil */
+.zaloha-strip { display: flex; gap: 10px; align-items: start; background: color-mix(in srgb, var(--maybe) 12%, transparent); border-left: 3px solid var(--maybe); padding: 8px 10px; font-size: 13px; font-weight: 600; }
+.zaloha-strip button { margin-left: auto; flex: none; font-weight: 400; }
 .tb { border: 1.5px solid var(--ink); background: var(--sheet); }
 .tb-head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--ink); }
 .tb-place { flex: 1; min-width: 0; font-weight: 650; font-size: 13.5px; line-height: 1.3; }

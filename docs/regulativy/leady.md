@@ -30,6 +30,8 @@ Registr ÚPD Kraje Vysočina (`gispbox`) 16. 12. 2026 odpoledne vracel chybu 500
 
 Výpadek dat kraje 16. 12. 2026: služba ÚAP Jihočeského kraje nevrací vrstvy 18 a 19 pro 139 z 534 obcí kraje. 56 z nich má vrstva 7 (mezi nimi Lužnice, Větřní a Litochovice), 83 nemá nic, hlavně ORP České Budějovice včetně Starých Hodějovic. Tam karta plochu nenajde, dokud kraj data nevrátí.
 
+Pojistka proti výpadkům krajů (16. 12. 2026): pro jednu zkušební parcelu v každé obci (body z ověření regulativů) je v `data/zaloha_karet.json` uložený poslední funkční výsledek karty. Když zdroj kraje pro parcelu nic nevrátí, karta ho ukáže s větou „Zdroj kraje je teď nedostupný, údaje jsou ke dni X.“ Parcely z inzerátů tu nejsou, doplní se záznamem s bodem v parcele a `node scripts/zaloha_karet.js`.
+
 ## Návrh z 14. 12. 2026
 
 Stav k 14. 12. 2026, před vytěžením. Podklady jsem ověřil dotazy na data Kraje Vysočina (`UPD_Hlavni_vykres_vse`, vrstva 7, pole `infotext`), na registr ÚPD Jihočeského kraje a na evidenci NGÚP (snímek z 29. 10. 2026 v `dist/obce.json`).

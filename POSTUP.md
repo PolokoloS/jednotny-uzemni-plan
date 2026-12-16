@@ -4,6 +4,22 @@ Paměť pro přerušení a komprimaci kontextu. Po pokynu „pokračuj“ přeč
 
 Zadání (29. 10. 2026, přednáška): Fáze 1 pokrytí (všech 14 krajských měst, všechna sídla ORP, co nejvíc obcí), Fáze 2 zážitek na předvedení. Na konci jeden PR `prace` → `main`, odkaz na náhled, merge až na „nasaď“.
 
+## Pojistka proti výpadkům krajů (16. 12. 2026, větev `zaloha`)
+
+Zadání: malá pojistka, ne celá kopie dat. 1. Pro parcely leadů (podle `docs/regulativy/leady.md`) a parcely z ukázek v mapě uložit poslední funkční výsledek karty: plochy s podíly, typ, označení, verzi plánu a datum. 2. Když zdroj kraje pro takovou parcelu nevrátí nic, karta ukáže uložený výsledek s větou „Zdroj kraje je teď nedostupný, údaje jsou ke dni X.“ 3. Parcelu 308/2 ve Starých Hodějovicích doplnit z průzkumu ze 14. 12. (plocha Z7, typ BR, speciální plocha SP 03, celá parcela), kraj ji teď nevrací. 4. Smoke test na 308/2 s nedostupným zdrojem, commit, nasadit až na „nasaď“.
+
+- [x] Karta (`applyZaloha`): když zdroj kraje pro parcelu se zálohou nevrátí žádnou plochu (neodpoví nebo vrátí prázdný výsledek), karta načte `zaloha_karet.json` a ukáže uložený výsledek: plochu (typ, označení, stav), podíly ploch na parcele, verzi plánu a regulativy z `data/regulativy`. Pod hlavičkou je pruh „Zdroj kraje je teď nedostupný, údaje jsou ke dni X.“ s tlačítkem Zkusit znovu, v části Plochy na pozemku a Odkud to víme je datum uloženého výsledku. Parcela se pozná podle ID v katastru (RÚIAN), ne podle kraje. Text podmínek ze zdroje (`infotext` Vysočiny) se neukládá, sekce „Co říká územní plán obce“ při výpadku chybí.
+- [x] Data: `data/zaloha_karet.json` (bod, ID parcely, plocha, podíly, verze, dokumentace, datum), ukládá je `scripts/zaloha_karet.js` přes `window.JUP_ZALOHA()`. Build dá ID parcel do `ZALOHA` a do `dist/zaloha_karet.json` jen to, co karta potřebuje (bez bodů a poznámek).
+- [x] 308/2 ručně z průzkumu ze 14. 12. 2026 (`scratchpad/bartl/json/jck/parcela_308_2_plochy.json`, ÚAP JčK vrstva 19): `FUNKCE_KOD` B, `CISLO` BR_Z7, `FV_ARCH` „plochy bydlení- rodinné domy“, návrh, 100 % parcely (silnice z vrstvy 18 jen 0,08 %), výměra 1 282 m², verze „ÚP Staré Hodějovice, Ing. arch. Petr Žížala, účinnost- 18.12.2020“. Regulativy Z7 a SP 03 z `545074.json`.
+- [x] Ukázky v mapě: kartu s plochou z dat kraje má jen Louny (parcela 3630/184, nová čtvrť). Hradec Králové a Praha ukazují výkres města bez plochy v bodě, Blatec plán v mapě nemá, není co ukládat.
+- [x] Leady: `leady.md` má jen obce, ne parcely z inzerátů. Uložená je jedna zkušební parcela v každé obci, bod z ověření regulativů (stejné body jako v testech Polné, Lužnice a Litochovic).
+- [x] Oprava podílů ploch: Vysočina má plochy obcí v jednotném standardu (Polná, Štoky) ve dvou vrstvách a karta je sčítala (Polná BI 192 %, Štoky 200 %, i na produkci). Vrstvy se teď seskupí podle služby a kódování, další skupina se počítá, jen když předchozí pod parcelou nic nemá. Totéž hrozilo u ÚAP JčK (vrstva 7 proti 18 a 19) a u Českých Budějovic (data města proti mozaice kraje).
+- [x] Oprava souběhu s NGÚP: karta počítala plochy na pozemku hned po datech kraje. Když NGÚP (od listopadu za přihlášením) selhal až po nich, výpočet se přeskočil a sekce Plochy na pozemku chyběla natrvalo (i na produkci, záleží na tom, jak rychle mapy.gov.cz odmítne dotaz). Výpočet teď čeká na výsledek NGÚP. Ověřeno se zpomaleným NGÚP v prohlížeči (Brtnice: plochy po 18 s místo nikdy).
+- [x] Oprava výpočtu: u Litochovic (parcela 464/1) knihovna polygon-clipping spadla na „Unable to complete output ring“ (hranice plochy jde po hranici parcely s rozdílem pod centimetr) a karta plochy nespočítala. Při chybě se teď obě geometrie zaokrouhlí na mřížku 1 cm, 5 cm a 20 cm a průnik se zkusí znovu.
+- [x] Kód plochy v kartě: ÚAP JčK vrstva 7 má u Litochovic v LABEL technický název vrstvy („s-PLOCHY_SV_n“), karta ho ukazovala v čtverci plochy („s-PLOC“), v Označení v ÚP a nově i v Plochách na pozemku. Karta teď ukazuje kód plánu (SV), regulativy dál čtou kód z dat.
+- [x] Uložené výsledky (16. 12. 2026): všech 13 míst. Verzi plánu uvádí zdroj jen u 308/2, Kostelní Radouně a Větřní. U ostatních karta i naživo píše „zdroj verzi neuvádí“ a stav plánu bere z evidence NGÚP v `obce.json` (je součástí webu, funguje i při výpadku kraje). Smoke test lokálně 22 prošlo, 1 přeskočený (živý test 308/2, ÚAP JčK v bodě pořád nic nevrací).
+- [x] Smoke test: dva testy 308/2 se serverem JčK zablokovaným v prohlížeči (neodpoví, vrátí prázdný výsledek) kontrolují větu „…ke dni 14. 12. 2026.“, BR_Z7, celou parcelu v ploše, plochu BR, Z7, SP 03, 35 %, 350 m² a 10,5 m. Testy míst nově kontrolují, že karta neukazuje uložený výsledek (výpadek by jinak zakryla).
+
 ## Zpětná vazba BARTL Group (14. 12. 2026, větev `bartl`)
 
 Zadání: 1. spolehlivost (proč se nenačítají data NGÚP, opakování dotazů a hlášky u všech zdrojů), 2. parcela ve více plochách s podílem v procentech, 3. aktuálnost zdroje v kartě (datum dat, verze plánu, odkaz na dokumentaci, u Jihočeského kraje upozornění), 4. regulativy jen průzkumem (Staré Hodějovice, ukázat výsledek před rozšířením). Smoke testy pro parcelu 308/2 ve Starých Hodějovicích a pro Liberec. Commit po každém kroku, nasazení až na „nasaď“.
@@ -65,13 +81,13 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
 
 ## Rozdělané
 
-
-- Čeká se na pokyn „nasaď“: pak merge PR #3 do `main` (nasazení na https://venerable-custard-504746.netlify.app). Náhled: https://deploy-preview-3--venerable-custard-504746.netlify.app (za přihlášením týmu Netlify).
+- Větev `zaloha` (pojistka proti výpadkům krajů): hotovo, PR do `main`. Čeká se na pokyn „nasaď“.
 
 ## Další kroky
 
-1. Merge PR #3 až na „nasaď“, pak ověřit produkční web.
-2. Případně dál: Jihočeský kraj po obcích přes registr DMVS_upd, ORP Děčín (T-MAPY, asi 30 obcí), další města z PDF nad rámec limitu 100 MB.
+1. Merge PR z větve `zaloha` až na „nasaď“ (merge commit bez `[skip netlify]`), pak ověřit produkční web.
+2. Parcely z inzerátů leadů do `data/zaloha_karet.json`, až je zadavatel pošle (bod v parcele, pak `node scripts/zaloha_karet.js`).
+3. Případně dál: Jihočeský kraj po obcích přes registr DMVS_upd, ORP Děčín (T-MAPY, asi 30 obcí), další města z PDF nad rámec limitu 100 MB.
 
 ## Rozhodnutí
 
@@ -91,6 +107,8 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
 - Hořice: NGÚP má jen hranici řešeného území bez ploch, karta proto bere výkres z PDF.
 
 ## Co beze mě nejde
+
+- Parcely z inzerátů leadů: v repu nejsou (`leady.md` má jen obce). Pro zálohu karet stačí ke každé číslo parcely a k. ú. nebo odkaz na místo v mapě, pak záznam do `data/zaloha_karet.json` a `node scripts/zaloha_karet.js`.
 
 - Deploy Preview na Netlify je za přihlášením týmu („This site is private“). Náhled proto ověřím lokálně a v CI, odkaz pošlu.
 
