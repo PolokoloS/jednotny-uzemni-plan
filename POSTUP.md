@@ -4,6 +4,15 @@ Paměť pro přerušení a komprimaci kontextu. Po pokynu „pokračuj“ přeč
 
 Zadání (29. 10. 2026, přednáška): Fáze 1 pokrytí (všech 14 krajských měst, všechna sídla ORP, co nejvíc obcí), Fáze 2 zážitek na předvedení. Na konci jeden PR `prace` → `main`, odkaz na náhled, merge až na „nasaď“.
 
+## Typ plochy z popisu (16. 12. 2026, větev `typ-z-popisu`)
+
+Zadání: kontrolu bodů u ostatních leadů nedělat (ostatním realitkám zadavatel nepíše). Jen 308/2: ukazovat Rodinné domy. Když popis plochy ve zdroji určuje typ přesněji než kód (kód B, popis „plochy bydlení, rodinné domy“), brát typ z popisu, v hlavičce i v Plochách na pozemku. Upravit ruční záznam 308/2 v záloze. Testy, commit, a když projdou, nasadit.
+
+- [x] `typPlochy`: popis plochy podle plánu (`kodUP`, ÚAP JčK `FV_ARCH`) zpřesní všeobecný typ z kódu (BU na BI, SU na SV), nebo dá typ, kde kód žádný nedá. Popis s typem jiné skupiny se nebere (rozpor v datech, platí kód). Plochy na pozemku čtou `FV_ARCH` taky. Kódy jednotného standardu beze změny.
+- [x] Záloha: ruční záznam 308/2 má typ BI v ploše i v podílech. Jiný uložený záznam popis plochy nemá, ostatní výsledky se nemění (nepřeukládal jsem je).
+- [x] Ověřeno na živých datech kraje: Kovářov, parcela 677/1, kód B, popis „1 - plochy bydlení v rodinných domech“: hlavička Rodinné domy, v plochách Rodinné domy B 29 %. Kraj má kód B s popisem rodinných domů u 138 ploch ve vrstvě 18 a 76 ve vrstvě 19.
+- [x] Smoke testy 308/2 čekají Rodinné domy (živý test i oba testy výpadku).
+
 ## Pojistka proti výpadkům krajů (16. 12. 2026, větev `zaloha`)
 
 Zadání: malá pojistka, ne celá kopie dat. 1. Pro parcely leadů (podle `docs/regulativy/leady.md`) a parcely z ukázek v mapě uložit poslední funkční výsledek karty: plochy s podíly, typ, označení, verzi plánu a datum. 2. Když zdroj kraje pro takovou parcelu nevrátí nic, karta ukáže uložený výsledek s větou „Zdroj kraje je teď nedostupný, údaje jsou ke dni X.“ 3. Parcelu 308/2 ve Starých Hodějovicích doplnit z průzkumu ze 14. 12. (plocha Z7, typ BR, speciální plocha SP 03, celá parcela), kraj ji teď nevrací. 4. Smoke test na 308/2 s nedostupným zdrojem, commit, nasadit až na „nasaď“.
@@ -90,12 +99,13 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
 
 ## Rozdělané
 
-- Větev `zaloha` (pojistka proti výpadkům krajů a druhé kolo s body z inzerátů): hotovo, PR #8 do `main`. Zadání druhého kola: když testy projdou, nasadit (merge commit bez `[skip netlify]`) a ověřit produkci, pak poslat snímek karty z bodu v Brtnici.
+- PR #8 (větev `zaloha`) je nasazený 16. 12. 2026 (merge 66630098), produkce ověřená.
+- Větev `typ-z-popisu` (typ plochy z popisu, 308/2 Rodinné domy): když testy projdou, nasadit (merge commit bez `[skip netlify]`) a ověřit produkci.
 
 ## Další kroky
 
-1. Po nasazení PR #8 ověřit produkční web (karta v Brtnici, 308/2 z bodu z inzerátu).
-2. Další pozemky z inzerátů do `data/zaloha_karet.json`, až je zadavatel pošle (bod v parcele, pak `node scripts/zaloha_karet.js`).
+1. Po nasazení větve `typ-z-popisu` ověřit produkci (308/2 Rodinné domy při výpadku kraje).
+2. Body u ostatních leadů dál nekontrolovat, zadavatel jim nepíše (16. 12. 2026).
 3. Případně dál: Jihočeský kraj po obcích přes registr DMVS_upd, ORP Děčín (T-MAPY, asi 30 obcí), další města z PDF nad rámec limitu 100 MB.
 
 ## Rozhodnutí
