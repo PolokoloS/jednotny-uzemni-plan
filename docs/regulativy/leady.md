@@ -1,6 +1,36 @@
 # Regulativy pro obce leadů: návrh a odhad
 
-Stav k 14. 12. 2026. Jde jen o návrh, nic se zatím nevytěžuje. Podklady jsem ověřil dotazy na data Kraje Vysočina (`UPD_Hlavni_vykres_vse`, vrstva 7, pole `infotext`), na registr ÚPD Jihočeského kraje a na evidenci NGÚP (snímek z 29. 10. 2026 v `dist/obce.json`).
+## Výsledek (16. 12. 2026)
+
+Hotovo všech 11 obcí (Kámen = 568821, okres Havlíčkův Brod). Soubor `data/regulativy/<kód>.json` a audit s citacemi z PDF v `docs/regulativy/obce/<kód>_<obec>.md`. Všech 387 hodnot ve 12 souborech (s Hodějovicemi) má svá čísla na uvedené straně PDF, kontrolu dělá `scratchpad/check_reg.py` nad textem z `scripts/regulativy_pdf.py`.
+
+| Obec (kód) | Verze v souboru | Posun stran PDF | Bydlení: hlavní hodnoty | Pozor |
+|---|---|---|---|---|
+| Polná (587711) | úplné znění po změně č. 7, účinné 15. 5. 2026 | 0 | BI: nejvýš 30 % u nových pozemků, 2 NP + podkroví (s. 32); BH: 25 %, 15 m (s. 31) | zastavitelnost jen pro „nové pozemky“ |
+| Rouchovany (591629) | původní znění bez změn, účinné 29. 12. 2018 | 2 | SV: koeficient zastavění 0,6, 1 až 2 NP + podkroví, vsakování 0,4 (s. 19) | PDF má za výrokem i odůvodnění (166 stran) |
+| Brtnice (586943) | úplné znění po změně č. 2, účinné 29. 8. 2016 | 1 | BR: zastavitelné plochy 1 NP + podkroví, v Brtnici BR 2 až BR 5 a BR 7 2 NP + podkroví (s. 13 až 25); SV 2 NP + podkroví (s. 49) | změna č. 3 se projednává; data kraje mají všude STAV_ID 1, soubor proto má `stavZDat: false` |
+| Štoky (569593) | úplné znění po změně č. 3, účinné 8. 7. 2026 | 2 | BI, BV: v zastavitelných plochách intenzita 60 % do 1 000 m², 50 % nad (s. 8 až 13); stabilizované BI nejvýš 2 NP, výjimečně 3 NP (s. 31) | vrstva standardu kraje je po změně č. 2 |
+| Kámen (568821) | úplné znění po změně č. 3, účinné 8. 4. 2024 | 0 | SV: nová zástavba jednopodlažní s podkrovím, střecha 35 až 45° (s. 15) | jen SV a OV mají podmínky |
+| Škrdlovice (596876) | úplné znění po změně č. 1, účinné 21. 10. 2022 | 0 | SV, SC: nejvýš 2 NP v kontextu okolí (s. 22, 24) | výška jen v podlažích |
+| Bartoušov (548260) | úplné znění po změně č. 2, účinné 16. 6. 2020 | 2 | SV: 2 NP + podkroví (s. 19), 1 parkovací stání na byt (s. 18) | infotext kraje se s PDF shoduje, jen nadpisy má proložené mezerami |
+| Lužnice (508501) | úplné znění po změně č. 3, účinné 31. 10. 2023 | 0 | BV: zastavěnost 50 %, v zastavitelných plochách 35 %, 2 NP, pozemek nejméně 1 000 m² v Z.1 až Z.4, Z.9, Z.10 (s. 33 až 36) | změna č. 4 se pořizuje |
+| Kostelní Radouň (509108) | úplné znění po změně č. 2, účinné 29. 12. 2021 | 0 | SO: 1 NP + podkroví (s. 12); v celé obci stavby nejméně 25 m od hranice lesa (s. 14) | změna č. 3 má doplnit pozemek nejméně 1 000 m² |
+| Větřní (545830) | úplné znění po změně č. 4, účinné 3. 4. 2024 | 3 | BU: u izolovaných RD v zastavitelných plochách 30 %, nejméně 500 m², 2 NP (s. 25); SV 30 %, 900 m² (s. 34) | evidence NGÚP zná jen 3 změny |
+| Litochovice (551341) | úplné znění po změně č. 2, účinné 7. 12. 2024 | 0 | SV: v zastavěném území 90 %, v zastavitelných plochách 40 %, 2 NP včetně podkroví (s. 10) | změna č. 3 je v návrhu, mění veřejné prostranství v SV a stavby v AX, AU, LU a MU |
+
+Rozpracované změny, které v souborech nejsou (po účinnosti je potřeba hodnoty převzít z nového úplného znění): Polná č. 9 (zahájena 27. 4. 2026), Rouchovany č. 1 (zahájena 30. 9. 2026), Brtnice č. 3 (projednává se, změní i kódy typů v datech kraje), Štoky č. 4 a 5 (projednávají se), Škrdlovice č. 2, Lužnice č. 4 (zadání schváleno 25. 11. 2026), Kostelní Radouň č. 3 (zpráva o uplatňování s pokyny schválena 4. 6. 2026, má zavést pozemek nejméně 1 000 m²), Litochovice č. 3 (v návrhu). Kámen, Bartoušov a Větřní nic nepořizují.
+
+Párování v kartě:
+- Vysočina: typ z `KOD` (Polná a Štoky z pole `typ` jednotného standardu). Podmínky konkrétních ploch Z a P jsou u typu v `navrh` a každá řádka začíná označením plochy, karta je ukáže u návrhové plochy toho typu. Kdyby `OZNACENI` neslo číslo plochy (Z12, P3), karta ho vezme. Ve Škrdlovicích jsou NZ1 a NZ2 kódy typů, ne čísla ploch.
+- Jižní Čechy: Kostelní Radouň z vrstev 18 a 19 (`FUNKCE_KOD` převádí `kody`). Lužnice, Větřní a Litochovice má i vrstva 7 (jednotný standard), kterou karta čte přednostně. Typ je v `LABEL` (Větřní kód plánu, Litochovice „s-PLOCHY_SV_n“ přes `kody`), u Lužnice jen na začátku `NAZEV_JEVU` („BV - bydlení venkovské“).
+
+Chyby v evidenci NGÚP: u Brtnice je jako poslední změna přiřazená změna č. 14 ÚP Chotěboř (7. 7. 2025), u Škrdlovic změna č. 10 ÚP Žďáru nad Sázavou (25. 11. 2025). Tabulka níže je převzatá z evidence a tyhle údaje v ní jsou špatně.
+
+Výpadek dat kraje 16. 12. 2026: služba ÚAP Jihočeského kraje nevrací vrstvy 18 a 19 pro 139 z 534 obcí kraje. 56 z nich má vrstva 7 (mezi nimi Lužnice, Větřní a Litochovice), 83 nemá nic, hlavně ORP České Budějovice včetně Starých Hodějovic. Tam karta plochu nenajde, dokud kraj data nevrátí.
+
+## Návrh z 14. 12. 2026
+
+Stav k 14. 12. 2026, před vytěžením. Podklady jsem ověřil dotazy na data Kraje Vysočina (`UPD_Hlavni_vykres_vse`, vrstva 7, pole `infotext`), na registr ÚPD Jihočeského kraje a na evidenci NGÚP (snímek z 29. 10. 2026 v `dist/obce.json`).
 
 ## Co karta ukáže už teď
 

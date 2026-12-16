@@ -1,0 +1,203 @@
+{
+  "obec": 569593,
+  "nazev": "Štoky",
+  "verze": "Územní plán Štoky, úplné znění po změně č. 3 (účinné od 8. 7. 2026)",
+  "pdf": "https://gispbox.kr-vysocina.cz/ost/filebox/ug_file.php?upload_modul=table&_set_sess_cache_limit_=1&FILE_ID=57219",
+  "pdfPosun": 2,
+  "popis": "Ručně vytěženo z textové části úplného znění po změně č. 3 (kapitola 6 na s. 30 až 46, tabulky zastavitelných a transformačních ploch na s. 8 až 21, obecné podmínky a pojmy s. 5, 23, 26 a 48), viz docs/regulativy/obce/569593_stoky.md. Typ se páruje podle pole typ jednotného standardu (v hlavním výkresu kraje KOD), kódy se shodují s textem, jen MUs a VZ1 z hlavního výkresu převádí kody na MU.s a VZ.1; konkrétní plochy (Z.1, T.4 apod.) data neoznačují, proto jsou jejich podmínky u typu v navrh a stručně v hlavních řádcích.",
+  "typy": {
+    "BH": {
+      "nazev": "Plochy bydlení – hromadné",
+      "zastavitelnost": null,
+      "vyska": ["podle převládající výšky v sídle, nejvýš 3 NP + podkroví (nové plochy BH nejsou vymezeny)", "31"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": []
+    },
+    "BI": {
+      "nazev": "Plochy bydlení – individuální",
+      "zastavitelnost": ["v zastavitelných plochách intenzita zastavění nejvýš 60 % u pozemku RD do 1000 m² včetně, nejvýš 50 % nad 1000 m² (včetně zpevněných ploch); ve stabilizovaných neurčuje", "8–10"],
+      "vyska": ["ve stabilizovaných plochách podle převládající výšky v sídle, nejvýš 2 NP, výjimečně 3 NP; v plochách změn 1 NP + podkroví až 2 NP + podkroví podle plochy", "31"],
+      "zelen": ["u samostatně stojících RD nejméně 0,4 výměry pozemku schopné vsakovat dešťovou vodu", "23"],
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [
+        ["Z.1 (Za Traktorkou): rodinné domy nejvýš 2 NP + podkroví, bytové domy (jen tady podmíněně přípustné) nejvýš 3 NP + podkroví", "8"],
+        ["Z.2 (Pod Vodojemem), Z.5, Z.7 a Z.8 (Zvonějov): nejvýš 1 NP + podkroví", "8–9"],
+        ["Z.27a a Z.27b (Štoky – sever), Z.54 (Zvonějov) a Z.65 (Antonínův Důl): nejvýš 2 NP", "9–10"],
+        ["přestavba T.4: nejvýš 2 NP", "20"],
+        ["intenzita zastavění 60 % / 50 % platí v Z.1, Z.2, Z.5, Z.7, Z.8 a Z.54; v Z.65 nejvýš 50 %; v Z.27a, Z.27b a T.4 není stanovena", "8–10, 20"],
+        ["Z.2: na každé 2 ha veřejné prostranství nejméně 1000 m² (bez komunikací)", "8"]
+      ]
+    },
+    "BV": {
+      "nazev": "Plochy bydlení – venkovské",
+      "zastavitelnost": ["v zastavitelných plochách intenzita zastavění nejvýš 60 % u pozemku do 1000 m² včetně, nejvýš 50 % nad 1000 m² (včetně zpevněných ploch); ve stabilizovaných neurčuje", "11–13"],
+      "vyska": ["ve stabilizovaných plochách podle převládající výšky v sídlech, nejvýš 2 NP + podkroví; v zastavitelných plochách nejvýš 1 NP + podkroví", "32"],
+      "zelen": ["u samostatně stojících RD nejméně 0,4 výměry pozemku schopné vsakovat dešťovou vodu", "23"],
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [
+        ["Z.9 až Z.16, Z.18, Z.19 a Z.50 (Petrovice, Pozovice, Smilov, Studénka): nejvýš 1 NP + podkroví", "11–13"],
+        ["intenzita zastavění 60 % / 50 % platí v Z.9 až Z.13, Z.18, Z.19 a Z.50; v Z.14 a Z.15 jen nad 1000 m² nejvýš 50 %; v Z.16 není stanovena", "11–13"]
+      ]
+    },
+    "RI": {
+      "nazev": "Plochy rekreace – individuální",
+      "zastavitelnost": ["koeficient zastavění nejvýš 20 % stavebního pozemku, vyšší stávající intenzita ve stabilizovaných plochách se respektuje", "33"],
+      "vyska": ["ve stabilizovaných plochách nejvýš 1 NP + podkroví", "32"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": []
+    },
+    "RH": {
+      "nazev": "Plochy rekreace – hromadné",
+      "zastavitelnost": null,
+      "vyska": ["ve stabilizovaných plochách nejvýš 2 NP + podkroví (nepřesáhne okolní zástavbu); v zastavitelných plochách Z.20 a Z.21 nejvýš 2 NP", "33, 13"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [["Z.20 a Z.21 (Hanesův mlýn): nejvýš 2 NP, manipulační pruh 6 m od Mlýnského potoka", "13"]]
+    },
+    "OV": {
+      "nazev": "Plochy občanského vybavení – veřejné",
+      "zastavitelnost": null,
+      "vyska": ["v zastavitelných plochách Z.22 až Z.26 nejvýš 2 NP + podkroví; ve stabilizovaných plochách nepřesáhne okolní občanskou vybavenost", "13–14"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [["Z.22 až Z.26 (proluky ve Štokách): nejvýš 2 NP + podkroví", "13–14"]]
+    },
+    "OK": {
+      "nazev": "Plochy občanského vybavení – komerční",
+      "zastavitelnost": null,
+      "vyska": ["v zastavitelných plochách Z.28 a Z.55 nejvýš 2 NP, v přestavbě T.1 nejvýš 2 NP + podkroví; ve stabilizovaných plochách výrazně nepřesáhne okolní občanskou vybavenost", "14–21"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [
+        ["Z.28 (Štoky – jih) a Z.55: nejvýš 2 NP; v Z.55 nelze umístit chráněné prostory", "14–15"],
+        ["přestavba T.1: nové a přestavované objekty nejvýš 2 NP + podkroví", "21"]
+      ]
+    },
+    "OS": {
+      "nazev": "Plochy občanského vybavení – sport",
+      "zastavitelnost": null,
+      "vyska": ["v zastavitelných plochách Z.30, Z.31 a Z.56 nejvýš 1 NP + podkroví; ve stabilizovaných plochách nepřesáhne okolní zástavbu", "15"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [["Z.30 (Pozovice), Z.31 (Smilov) a Z.56 (Štoky): nejvýš 1 NP + podkroví", "15"]]
+    },
+    "OX": {
+      "nazev": "Plochy občanského vybavení – jiné (chov ryb a sportovní rybolov)",
+      "zastavitelnost": null,
+      "vyska": ["nejvýš 1 NP", "35"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [["Z.66 až Z.70: nejvýš 1 NP, maximálně respektovat vzrostlou zeleň", "15–16"]]
+    },
+    "SV": {
+      "nazev": "Plochy smíšené obytné – venkovské",
+      "zastavitelnost": null,
+      "vyska": ["ve stabilizovaných plochách podle převládající výšky v sídlech, nejvýš 2 NP + podkroví; v zastavitelných plochách Z.33, Z.51 a Z.57 nejvýš 1 NP + podkroví", "36, 16"],
+      "zelen": ["u samostatně stojících RD nejméně 0,4 výměry pozemku schopné vsakovat dešťovou vodu", "23"],
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [
+        ["Z.33 a Z.57 (Studénka) a Z.51 (Zvonějov): nejvýš 1 NP + podkroví", "16"],
+        ["přestavba T.2 (Studénka): nejvýš 2 NP + podkroví", "21"],
+        ["Z.51: objekty pro bydlení nejméně 150 m od produktovodu", "16"]
+      ]
+    },
+    "SM": {
+      "nazev": "Plochy smíšené obytné – městské",
+      "zastavitelnost": null,
+      "vyska": ["podle převládající výšky v sídle, nejvýš 3 NP + podkroví (plochy změn nejsou navrženy)", "37"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": []
+    },
+    "VL": {
+      "nazev": "Plochy výroby a skladování – lehká výroba",
+      "zastavitelnost": null,
+      "vyska": ["v zastavitelných plochách Z.38 a Z.39 nejvýš 12 m od upraveného terénu (stabilizované plochy VL nejsou)", "17"],
+      "zelen": ["v zastavitelných plochách Z.38 a Z.39 nejméně 20 % plochy, po obvodu izolační zeleň", "17–18"],
+      "vymera": null,
+      "dalsi": []
+    },
+    "VD": {
+      "nazev": "Plochy výroby a skladování – drobná výroba a služby",
+      "zastavitelnost": null,
+      "vyska": ["nejvýš 10 m od upraveného terénu (stabilizované plochy i zastavitelné plochy Z.40 až Z.43)", "39, 18"],
+      "zelen": ["v zastavitelné ploše Z.40 nejméně 20 % plochy, jinde neurčuje", "18"],
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [["Z.40 až Z.43: nejvýš 10 m od upraveného terénu; v Z.40 zeleň nejméně 20 % plochy", "18"]]
+    },
+    "VZ": {
+      "nazev": "Plochy výroby a skladování – zemědělská a lesnická výroba",
+      "zastavitelnost": null,
+      "vyska": ["ve stabilizovaných plochách nejvýš 12 m od upraveného terénu; v zastavitelných plochách 10 nebo 12 m podle plochy", "40, 19"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [
+        ["Z.44 a Z.45 (Smilov): nejvýš 12 m od upraveného terénu", "19"],
+        ["Z.46 a Z.47 (Petrovice): nejvýš 10 m od upraveného terénu", "19"]
+      ]
+    },
+    "VZ.1": {
+      "nazev": "Plochy výroby a skladování – zemědělské objekty a zařízení",
+      "zastavitelnost": null,
+      "vyska": ["nejvýš 12 m od upraveného terénu", "40"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": []
+    },
+    "ZZ": {
+      "nazev": "Plochy zeleně – zahradní a sadová",
+      "zastavitelnost": null,
+      "vyska": ["ve stabilizovaných plochách stavby nejvýš 1 NP + podkroví; v zastavitelných plochách Z.60 až Z.62 nejvýš 1 NP", "41, 19"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [["Z.60, Z.61 a Z.62 (zahrady k bydlení): nejvýš 1 NP", "19"]]
+    },
+    "ZO": {
+      "nazev": "Plochy zeleně – ochranná a izolační",
+      "zastavitelnost": null,
+      "vyska": null,
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [["Z.63 a Z.64: ochranná a izolační zeleň s nejméně 90 % autochtonních druhů", "20"]]
+    },
+    "MU": {
+      "nazev": "Plochy smíšené krajinné – všeobecné",
+      "zastavitelnost": null,
+      "vyska": null,
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [["jen v plochách MU.s (sportovní využití): výšková hladina zástavby do 6 m od upraveného terénu", "46"]]
+    },
+    "MU.s": {
+      "nazev": "Plochy smíšené krajinné – sportovní využití",
+      "zastavitelnost": null,
+      "vyska": ["výšková hladina zástavby do 6 m od upraveného terénu", "46"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": []
+    }
+  },
+  "bezPodminek": ["OH", "DS", "TU", "TO", "PU", "ZS", "ZK", "WT", "AU", "LU", "NU", "XZ"],
+  "kody": {"MUs": "MU.s", "VZ1": "VZ.1"},
+  "obecne": [
+    ["do 30 m od okraje lesa žádné stavby pro bydlení, ostatní stavby jen podmíněně přípustné", "5"],
+    ["u samostatně stojících RD nejméně 0,4 výměry pozemku schopné vsakovat dešťovou vodu", "23"],
+    ["na každé 2 ha zastavitelné plochy pro bydlení veřejné prostranství nejméně 1000 m² (bez pozemních komunikací)", "26"],
+    ["intenzita zastavění = zastavěná část stavebního pozemku včetně zpevněných ploch k jeho celkové ploše", "48"],
+    ["podkroví se počítá jako plné podlaží, má-li víc než ¾ jeho plochy normovou výšku místnosti", "48"]
+  ]
+}

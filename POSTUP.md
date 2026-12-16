@@ -26,6 +26,11 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
   - Jinde sekce není, pod „Co se tu typicky smí postavit“ je odkaz na textovou část (PDF ze zdroje, jinak dokumenty obce v NGÚP).
   Smoke test: 308/2 (Z7, SP 03, 35 %, 350 m², 10,5 m, kanalizace, přední polovina pozemku) a Okříšky (koeficient zastavění 0,6, 1-2 nadzemní podlaží). Lokálně 18 z 18.
 - [x] Krok 5, obce leadů: návrh a odhad v `docs/regulativy/leady.md`, nic se nevytěžuje. Čeká na rozhodnutí, který Kámen (568821 Havlíčkův Brod, 548103 Pelhřimov, 546453 Děčín) a zda začít.
+- [x] Obce leadů (16. 12. 2026, „Ano, začni“, s pauzou kolem 14:40 až 15:40): regulativy 11 obcí v `data/regulativy/<kód>.json`, audit s citacemi v `docs/regulativy/obce/`, výsledky a párování v `docs/regulativy/leady.md`. Zdroj textové části: registry ÚPD krajů (JčK `twist-gp`, Vysočina `gispbox`), stažení a text po stranách `scripts/regulativy_pdf.py`. Vytěžilo pět subagentů, každou hodnotu jsem zkontroloval proti textu PDF (`scratchpad/check_reg.py`: 387 hodnot ve 12 souborech, čísla sedí, čtyři rozdíly vysvětlené). U Brtnice a Štok jsem doplnil strany podmínek konkrétních ploch, u Hodějovic výšku staveb pro podnikání v SB.
+  - Karta: `regPlan` páruje i Vysočinu (typ z `KOD`, obce v jednotném standardu z `typ`, číslo plochy z `OZNACENI`, jen Z, P nebo K s číslem) a vrstvu 7 ÚAP JčK (`LABEL`, jinak kód na začátku `NAZEV_JEVU`). `kody` převádí kódy dat na kódy plánu, `plochy` nese podmínky konkrétních ploch, `navrh`/`stabilizovane` podle stavu plochy, `stavZDat: false` (Brtnice, data mají všude STAV_ID 1) ukáže obě skupiny. Typ, který soubor obce nezná, vezme na Vysočině dál text kraje.
+  - Rozhodnutí: Kámen = 568821 (okres Havlíčkův Brod, sousedí se Štoky a Bartoušovem v ORP Havlíčkův Brod). Kámen 548103 (Pelhřimov) a 546453 (Děčín) jen na potvrzení.
+  - Výpadek dat kraje: služba ÚAP Jihočeského kraje (`UAP_ORP`, vrstvy 18 a 19) od 16. 12. 2026 kolem 14:15 nevrací plochy pro 139 z 534 obcí kraje (počet ploch se do 15:40 nezměnil, nejde o průběžné přenahrávání). 56 z nich má vrstva 7 v jednotném standardu, kterou karta čte (Lužnice, Větřní, Litochovice a další). 83 obcí nemá nic, hlavně ORP České Budějovice včetně Starých Hodějovic; prázdná je i služba ORP pro kartu města Budějovic (`UAP_jevyA_CB_DQ_URBAN`, vrstvy 149 a 150). Karta tam píše „Plocha v datech kraje nenalezena“, týká se to i produkce. Smoke test 308/2 kvůli tomu neprojde, dokud kraj data nevrátí. Snímky obsahu služby: `scratchpad/jck_snapshot.py`, `jck_snapshots.json`.
+  - Chyby evidence NGÚP: u Brtnice je jako poslední změna přiřazená změna č. 14 ÚP Chotěboř, u Škrdlovic změna č. 10 ÚP Žďáru nad Sázavou.
 
 ## Ukázka pro investory (30. 11. 2026, větev `demo-investori`)
 
@@ -55,6 +60,7 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
 - [x] Screenshoty po (`docs/screenshots/po`), smoke test lokálně 16/16, push, PR #3 `prace` → `main` (https://github.com/PolokoloS/jednotny-uzemni-plan/pull/3).
 
 ## Rozdělané
+
 
 - Čeká se na pokyn „nasaď“: pak merge PR #3 do `main` (nasazení na https://venerable-custard-504746.netlify.app). Náhled: https://deploy-preview-3--venerable-custard-504746.netlify.app (za přihlášením týmu Netlify).
 

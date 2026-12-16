@@ -1,0 +1,31 @@
+{
+ "obec": 568821,
+ "nazev": "Kámen",
+ "verze": "Územní plán Kámen, úplné znění po změně č. 3 (účinné od 8. 4. 2024)",
+ "pdf": "https://gispbox.kr-vysocina.cz/ost/filebox/ug_file.php?upload_modul=table&_set_sess_cache_limit_=1&FILE_ID=41234",
+ "pdfPosun": 0,
+ "popis": "Ručně vytěženo z textové části úplného znění po změnách č. 1 až 3 (kapitola 6 na s. 14 až 24, tabulky ploch na s. 4 až 6 a pořadí změn na s. 25), viz docs/regulativy/obce/568821_kamen.md. Typ se páruje podle pole KOD ve vrstvě Podmínky využití ploch ÚP Kraje Vysočina. Zastavitelné plochy a plochy přestavby v datech označené nejsou (OZNACENI se rovná KOD), jejich podmínky jsou proto u typu v navrh.",
+ "typy": {
+  "SV": {"nazev": "Plochy smíšené obytné – venkovské",
+   "zastavitelnost": null,
+   "vyska": ["nová zástavba (zejména na okraji obce) jednopodlažní s využitelným podkrovím; v centru Kamene při silnici I/38 i vyšší, jde-li o kvalitní dílo autorizovaného architekta", "15"],
+   "zelen": null, "vymera": null,
+   "dalsi": [["sklon střechy nové zástavby 35–45° (se stejnou výjimkou v centru Kamene)", "15"]],
+   "navrh": [["Z1a a Z4b: zástavba až po zastavění 75 % výměry Z3a a Z3b (nezastavěné pozemky v nich nejvýš 1,44 ha)", "25"],
+    ["Z1a: výstavba jen při ochraně bydlení proti hluku ze silnice I/38", "14"],
+    ["Z14: doložit, že chráněné venkovní prostory nezasáhne nadlimitní hluk ze sousední plochy P7", "4"],
+    ["P6b: doložit, že chráněné venkovní prostory nezasáhne nadlimitní hluk ze sousední plochy P6a", "6"],
+    ["Z16: budovy nejméně 30 m od katastrální hranice lesa", "5"]]},
+  "OV": {"nazev": "Plochy občanského vybavení – veřejná infrastruktura",
+   "zastavitelnost": null,
+   "vyska": ["objekty výrazně nepřesáhnou výškovou hladinu stávající zástavby", "16"],
+   "zelen": null, "vymera": null, "dalsi": []}
+ },
+ "bezPodminek": ["BH", "OS", "VZ", "VL", "VK", "VKx", "VD", "ZO", "ZV", "ZS", "ZP", "DS", "TI", "PV", "NZ", "NL", "NS", "NP", "W"],
+ "obecne": [
+  ["koridor přeložky silnice I/38 široký 150 m: stavby v něm jen se souhlasem vlastníka komunikace", "7"],
+  ["koridor vedení VVN 400 kV široký 300 m: stavby v něm jen se souhlasem budoucího správce", "9"],
+  ["koridor přípolože ropovodu široký 60 m: stavby v něm jen se souhlasem budoucího správce", "10"],
+  ["dešťové vody z navrhované zástavby likvidovat na vlastních pozemcích (uvedeno u části Kámen)", "9"]
+ ]
+}

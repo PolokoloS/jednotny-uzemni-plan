@@ -35,7 +35,7 @@
    "dalsi": [["drobné objekty přípustné funkce do 10 m², stávající bydlení bez nástaveb a přístaveb", "19"]]},
   "SB": {"nazev": "Plochy smíšené obytné",
    "zastavitelnost": ["nejvýš 50 %", "21"],
-   "vyska": ["obytné stavby nejvýš 2 nadzemní podlaží s podkrovím a do 11 m od nejvyššího místa přilehlého upraveného terénu; v chráněné zóně přízemní domy s podkrovím do 10 m", "21"],
+   "vyska": ["obytné stavby nejvýš 2 nadzemní podlaží s podkrovím a do 11 m od nejvyššího místa přilehlého upraveného terénu; stavby pro podnikání okap nejvýš 7 m, hřeben nejvýš 11 m; v chráněné zóně přízemní domy s podkrovím do 10 m", "21"],
    "zelen": ["biologicky aktivní plocha nejméně 20 %", "21"],
    "vymera": null,
    "dalsi": [["objekty pro podnikání do 1 500 m²", "20"]]},

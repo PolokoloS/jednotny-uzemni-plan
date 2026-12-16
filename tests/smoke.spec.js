@@ -10,6 +10,15 @@ const PLACES = [
   // regulativy z textu podmínek plochy v datech Kraje Vysočina (bez čísla strany)
   { name: 'Okříšky, krajský jednotný standard', hash: 'mapa=15.30/49.24530/15.76970&bod=49.245300,15.769700', title: /Venkovské bydlení/,
     text: [/Regulativy/, /koeficient zastavění/, /maximálně 0,6/, /1-2 nadzemní podlaží/, /stranu textové části kraj neuvádí/] },
+  // regulativy obce leadu z textové části (data/regulativy/587711.json), typ z jednotného standardu kraje, podmínky ploch Z jen u návrhové plochy
+  { name: 'Polná, regulativy se stranami', hash: 'mapa=17.00/49.49426/15.71741&bod=49.494264,15.717412', title: /Rodinné domy/,
+    text: [/Regulativy/, /Plocha BI/, /nejvýš 30 % u nových pozemků/, /nejvýš 2 nadzemní podlaží a podkroví/, /Z\.4-hr/, /po změně č\. 7/] },
+  // jednotný standard v ÚAP Jihočeského kraje (vrstva 7), typ jen v názvu plochy („BV - bydlení venkovské“), regulativy z data/regulativy/508501.json
+  { name: 'Lužnice, regulativy z vrstvy 7 Jihočeského kraje', hash: 'mapa=17.00/49.06354/14.75130&bod=49.063543,14.751298', title: /Venkovské bydlení/,
+    text: [/Regulativy/, /Plocha BV/, /v zastavitelných plochách Z\.1 až Z\.11 nejvýš 35 %/, /nejméně 1 000 m²/, /Z\.5 a Z\.7 jen pro jeden rodinný dům/] },
+  // tamtéž, kód plánu v LABEL „s-PLOCHY_SV_n“ převádí `kody` v data/regulativy/551341.json; návrhová plocha ukáže i podmínku zastavitelných ploch
+  { name: 'Litochovice, regulativy návrhové plochy', hash: 'mapa=17.00/49.16085/13.93995&bod=49.160850,13.939950', title: /Vesnická zástavba/,
+    text: [/Regulativy/, /Plocha SV/, /v zastavitelných plochách nejvýš 40 %/, /veřejné prostranství nejméně 1 000 m²/, /po změně č\. 2/] },
   { name: 'Písek, ÚAP Jihočeského kraje', hash: 'mapa=15.40/49.30900/14.14700&bod=49.309000,14.147000', title: /Veřejné prostranství/ },
   { name: 'Plzeň, data města', hash: 'mapa=15.20/49.74750/13.37760&bod=49.747500,13.377600', title: /Městská obytná/ },
   { name: 'Olomouc, data města', hash: 'mapa=15.20/49.59380/17.25090&bod=49.593800,17.250900', title: /Veřejné prostranství/ },

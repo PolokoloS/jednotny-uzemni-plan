@@ -1478,12 +1478,15 @@
     }
     // text podmínek z jiné vrstvy téhož zdroje (Vysočina: typ ze std vrstvy, text z hlavního výkresu), jen u plochy stejného typu,
     // na hranici může mít druhá vrstva v bodě sousední plochu
-    if (hit && !hit.text) infos.forEach((inf, j) => {
+    // a stejně číslo plochy (OZNACENI), když ho vrstva s typem nemá
+    if (hit && (!hit.text || !hit.ident)) infos.forEach((inf, j) => {
       const a = (hits[j] || [])[0];
-      if (hit.text || !a || !inf.fields || !inf.fields.text || !a[inf.fields.text]) return;
+      if (!a || !inf.fields || inf === hit.inf) return;
       const c = inf.fields.code && a[inf.fields.code] != null ? String(a[inf.fields.code]).trim() : null;
       if (c && classify(c, null, inf.codes) !== hit.typ) return;
-      hit.text = String(a[inf.fields.text]);
+      if (!hit.text && inf.fields.text && a[inf.fields.text]) hit.text = String(a[inf.fields.text]);
+      const l = inf.fields.label && a[inf.fields.label] != null ? String(a[inf.fields.label]).trim() : '';
+      if (!hit.ident && !hit.inf.fields.label && /^[ZPK][\s.\-]?(\d|[IVX]+\b)/i.test(l)) hit.ident = l;     // jen když vrstva s typem označení nemá vůbec
     });
     const doc = Object.assign({}, hit ? hit.doc : {});
     if (perTitle && !doc.title) doc.title = perTitle;
@@ -1795,24 +1798,49 @@
   }
   // podíl „0,4“ i procenta „40%“ (s % je to vždycky v procentech)
   const pctOf = s => { const n = parseFloat(String(s).replace(',', '.')); return isFinite(n) ? `${String(+(n <= 1 && !/%/.test(s) ? n * 100 : n).toFixed(1)).replace('.', ',')} %` : null; };
-  // ručně vytěžený plán: typ a zastavitelná plocha z označení plochy. ÚAP Jihočeského kraje: návrhové plochy mají CISLO „BR_Z7“,
-  // stabilizované CISLO nemají a typ plánu je jen na začátku FV_ARCH („BR PLOCHY BYDLENÍ…“), jinde jen jeho název
+  // ručně vytěžený plán (data/regulativy/<kód>.json): typ plochy a označení konkrétní plochy z dat zdroje.
+  // ÚAP Jihočeského kraje: návrhové plochy CISLO „BR_Z7“, stabilizované jen FV_ARCH („BR PLOCHY BYDLENÍ…“) nebo jeho název.
+  // Kraj Vysočina: KOD (obce v jednotném standardu `typ`) a OZNACENI s číslem plochy (jen někde). ÚAP JčK v jednotném standardu (vrstva 7):
+  // kód plánu v LABEL (někde „s-PLOCHY_SV_n“, převede D.kody), jinak jen na začátku NAZEV_JEVU.
+  // D.kody převede kód z dat na kód plánu, D.plochy nese podmínky konkrétních ploch, typ může mít zvláštní podmínky
+  // pro návrhové (navrh) a stabilizované (stabilizovane) plochy.
   const normTxt = x => fold(x).replace(/[^a-z]/g, '');
+  const PLOCHA_ID = /^[ZPK][\s.\-]?(\d|[IVX]+\b)/i;      // označení plochy změny (Z12, P.3, Z-IV), ne kód typu s číslem (NZ1)
+  const normId = x => { const s = String(x || '').toUpperCase().replace(/[\s.]/g, ''); return (s.match(/^[A-ZÁ-Ž]{0,4}\d+[A-Z]?/) || [s])[0]; };
   function regPlan(D, h) {
-    const fv = String((h.attrs && h.attrs.FV_ARCH) || '').trim();
-    let id = String(h.ident || '').trim();
-    if (!id) { const c = /^([A-ZÁ-Ž]{1,4})\s+\S/.exec(fv); id = c ? c[1] : ''; }
-    if (!id && fv) id = Object.keys(D.typy).find(k => D.typy[k].nazev && normTxt(D.typy[k].nazev) === normTxt(fv)) || '';
-    const m = /^([A-ZÁ-Ž]{1,4})(?:_(.+))?$/.exec(id || String(h.raw || '').trim());
-    if (!m) return null;
-    const typ = m[1], plocha = m[2] ? ((/^[ZP]\d+/.exec(m[2].trim()) || [])[0] || null) : null;
-    const T = D.typy[typ] || ((D.bezPodminek || []).includes(typ) ? {} : null);
-    if (!T) return null;
-    const sp = plocha ? (D.sp || []).filter(s => s.plochy.includes(plocha)) : [];
-    const pick = k => sp.map(s => s[k]).find(Boolean) || T[k] || null;      // speciální plocha může výšku zpřísnit
-    const dalsi = (T.dalsi || []).concat(plocha ? [] : (T.stabilizovane || []), ...sp.map(s => (s.dalsi || []).map(([t, p]) => [`${s.kod}: ${t}`, p])));
-    return { plocha: [typ + (T.nazev ? ` (${T.nazev.replace(/^Plochy /, '').toLowerCase()})` : ''), plocha && `zastavitelná plocha ${plocha}`, ...sp.map(s => `speciální plocha ${s.kod}`)].filter(Boolean).join(', '),
-      rows: [['Zastavitelnost', pick('zastavitelnost')], ['Výška', pick('vyska')], ['Zeleň', T.zelen || null], ['Min. výměra pozemku', T.vymera || null]],
+    const typy = D.typy || {}, bez = D.bezPodminek || [];
+    const known = k => {
+      k = String(k || '').trim();
+      if (!k) return null;
+      if (typy[k] || bez.includes(k)) return k;
+      const a = D.kody && D.kody[k];
+      return a && (typy[a] || bez.includes(a)) ? a : null;
+    };
+    const fv = String((h.attrs && h.attrs.FV_ARCH) || '').trim(), idt = String(h.ident || '').trim();
+    let typ = null, plocha = null;
+    const m = /^([A-ZÁ-Ž]{1,4})_(.+)$/.exec(idt);
+    if (m) { typ = known(m[1]); plocha = PLOCHA_ID.test(m[2].trim()) ? m[2].trim() : null; }      // „BR_Z7“ ano, „ZV_ochr“ ne
+    else if (known(idt)) typ = known(idt);
+    else if (PLOCHA_ID.test(idt)) plocha = idt;
+    if (!typ) { const c = /^([A-ZÁ-Ž]{1,4})\s+\S/.exec(fv); if (c) typ = known(c[1]); }
+    if (!typ && fv) typ = Object.keys(typy).find(k => typy[k].nazev && normTxt(typy[k].nazev) === normTxt(fv)) || null;
+    if (!typ) typ = known(h.raw);
+    if (!typ) { const c = /^\s*([A-Za-z][\w.]{0,7})\s+[-–]\s+/.exec(String(h.name || '')); if (c) typ = known(c[1]); }   // ÚAP JčK vrstva 7: kód jen v názvu („BV - bydlení venkovské“)
+    if (!typ) return null;
+    const T = typy[typ] || {};
+    const pid = plocha ? normId(plocha) : null;
+    const P = pid && D.plochy ? D.plochy[Object.keys(D.plochy).find(k => normId(k) === pid)] : null;
+    const sp = pid ? (D.sp || []).filter(x => x.plochy.some(p => normId(p) === pid)) : [];
+    // stav plochy z dat (D.stavZDat === false: data kraje ho nerozlišují, Brtnice má všude STAV_ID 1); neznámý stav = obě skupiny, každá řádka říká, kde platí
+    const navrh = pid ? true : D.stavZDat === false ? null : h.cash === 2 ? true : h.cash === 1 ? false : null;
+    const pick = k => (P && P[k]) || sp.map(x => x[k]).find(Boolean) || T[k] || null;     // konkrétní a speciální plocha mají přednost
+    const lab = pid ? `${/^P\d/.test(pid) ? 'plocha přestavby' : /^Z\d/.test(pid) ? 'zastavitelná plocha' : 'plocha'} ${plocha.split(/[\s/]/)[0]}` : null;
+    const dalsi = (T.dalsi || []).concat(
+      navrh === true ? (T.navrh || []) : navrh === false ? (T.stabilizovane || []) : (T.navrh || []).concat(T.stabilizovane || []),
+      P ? (P.dalsi || []).map(([t, p]) => [`${lab}: ${t}`, p]) : [],
+      ...sp.map(x => (x.dalsi || []).map(([t, p]) => [`${x.kod}: ${t}`, p])));
+    return { plocha: [typ + (T.nazev ? ` (${T.nazev.replace(/^Plochy /, '').toLowerCase()})` : ''), lab && (P && P.nazev ? `${lab} (${P.nazev})` : lab), ...sp.map(x => `speciální plocha ${x.kod}`)].filter(Boolean).join(', '),
+      rows: [['Zastavitelnost', pick('zastavitelnost')], ['Výška', pick('vyska')], ['Zeleň', pick('zelen')], ['Min. výměra pozemku', pick('vymera')]],
       dalsi, obecne: D.obecne || [], verze: D.verze, pdf: D.pdf, posun: D.pdfPosun || 0 };
   }
   // Olomouc: hodnoty z tabulky ploch (atributy služby města), výklad a strany z textové části
@@ -1884,7 +1912,7 @@
     if (!h || coverageOf(sel) !== 'regional') return null;
     const D = sel.regData;
     if (D && D.obec === 500496) return regOlomouc(D, h);
-    if (D) return regPlan(D, h);
+    if (D) { const g = regPlan(D, h); if (g) return g; }          // typ, který soubor obce nezná, vezme text kraje
     if (r.cfg.kraj === 108 && h.text) return regVysocina(h.text, sel);
     return null;
   }
