@@ -27,6 +27,7 @@ Druhé kolo (zadání 16. 12. 2026, do PR #8 před nasazením): 1. Doplnit body 
 - [x] Body z inzerátů v `data/zaloha_karet.json`, výsledky přeuložené 16. 12. 2026 (Brtnice BR → BI i ve zkušebním bodě, Škrdlovice SV). Uloženo 25 z 27 záznamů, tabulka bodů a parcel je v `docs/regulativy/leady.md`. Náchod (2 body): plán jen jako bezešvý hlavní výkres Královéhradeckého kraje (obrázek), bez ploch s typem, záznam má důvod v `neulozeno`. Staré Hodějovice: bod z inzerátu padne na 308/2, testy výpadku teď jedou z něj. Skript nově zapíše důvod u míst bez výsledku a upozorní, když se hlavička a plochy liší typem.
 - [x] Písek (smoke test): bod u hranice, server kraje ho převede do ulice (PU), katastr do budovy st. 143/2 (OU 100 %). Karta teď ukáže OU v hlavičce i v plochách, test čeká Občanské vybavení.
 - [x] Oprava souběhu s NGÚP u obcí s jednotným standardem v NGÚP (Liberec, Louny): o náhradním zdroji (data kraje nebo města) se rozhodovalo hned po katastru. Když NGÚP odmítl dotaz později, karta zůstala „Územní plán zatím jen v dokumentech“ (smoke test Liberec napoprvé spadl). Karta teď u těchto obcí počká na výsledek NGÚP. Ten dnes vrací chybu „služba nenalezena“ do 0,5 s, takže to kartu nezdrží. Ověřeno se zpožděným odmítnutím NGÚP (6 s) v prohlížeči.
+- [x] Smoke test lokálně (Edge): 25 prošlo, 1 přeskočený (živý test 308/2, ÚAP JčK v bodě pořád nic nevrací). CI na GitHubu u předchozího commitu PR #8 spadlo na Liberci („jen v dokumentech“ v obou pokusech, z GitHubu NGÚP nejspíš odmítá dotaz až po katastru), to je ten souběh.
 
 ## Zpětná vazba BARTL Group (14. 12. 2026, větev `bartl`)
 
@@ -89,12 +90,12 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
 
 ## Rozdělané
 
-- Větev `zaloha` (pojistka proti výpadkům krajů): hotovo, PR do `main`. Čeká se na pokyn „nasaď“.
+- Větev `zaloha` (pojistka proti výpadkům krajů a druhé kolo s body z inzerátů): hotovo, PR #8 do `main`. Zadání druhého kola: když testy projdou, nasadit (merge commit bez `[skip netlify]`) a ověřit produkci, pak poslat snímek karty z bodu v Brtnici.
 
 ## Další kroky
 
-1. Merge PR z větve `zaloha` až na „nasaď“ (merge commit bez `[skip netlify]`), pak ověřit produkční web.
-2. Parcely z inzerátů leadů do `data/zaloha_karet.json`, až je zadavatel pošle (bod v parcele, pak `node scripts/zaloha_karet.js`).
+1. Po nasazení PR #8 ověřit produkční web (karta v Brtnici, 308/2 z bodu z inzerátu).
+2. Další pozemky z inzerátů do `data/zaloha_karet.json`, až je zadavatel pošle (bod v parcele, pak `node scripts/zaloha_karet.js`).
 3. Případně dál: Jihočeský kraj po obcích přes registr DMVS_upd, ORP Děčín (T-MAPY, asi 30 obcí), další města z PDF nad rámec limitu 100 MB.
 
 ## Rozhodnutí
