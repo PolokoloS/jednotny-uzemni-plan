@@ -2,11 +2,29 @@
 // Hodnoty jsou z živých dat. Když se plán obce změní, upravte očekávaný text.
 const { test, expect } = require('@playwright/test');
 
+// ÚAP Jihočeského kraje: vrstvy, ze kterých karta bere plochu (jednotný standard, návrh, stav)
+const JCK = 'https://gis.kraj-jihocesky.cz/gis/rest/services/UP/UAP_ORP/MapServer';
+
 const PLACES = [
   // NGÚP od listopadu 2026 bez přihlášení neodpovídá, ukázka jednotného standardu je proto z dat kraje
-  { name: 'Louny, jednotný standard v datech kraje', hash: 'mapa=16.30/50.35320/13.78455&bod=50.353199,13.784554', title: /Rodinné domy/ },
+  { name: 'Louny, jednotný standard v datech kraje', hash: 'mapa=16.30/50.35320/13.78455&bod=50.353199,13.784554', title: /Rodinné domy/,
+    text: [/Parcela zasahuje do 2 ploch/, /Park PZ, návrh/] },
   { name: 'Jihlava, data Kraje Vysočina', hash: 'mapa=15.40/49.39610/15.59110&bod=49.396100,15.591100', title: /Centrum města/ },
-  { name: 'Okříšky, krajský jednotný standard', hash: 'mapa=15.30/49.24530/15.76970&bod=49.245300,15.769700', title: /Venkovské bydlení/ },
+  // regulativy z textu podmínek plochy v datech Kraje Vysočina (bez čísla strany)
+  { name: 'Okříšky, krajský jednotný standard', hash: 'mapa=15.30/49.24530/15.76970&bod=49.245300,15.769700', title: /Venkovské bydlení/,
+    text: [/Regulativy/, /koeficient zastavění/, /maximálně 0,6/, /1-2 nadzemní podlaží/, /stranu textové části kraj neuvádí/] },
+  // regulativy obce leadu z textové části (data/regulativy/587711.json), typ z jednotného standardu kraje, podmínky ploch Z jen u návrhové plochy,
+  // věta o rozpracované změně č. 9 s odkazem na evidenci NGÚP
+  { name: 'Polná, regulativy se stranami', hash: 'mapa=17.00/49.49426/15.71741&bod=49.494264,15.717412', title: /Rodinné domy/,
+    text: [/Regulativy/, /Plocha BI/, /nejvýš 30 % u nových pozemků/, /nejvýš 2 nadzemní podlaží a podkroví/, /Z\.4-hr/, /po změně č\. 7/,
+      /Obec pořizuje změnu č\. 9 územního plánu, podmínky se můžou změnit/, /Podklady v evidenci NGÚP/] },
+  // jednotný standard v ÚAP Jihočeského kraje (vrstva 7), typ jen v názvu plochy („BV - bydlení venkovské“), regulativy z data/regulativy/508501.json
+  { name: 'Lužnice, regulativy z vrstvy 7 Jihočeského kraje', hash: 'mapa=17.00/49.06354/14.75130&bod=49.063543,14.751298', title: /Venkovské bydlení/,
+    text: [/Regulativy/, /Plocha BV/, /v zastavitelných plochách Z\.1 až Z\.11 nejvýš 35 %/, /nejméně 1 000 m²/, /Z\.5 a Z\.7 jen pro jeden rodinný dům/,
+      /Obec pořizuje změnu č\. 4/, /Zpráva o uplatňování se zadáním změny/] },
+  // tamtéž, kód plánu v LABEL „s-PLOCHY_SV_n“ převádí `kody` v data/regulativy/551341.json; návrhová plocha ukáže i podmínku zastavitelných ploch
+  { name: 'Litochovice, regulativy návrhové plochy', hash: 'mapa=17.00/49.16085/13.93995&bod=49.160850,13.939950', title: /Vesnická zástavba/,
+    text: [/Regulativy/, /Plocha SV/, /v zastavitelných plochách nejvýš 40 %/, /veřejné prostranství nejméně 1 000 m²/, /po změně č\. 2/, /Obec pořizuje změnu č\. 3/] },
   { name: 'Písek, ÚAP Jihočeského kraje', hash: 'mapa=15.40/49.30900/14.14700&bod=49.309000,14.147000', title: /Veřejné prostranství/ },
   { name: 'Plzeň, data města', hash: 'mapa=15.20/49.74750/13.37760&bod=49.747500,13.377600', title: /Městská obytná/ },
   { name: 'Olomouc, data města', hash: 'mapa=15.20/49.59380/17.25090&bod=49.593800,17.250900', title: /Veřejné prostranství/ },
@@ -17,15 +35,48 @@ const PLACES = [
   { name: 'Slatiňany, plochy ORP Chrudim', hash: 'mapa=17.00/49.92130/15.81370&bod=49.921300,15.813700', title: /Městská zástavba/ },
   { name: 'Ústí nad Orlicí, výkres z PDF', hash: 'mapa=17.00/49.97390/16.39360&bod=49.973900,16.393600', title: /Výkres územního plánu z PDF/ },
   { name: 'Vyškov, výkres z PDF na otočeném listu', hash: 'mapa=17.00/49.27750/16.99900&bod=49.277500,16.999000', title: /Výkres územního plánu z PDF/ },
-  { name: 'Blatec, obec bez plánu v mapě', hash: 'mapa=16.00/49.52834/17.23857&bod=49.528340,17.238570', title: /jen v dokumentech/ }
+  { name: 'Blatec, obec bez plánu v mapě', hash: 'mapa=16.00/49.52834/17.23857&bod=49.528340,17.238570', title: /jen v dokumentech/ },
+  // parcela ve dvou plochách (bydlení a silnice), data Jihočeského kraje bez poslední změny plánu.
+  // Když kraj v bodě nevrátí žádnou plochu (výpadek dat kraje od 16. 12. 2026), test se přeskočí.
+  { name: 'Staré Hodějovice, parcela 308/2', hash: 'mapa=17.00/48.95294/14.52042&bod=48.952940,14.520420', title: /Bydlení/,
+    zdroj: { nazev: 'ÚAP Jihočeského kraje', vrstvy: [JCK + '/7', JCK + '/19', JCK + '/18'] },
+    text: [/Parcela 308\/2/, /Celá parcela leží v jedné ploše/, /Bydlení B, návrh\s*100\s%/, /nemusí obsahovat poslední změnu/,
+      // regulativy z textové části úplného znění (data/regulativy/545074.json): plocha Z7 ve speciální ploše SP 03
+      /Regulativy/, /zastavitelná plocha Z7/, /speciální plocha SP 03/, /do 35 %, nejvýš 350 m²/, /nejvýš 10,5 m/, /veřejnou kanalizaci/, /přední polovině pozemku/] },
+  // plán z NGÚP (od 11/2026 za přihlášením) náhradou z dat v jednotném standardu od města (data/js), s podíly ploch a regulativy
+  { name: 'Liberec, jednotný standard od města', hash: 'mapa=16.30/50.74900/15.08640&bod=50.749004,15.090024', title: /Bydlení/,
+    text: [/Plochy na pozemku/, /Výšková hladina/, /Z22 a Z31/, /Platná dokumentace obce/] }
 ];
 
+// Kolik ploch zdroj v bodě místa vrátí. null, když neodpoví nebo vrátí chybu: test pak kontroluje jako dřív.
+async function plochyVBode(request, p) {
+  const [, lat, lon] = /bod=([\d.]+),([\d.]+)/.exec(p.hash);
+  let n = 0;
+  for (const u of p.zdroj.vrstvy) {
+    try {
+      const r = await request.get(`${u}/query?geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnCountOnly=true&f=json`, { timeout: 30000 });
+      const j = r.ok() ? await r.json() : null;
+      if (!j || typeof j.count !== 'number') return null;
+      n += j.count;
+    } catch (e) {
+      return null;
+    }
+  }
+  return n;
+}
+
 for (const p of PLACES) {
-  test(p.name, async ({ page }) => {
+  test(p.name, async ({ page, request }) => {
+    if (p.zdroj && await plochyVBode(request, p) === 0) {
+      const msg = `Výpadek zdroje: ${p.zdroj.nazev} v místě testu nevrací žádnou plochu, test se přeskočil.`;
+      console.log(`${p.name}: ${msg}`);
+      test.skip(true, msg);
+    }
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('/#' + p.hash);
     await expect(page.locator('#card .tb-title')).toHaveText(p.title, { timeout: 90000 });
+    for (const t of p.text || []) await expect(page.locator('#card')).toContainText(t, { timeout: 60000 });
     expect(errors, 'chyby v konzoli').toEqual([]);
   });
 }
@@ -35,7 +86,7 @@ test('mapa pokrytí', async ({ page }) => {
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/#pokryti=1');
   await expect(page.locator('#legendTitle')).toHaveText('Pokrytí obcí', { timeout: 30000 });
-  await expect(page.locator('#legendBody')).toContainText('Jednotný standard', { timeout: 30000 });
+  await expect(page.locator('#legendBody')).toContainText('Data kraje', { timeout: 30000 });
   expect(errors, 'chyby v konzoli').toEqual([]);
 });
 

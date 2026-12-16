@@ -1,0 +1,155 @@
+{
+  "obec": 586943,
+  "nazev": "Brtnice",
+  "verze": "Územní plán Brtnice, úplné znění po změně č. 2 (účinné od 29. 8. 2016)",
+  "pdf": "https://gispbox.kr-vysocina.cz/ost/filebox/ug_file.php?upload_modul=table&_set_sess_cache_limit_=1&FILE_ID=4173",
+  "pdfPosun": 1,
+  "porizuje": {"zmeny": [3]},
+  "stavZDat": false,
+  "popis": "Ručně vytěženo z textové části úplného znění po změně č. 2 (kapitola 6 na s. 41 až 55, tabulky zastavitelných ploch a ploch přestavby na s. 13 až 25, obecné podmínky s. 7, 34 a 59), viz docs/regulativy/obce/586943_brtnice.md; rozpracovaná změna č. 3 zahrnutá není. Typ se páruje podle pole KOD ve vrstvě Podmínky využití ploch ÚP Kraje Vysočina, kódy se shodují s textem; zastavitelné plochy (BR 2, VD 1 apod.) data neoznačují a STAV_ID je u všech ploch 1, proto jsou podmínky ploch změn v navrh a zároveň stručně v hlavních řádcích s rozlišením stabilizovaných a zastavitelných ploch.",
+  "typy": {
+    "BR": {
+      "nazev": "Plochy bydlení – v rodinných domech",
+      "zastavitelnost": null,
+      "vyska": ["v zastavitelných plochách nejvýš 1 NP + podkroví, v Brtnici v plochách BR 2 až BR 5 a BR 7 nejvýš 2 NP + podkroví; ve stabilizovaných plochách podle převládající výšky v sídle", "13–25"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [
+        ["BR 2 (Niva II): rodinné domy nejvýš 2 NP + podkroví, přípustné i bytové domy do 3 NP + podkroví; na každé 2 ha plochy veřejné prostranství 1000 m²", "13"],
+        ["BR 3, BR 4, BR 5 a BR 7 (Brtnice): nejvýš 2 NP + podkroví", "13"],
+        ["BR 6, BR 8 a BR 9 (Brtnice) a všechny zastavitelné plochy BR v místních částech (BR 15 až BR 65): nejvýš 1 NP + podkroví", "13–25"],
+        ["BR 16, BR 55 a BR 60: v územní studii na každé 2 ha plochy veřejné prostranství 1000 m²", "16–24"]
+      ]
+    },
+    "BD": {
+      "nazev": "Plochy bydlení – v bytových domech",
+      "zastavitelnost": null,
+      "vyska": ["podle převládající výšky v sídle, nejvýš 4 NP", "44"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": []
+    },
+    "RH": {
+      "nazev": "Plochy rekreace – hromadná rekreace",
+      "zastavitelnost": null,
+      "vyska": ["nejvýš 1 NP + podkroví", "45"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": []
+    },
+    "RR": {
+      "nazev": "Plochy rekreace – rodinná rekreace",
+      "zastavitelnost": null,
+      "vyska": ["nejvýš 1 NP + podkroví", "45"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [["RR 10 (Dolní Smrčné) a RR 11 (Přímělkov): rekreační objekty nejvýš 1 NP + podkroví", "16–20"]]
+    },
+    "RZ": {
+      "nazev": "Plochy rekreace – rekreační zahrady",
+      "zastavitelnost": null,
+      "vyska": ["nejvýš 1 NP + podkroví", "45"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": []
+    },
+    "OV": {
+      "nazev": "Plochy občanského vybavení – veřejná vybavenost",
+      "zastavitelnost": null,
+      "vyska": ["v plochách změn v Brtnici (OV 1, OV 2) nejvýš 2 NP + podkroví, v místních částech (OV 10, OV 11) nejvýš 1 NP + podkroví; ve stabilizovaných plochách výrazně nepřesáhne okolní občanskou vybavenost", "14–20"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [
+        ["OV 1 (přestavba, 5. května) a OV 2 (Hřbitovní), Brtnice: nejvýš 2 NP + podkroví", "14"],
+        ["OV 10 (Dolní Smrčné) a OV 11 (Přímělkov): nejvýš 1 NP + podkroví", "16–20"]
+      ]
+    },
+    "KV": {
+      "nazev": "Plochy občanského vybavení – komerční vybavenost",
+      "zastavitelnost": null,
+      "vyska": ["v zastavitelných plochách KV 1 a KV 2 nejvýš 2 NP + podkroví; ve stabilizovaných plochách výrazně nepřesáhne okolní občanskou vybavenost", "14"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [["areály velkoplošného prodeje a služeb nad 200 m² prodejní nebo odbytové plochy jen podmíněně přípustné", "46"]],
+      "navrh": [["KV 1 (U vodojemu) a KV 2 (Jihlavská): nejvýš 2 NP + podkroví", "14"]]
+    },
+    "OS": {
+      "nazev": "Plochy občanského vybavení – sport a tělovýchova",
+      "zastavitelnost": null,
+      "vyska": ["v plochách změn nejvýš 1 NP + podkroví, v OS 1 (Brtnice) a OS 11 (Panská Lhota) nejvýš 2 NP + podkroví; ve stabilizovaných plochách neurčuje", "14–25"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [
+        ["OS 1 (Brtnice) a OS 11 (Panská Lhota): nejvýš 2 NP + podkroví", "14–19"],
+        ["OS 4, OS 5 a OS 19 (lyžařský areál Brtnice), OS 10, OS 13, OS 15, OS 16 a OS 20: nejvýš 1 NP + podkroví", "14–25"],
+        ["OS 17 a OS 18 (Příseka): v územní studii na každé 2 ha plochy veřejné prostranství 1000 m²", "22"],
+        ["OS 20 (Uhřínovice): respektovat provozní pásmo toku 6 m od břehové hrany", "25"]
+      ]
+    },
+    "SC": {
+      "nazev": "Plochy smíšené obytné – centrální",
+      "zastavitelnost": null,
+      "vyska": null,
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [["areály velkoplošného prodeje a služeb nad 200 m² prodejní nebo odbytové plochy nepřípustné", "48"]]
+    },
+    "SV": {
+      "nazev": "Plochy smíšené obytné – venkovské",
+      "zastavitelnost": null,
+      "vyska": ["nejvýš 2 NP + podkroví", "49"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": []
+    },
+    "VD": {
+      "nazev": "Plochy výroby a skladování – drobná a řemeslná výroba",
+      "zastavitelnost": null,
+      "vyska": ["ve stabilizovaných plochách nejvýš 8 m; v plochách změn v Brtnici (VD 1 až VD 3) nejvýš 10 m, v místních částech (VD 10 až VD 13) nejvýš 8 m", "51, 15–20"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [
+        ["VD 1 (U Snahy), VD 2 (U lihovaru) a VD 3 (Stonařovská), Brtnice: nejvýš 10 m", "15"],
+        ["VD 10 (přestavba, Dolní Smrčné), VD 11 a VD 12 (Jestřebí) a VD 13 (Přímělkov): nejvýš 8 m", "17–20"]
+      ]
+    },
+    "VP": {
+      "nazev": "Plochy výroby a skladování – průmyslová výroba a skladování",
+      "zastavitelnost": null,
+      "vyska": ["ve stabilizovaných plochách nejvýš 10 m; v zastavitelných plochách VP 1 nejvýš 12 m, VP 2 nejvýš 10 m", "51, 16"],
+      "zelen": ["v zastavitelných plochách VP 1 a VP 2 nejméně 25 % plochy", "16"],
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [
+        ["VP 1 (Jihlavská): nejvýš 12 m, zeleň nejméně 25 % plochy, pás vysoké zeleně podél silnic a po obvodu", "16"],
+        ["VP 2 (U mrazíren): nejvýš 10 m, zeleň nejméně 25 % plochy, pás vysoké zeleně podél silnice a po obvodu", "16"]
+      ]
+    },
+    "VZ": {
+      "nazev": "Plochy výroby a skladování – zemědělská výroba",
+      "zastavitelnost": null,
+      "vyska": ["ve stabilizovaných plochách nejvýš 10 m; v zastavitelných plochách 8 až 12 m podle plochy", "51, 19–25"],
+      "zelen": null,
+      "vymera": null,
+      "dalsi": [],
+      "navrh": [
+        ["VZ 10 (Panská Lhota) a VZ 15 (Uhřínovice): nejvýš 12 m", "19–25"],
+        ["VZ 12 (Příseka), VZ 14 (Střížov) a VZ 16 (Přímělkov): nejvýš 10 m", "20–24"],
+        ["VZ 11 (Malé): nejvýš 8 m", "19"]
+      ]
+    }
+  },
+  "bezPodminek": ["PD", "ZS", "DS", "DU", "DP", "DZ", "DX", "TI", "H", "ZO", "ZT", "ZZ", "LP", "OP", "LK"],
+  "kody": {},
+  "obecne": [
+    ["plochy pro trvalé bydlení nejméně 25 m od lesních pozemků; ostatní stavby v ochranném pásmu lesa (50 m) jen se souhlasem státní správy lesů", "7"],
+    ["ochranné pásmo ČOV Brtnice 50 m, ČOV Dolní Smrčné, Jestřebí, Přímělkov a Příseka 30 m: v něm (i v ochranných pásmech výroby) nelze umístit plochy a objekty pro trvalé bydlení, sport, rekreaci, školství, zdravotnictví a sociální péči", "7"],
+    ["u zastavitelných ploch pro bydlení, občanské vybavení a smíšené obytné nad 2 ha veřejné prostranství nejméně 1000 m² na každé 2 ha (bez komunikací)", "34–35"],
+    ["plochy 2. etapy lze využít až po zahájení výstavby na 75 % ploch 1. etapy", "59"]
+  ]
+}

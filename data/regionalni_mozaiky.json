@@ -139,7 +139,9 @@
      "code": "FUNKCE_KOD",
      "name": "NAZEV_JEVU",
      "obec": "OBEC",
-     "doc": "ZDR_POPIS"
+     "doc": "ZDR_POPIS",
+     "label": "CISLO",
+     "kodUP": "FV_ARCH"
     }
    },
    {
@@ -150,7 +152,9 @@
      "code": "FUNKCE_KOD",
      "name": "NAZEV_JEVU",
      "obec": "OBEC",
-     "doc": "ZDR_POPIS"
+     "doc": "ZDR_POPIS",
+     "label": "CISLO",
+     "kodUP": "FV_ARCH"
     }
    }
   ]
@@ -210,7 +214,9 @@
     "fields": {
      "code": "FUNKCE_KOD",
      "name": "NAZEV_JEVU",
-     "doc": "ZDR_POPIS"
+     "doc": "ZDR_POPIS",
+     "label": "CISLO",
+     "kodUP": "FV_ARCH"
     }
    },
    {
@@ -220,7 +226,9 @@
     "fields": {
      "code": "FUNKCE_KOD",
      "name": "NAZEV_JEVU",
-     "doc": "ZDR_POPIS"
+     "doc": "ZDR_POPIS",
+     "label": "CISLO",
+     "kodUP": "FV_ARCH"
     }
    }
   ]
@@ -1896,7 +1904,8 @@
      "date": "plati_od",
      "author": "proj_jmeno",
      "maker": "zhot_nazev",
-     "obec": "obec_nazev"
+     "obec": "obec_nazev",
+     "zm": "zm_cislo"
     }
    }
   ]
@@ -4419,6 +4428,412 @@
      "status": "STAV_ID",
      "date": "AKTUAL",
      "author": "POSKYT"
+    }
+   }
+  ]
+ },
+ {
+  "kraj": 78,
+  "obec": 563889,
+  "searchText": "Liberec",
+  "name": "Územní plán Liberec, úplné znění po změnách Z22 a Z31 (účinné od 10. 10. 2026)",
+  "from": "od města Liberec, které je zveřejnilo s 8. úplným zněním",
+  "obce": 1,
+  "attribution": "ÚP Liberec © Statutární město Liberec",
+  "std": true,
+  "dataDate": "14. 10. 2026",
+  "layers": [
+   {
+    "kind": "jsLocal",
+    "url": "js/563889.json",
+    "minZoom": 12,
+    "extent": [
+     -695344,
+     -981219,
+     -681430,
+     -967351
+    ]
+   }
+  ],
+  "links": [
+   {
+    "label": "Úplné znění na webu města",
+    "url": "https://docs.liberec.cz/Odb_HA/1_UP/VYDANE/Liberec/UP2022/uple_zneni/8.uplne/"
+   }
+  ]
+ },
+ {
+  "kraj": 35,
+  "obec": 552046,
+  "searchText": "Tábor",
+  "name": "Územní plán Tábor, úplné znění po změně č. 13 (účinné od 14. 10. 2026)",
+  "from": "z hlavního výkresu a ploch územního plánu na mapovém serveru města Tábora (mapy.mutabor.cz)",
+  "obce": 1,
+  "attribution": "ÚP Tábor © Město Tábor",
+  "drawing": true,
+  "layers": [
+   {
+    "kind": "tiles5514",
+    "url": "https://mapy.mutabor.cz/services/mapserver/local/up/gservice/wmts/1.0.0/up-hlv-552046-Z13/default/EPSG:5514/{z}/{y}/{x}.png",
+    "origin": [
+     -1025000,
+     -920000
+    ],
+    "resolutions": [
+     2048.256,
+     1024.128,
+     512.064,
+     256.032,
+     128.016,
+     64.008,
+     32.004,
+     16.002,
+     8.001,
+     4.0005,
+     2.00025,
+     1.000125,
+     0.5000625,
+     0.25003125,
+     0.125015625,
+     0.0625078125
+    ],
+    "extent": [
+     -739957,
+     -1123526,
+     -728073,
+     -1114793
+    ]
+   }
+  ],
+  "info": [
+   {
+    "kind": "wfs",
+    "url": "https://mapy.mutabor.cz/services/mapserver/local/up/gservice",
+    "typename": "regulativy_p",
+    "version": "2.0.0",
+    "crs": "EPSG:5514",
+    "codes": "std",
+    "fields": {
+     "code": "kod_fp",
+     "name": "info_title",
+     "doc": "nazev_up"
+    }
+   }
+  ]
+ },
+ {
+  "kraj": 78,
+  "obec": 563510,
+  "searchText": "Jablonec nad Nisou",
+  "name": "Územní plán Jablonec nad Nisou, úplné znění po změnách č. 1, 2, 4, 7 a 8 (účinné od 25. 9. 2024)",
+  "from": "z hlavního výkresu a ploch územního plánu na mapovém serveru města Jablonec nad Nisou (gis.mestojablonec.cz)",
+  "obce": 1,
+  "attribution": "ÚP Jablonec nad Nisou © Statutární město Jablonec nad Nisou",
+  "drawing": true,
+  "layers": [
+   {
+    "kind": "tiles5514",
+    "url": "https://gis.mestojablonec.cz/services/mapserver/local/up/gservice/wmts/1.0.0/up-hlv-973891952839-Z8-przv/default/EPSG:5514/{z}/{y}/{x}.png",
+    "origin": [
+     -1025000,
+     -920000
+    ],
+    "resolutions": [
+     2048.256,
+     1024.128,
+     512.064,
+     256.032,
+     128.016,
+     64.008,
+     32.004,
+     16.002,
+     8.001,
+     4.0005,
+     2.00025,
+     1.000125,
+     0.5000625,
+     0.25003125,
+     0.125015625,
+     0.0625078125
+    ],
+    "extent": [
+     -685429,
+     -983597,
+     -677186,
+     -975561
+    ]
+   }
+  ],
+  "info": [
+   {
+    "kind": "wfs",
+    "url": "https://gis.mestojablonec.cz/services/mapserver/local/up/gservice",
+    "typename": "rzv-all-p",
+    "version": "2.0.0",
+    "crs": "EPSG:5514",
+    "codes": "minis",
+    "fields": {
+     "code": "kod_fp",
+     "name": "info_title",
+     "doc": "nazev_up"
+    }
+   }
+  ]
+ },
+ {
+  "kraj": 94,
+  "obec": 571164,
+  "searchText": "Chrudim",
+  "name": "Územní plán Chrudim, úplné znění po změně č. 7 (účinné od 14. 3. 2025)",
+  "from": "z databáze územních plánů ORP Chrudim (plochy v jednotném standardu)",
+  "obce": 1,
+  "attribution": "ÚP Chrudim © Město Chrudim",
+  "std": true,
+  "layers": [
+   {
+    "kind": "arcgisVector",
+    "cors": true,
+    "minZoom": 13,
+    "url": "https://services1.arcgis.com/0RbxSLaBHjZHjgGm/arcgis/rest/services/PIRZV_UP_nov%C3%A9/FeatureServer/1",
+    "where": "Obec_kod=571164",
+    "idField": "OBJECTID",
+    "vector": {
+     "code": "Typ",
+     "status": "CasH",
+     "codes": "std"
+    },
+    "extentCrs": "EPSG:3857",
+    "extent": [
+     1752192,
+     6429840,
+     1766773,
+     6445035
+    ]
+   },
+   {
+    "kind": "arcgisVector",
+    "cors": true,
+    "minZoom": 13,
+    "url": "https://services1.arcgis.com/0RbxSLaBHjZHjgGm/arcgis/rest/services/PIRZV_UP_nov%C3%A9/FeatureServer/0",
+    "where": "Obec_kod=571164",
+    "idField": "OBJECTID",
+    "vector": {
+     "code": "Typ",
+     "status": "CasH",
+     "codes": "std"
+    },
+    "extentCrs": "EPSG:3857",
+    "extent": [
+     1752192,
+     6429840,
+     1766773,
+     6445035
+    ]
+   }
+  ],
+  "info": [
+   {
+    "url": "https://services1.arcgis.com/0RbxSLaBHjZHjgGm/arcgis/rest/services/PIRZV_UP_nov%C3%A9/FeatureServer/0",
+    "cors": true,
+    "where": "Obec_kod=571164",
+    "codes": "std",
+    "fields": {
+     "code": "Typ",
+     "status": "CasH",
+     "date": "Dat_Aktual"
+    },
+    "dateLabel": "Data aktualizována"
+   },
+   {
+    "url": "https://services1.arcgis.com/0RbxSLaBHjZHjgGm/arcgis/rest/services/PIRZV_UP_nov%C3%A9/FeatureServer/1",
+    "cors": true,
+    "where": "Obec_kod=571164",
+    "codes": "std",
+    "fields": {
+     "code": "Typ",
+     "status": "CasH",
+     "date": "Dat_Aktual"
+    },
+    "dateLabel": "Data aktualizována"
+   }
+  ]
+ },
+ {
+  "kraj": 132,
+  "obec": 505927,
+  "searchText": "Opava",
+  "name": "Územní plán Opavy, úplné znění po změnách č. 1, 2, 3, 4 a 6 (účinné od 20. 10. 2025)",
+  "from": "z mapové služby města Opavy (funkční plochy územního plánu)",
+  "obce": 1,
+  "attribution": "ÚP Opavy © Statutární město Opava",
+  "versionNote": "Data města zatím nemají změnu č. 5 účinnou od 26. 10. 2026 (několik ploch v Podvihově a okolí). Platné znění ověřte v dokumentaci města.",
+  "layers": [
+   {
+    "kind": "arcgisVector",
+    "cors": true,
+    "minZoom": 13,
+    "url": "https://mapy.opava-city.cz/server/rest/services/external/haup_funkcniplochy/MapServer/0",
+    "idField": "OBJECTID",
+    "vector": {
+     "code": "FP_ZNACKA",
+     "name": "FP_NAZEV",
+     "status": "FP_STAV",
+     "codes": "std",
+     "navrh": [
+      "změnová"
+     ]
+    },
+    "extentCrs": "EPSG:3857",
+    "extent": [
+     1979664,
+     6418207,
+     2004571,
+     6447039
+    ]
+   }
+  ],
+  "info": [
+   {
+    "url": "https://mapy.opava-city.cz/server/rest/services/external/haup_funkcniplochy/MapServer/0",
+    "cors": true,
+    "codes": "std",
+    "navrh": [
+     "změnová"
+    ],
+    "fields": {
+     "code": "FP_ZNACKA",
+     "name": "FP_NAZEV",
+     "status": "FP_STAV"
+    }
+   }
+  ]
+ },
+ {
+  "kraj": 60,
+  "obec": 562971,
+  "searchText": "Chomutov",
+  "name": "Územní plán Chomutov, úplné znění po změnách č. 1, 2, 3, 4 a 7 (účinné od 23. 1. 2026)",
+  "from": "z dat územního plánu, která město Chomutov zveřejňuje v ArcGIS Online",
+  "obce": 1,
+  "attribution": "ÚP Chomutov © Statutární město Chomutov",
+  "std": true,
+  "versionNote": "Data města zatím nemají změnu č. 6 vydanou v září 2026 (hlavně převod na nový standard a zmenšení plochy OK v Z.14-4). Platné znění ověřte v dokumentaci města.",
+  "layers": [
+   {
+    "kind": "arcgisVector",
+    "cors": true,
+    "minZoom": 13,
+    "url": "https://services8.arcgis.com/CQKVaqHaONZhjzdr/arcgis/rest/services/UZ_k_zverejneni_2026_WFL1/FeatureServer/26",
+    "idField": "objectid",
+    "vector": {
+     "code": "typ",
+     "status": "cash",
+     "codes": "std"
+    },
+    "extentCrs": "EPSG:3857",
+    "extent": [
+     1483702,
+     6520581,
+     1499983,
+     6532949
+    ]
+   },
+   {
+    "kind": "arcgisVector",
+    "cors": true,
+    "minZoom": 13,
+    "url": "https://services8.arcgis.com/CQKVaqHaONZhjzdr/arcgis/rest/services/UZ_k_zverejneni_2026_WFL1/FeatureServer/27",
+    "idField": "objectid",
+    "vector": {
+     "code": "typ",
+     "status": "cash",
+     "codes": "std"
+    },
+    "extentCrs": "EPSG:3857",
+    "extent": [
+     1483702,
+     6520581,
+     1499983,
+     6532949
+    ]
+   }
+  ],
+  "info": [
+   {
+    "url": "https://services8.arcgis.com/CQKVaqHaONZhjzdr/arcgis/rest/services/UZ_k_zverejneni_2026_WFL1/FeatureServer/27",
+    "cors": true,
+    "codes": "std",
+    "fields": {
+     "code": "typ",
+     "status": "cash"
+    }
+   },
+   {
+    "url": "https://services8.arcgis.com/CQKVaqHaONZhjzdr/arcgis/rest/services/UZ_k_zverejneni_2026_WFL1/FeatureServer/26",
+    "cors": true,
+    "codes": "std",
+    "fields": {
+     "code": "typ",
+     "status": "cash"
+    }
+   }
+  ]
+ },
+ {
+  "kraj": 35,
+  "obec": 545881,
+  "searchText": "Jindřichův Hradec",
+  "name": "Územní plán Jindřichův Hradec, úplné znění po změnách č. 1, 3, 2 a 4 (účinné od 4. 11. 2026)",
+  "from": "z hlavního výkresu a ploch územního plánu na geoportálu města Jindřichův Hradec (geoportal.jh.cz)",
+  "obce": 1,
+  "attribution": "ÚP Jindřichův Hradec © Město Jindřichův Hradec",
+  "drawing": true,
+  "layers": [
+   {
+    "kind": "tiles5514",
+    "url": "https://geoportal.jh.cz/services/mapserver/local/up/gservice/wmts/1.0.0/up-hlv-545881-Z4/default/EPSG:5514/{z}/{y}/{x}.png",
+    "origin": [
+     -1025000,
+     -920000
+    ],
+    "resolutions": [
+     2048.256,
+     1024.128,
+     512.064,
+     256.032,
+     128.016,
+     64.008,
+     32.004,
+     16.002,
+     8.001,
+     4.0005,
+     2.00025,
+     1.000125,
+     0.5000625,
+     0.25003125,
+     0.125015625,
+     0.0625078125
+    ],
+    "extent": [
+     -721995,
+     -1157087,
+     -709376,
+     -1143962
+    ]
+   }
+  ],
+  "info": [
+   {
+    "kind": "wfs",
+    "url": "https://geoportal.jh.cz/services/mapserver/local/up/gservice",
+    "typename": "regulativy_p",
+    "version": "2.0.0",
+    "crs": "EPSG:5514",
+    "codes": "std",
+    "fields": {
+     "code": "kod_fp",
+     "name": "info_title",
+     "doc": "nazev_up"
     }
    }
   ]

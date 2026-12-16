@@ -285,11 +285,12 @@ def probe_source(cfg, o):
                   probe_tiles_obec(L, o, xy) if k == 'tilesPerObec' else
                   probe_query(L['url'], ll, L.get('where')) if k == 'arcgisVector' else
                   probe_wms(L, xy, ll) if k == 'wms' else
-                  probe_tilecache(L, xy) if k == 'tilecache' else False)
+                  probe_tilecache(L, xy) if k == 'tilecache' else
+                  os.path.exists(os.path.join(ROOT, 'data', L['url'])) if k == 'jsLocal' else False)
         except Exception:
             ok = False
         if ok:
-            return 'k' if k == 'arcgisVector' else 'v'
+            return 'k' if k in ('arcgisVector', 'jsLocal') else 'v'
     return None
 
 
@@ -297,23 +298,37 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--kraj', type=int, action='append', help='ověřit jen krajská data tohoto kraje (kód VÚSC), ostatní převzít z minulého běhu')
     ap.add_argument('--workers', type=int, default=4)
+    ap.add_argument('--bez-ngup', action='store_true',
+                    help='NGÚP bez veřejné mapové služby (od 11/2026 chce token): obce, které měly data z NGÚP, ověřit v datech krajů a měst, ostatní převzít z minulého běhu')
     args = ap.parse_args()
 
     obce, orp, okresy, kraje = load_ruian()
-    ngup = load_ngup()
+    ngup = set() if args.bez_ngup else load_ngup()
     regional = json.load(open(os.path.join(ROOT, 'data', 'regionalni_mozaiky.json'), encoding='utf-8'))
     pop = {int(k): v for k, v in json.load(open(os.path.join(ROOT, 'data', 'obyvatele_2026.json'), encoding='utf-8'))['obce'].items()}
     vykresy_f = os.path.join(ROOT, 'data', 'vykresy.json')
     vykresy = {int(v['obec']): v['nazev'] for v in json.load(open(vykresy_f, encoding='utf-8')) if v.get('prijato')} if os.path.exists(vykresy_f) else {}
     prev = {}
     out_f = os.path.join(ROOT, 'data', 'pokryti.json')
-    if args.kraj and os.path.exists(out_f):
+    if (args.kraj or args.bez_ngup) and os.path.exists(out_f):
         prev = {r[0]: r for r in json.load(open(out_f, encoding='utf-8'))['obce']}
+    # bez NGÚP se znovu ověří jen obce, které měly data z NGÚP (seznam se uloží při prvním běhu, ať jde běh opakovat)
+    redo = None
+    if args.bez_ngup:
+        nf = os.path.join(ROOT, 'data', 'ngup_obce.json')
+        if not os.path.exists(nf):
+            json.dump({'popis': 'Obce s jednotnými daty v NGÚP podle posledního přehledu před uzavřením mapové služby (token od 11/2026).',
+                       'stav': prev and json.load(open(out_f, encoding='utf-8'))['stav'],
+                       'obce': sorted(k for k, r in prev.items() if r[5] == 'n')}, open(nf, 'w', encoding='utf-8'), ensure_ascii=False)
+        redo = set(json.load(open(nf, encoding='utf-8'))['obce'])
 
     zdroj = {k: ('n', 'NGÚP') if k in ngup else None for k in obce}
     city = {c['obec']: c for c in regional if c.get('obec')}
     jobs = []
     for k, o in obce.items():
+        if redo is not None and k not in redo:
+            zdroj[k] = (prev[k][5], prev[k][6]) if k in prev and prev[k][5] != '-' else None
+            continue
         if zdroj[k]:
             continue
         if k in city:

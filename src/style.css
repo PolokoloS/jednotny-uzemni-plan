@@ -499,3 +499,21 @@ details.rules li { margin: 0 0 2px; }
   .demo-btn.attn { animation: demo-pulse 1.6s ease-out infinite; }
 }
 @media (prefers-reduced-motion: reduce) { .demo-btn.attn { animation: none; } }
+
+/* Plochy na pozemku: podíl parcely v plochách územního plánu */
+.zones { list-style: none; margin: 6px 0 8px; padding: 0; display: grid; gap: 6px; }
+.zones li { display: grid; grid-template-columns: 18px 1fr auto auto; align-items: center; gap: 8px; font-size: 14.5px; }
+.zones .zsw { width: 18px; height: 18px; border-radius: 3px; border: 1px solid var(--rule); }
+.zones .zl { min-width: 0; }
+.zones b { font-size: 15px; }
+
+/* Regulativy plochy (zastavitelnost, výška, zeleň, min. výměra) se stranou textové části */
+.reg-plocha { margin: 0 0 6px; font-weight: 650; }
+.note.reg-zmena { margin: 0 0 8px !important; padding: 4px 0 4px 9px; border-left: 3px solid var(--maybe); color: var(--ink); }
+.kv.reg dd { line-height: 1.4; }
+.reg .pg { white-space: nowrap; font-size: 12.5px; color: var(--ink-soft); margin-left: 4px; }
+a.pg { color: var(--blueprint); }
+.reg-dalsi { margin: 0; padding-left: 18px; }
+.reg-dalsi li { margin: 2px 0; }
+.reg-obecne { margin: 8px 0 4px; font-size: 14px; }
+.reg-obecne summary { cursor: pointer; color: var(--ink-soft); }
