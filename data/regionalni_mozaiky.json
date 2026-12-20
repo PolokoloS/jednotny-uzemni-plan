@@ -156,6 +156,668 @@
      "label": "CISLO",
      "kodUP": "FV_ARCH"
     }
+   },
+   {
+    "url": "https://gis.kraj-jihocesky.cz/gis/rest/services/UP/UAP_01_urban/MapServer/6",
+    "codes": "minis",
+    "fixedStatus": 2,
+    "zmeny": true,
+    "fields": {
+     "code": "FUNKCE_KOD",
+     "obec": "OBEC",
+     "doc": "ZDROJ_POP",
+     "label": "ID_CISLO",
+     "kodUP": "POZN_OST",
+     "date": "DATUM_VYD"
+    },
+    "dateLabel": "Vydáno"
+   }
+  ]
+ },
+ {
+  "kraj": 35,
+  "name": "výkresy územních plánů obcí Jihočeského kraje",
+  "from": "z výkresů územních plánů obcí v mapových službách Jihočeského kraje",
+  "attribution": "Výkresy ÚP © Jihočeský kraj",
+  "drawing": true,
+  "zalozni": true,
+  "layers": [
+   {
+    "kind": "arcgisPerObec",
+    "base": "https://gis.kraj-jihocesky.cz/arcgis/rest/services/DMVS_upd/",
+    "minZoom": 12.6,
+    "extent": [
+     -823653,
+     -1211586,
+     -672279,
+     -1097197
+    ],
+    "obce": {
+     "529729": [
+      "UP_Kvitkovice",
+      [
+       0
+      ],
+      "ÚP Kvítkovice, hlavní výkres",
+      1
+     ],
+     "535176": [
+      "UP_Plana",
+      [
+       0
+      ],
+      "ÚP Planá, hlavní výkres",
+      1
+     ],
+     "535206": [
+      "UP_Dobra_Voda_uCB",
+      [
+       39
+      ],
+      "Změna č. 5 ÚP Dobrá Voda, hlavní výkres – úplné znění po změně č. 5",
+      1
+     ],
+     "535249": [
+      "UP_Dasny",
+      [
+       17
+      ],
+      "Změna č. 3 ÚP Dasný, hlavní výkres – úplné znění po změně č. 1, 3",
+      1
+     ],
+     "535281": [
+      "UP_Mydlovary",
+      [
+       4
+      ],
+      "Změna č. 2 ÚP Mydlovary, hlavní výkres – úplné znění po změně č. 2",
+      1
+     ],
+     "535346": [
+      "UP_Plav",
+      [
+       9
+      ],
+      "Změna č. 1 ÚP Plav, hlavní výkres – úplné znění po změně č. 1",
+      1
+     ],
+     "535371": [
+      "UP_Nakri",
+      [
+       3
+      ],
+      "ÚP Nákří, hlavní výkres",
+      1
+     ],
+     "535401": [
+      "UP_Bosilec",
+      [
+       0
+      ],
+      "Změna č. 1 ÚP Bošilec, hlavní výkres – úplné znění po změně č. 1",
+      1
+     ],
+     "535435": [
+      "UP_Neplachov",
+      [
+       3
+      ],
+      "Změna č. 1 ÚP Neplachov, hlavní výkres – úplné znění po změně č. 1",
+      1
+     ],
+     "535460": [
+      "UP_Hradce",
+      [
+       39
+      ],
+      "Změna č. 3 ÚP Hradce, hlavní výkres – úplné znění po změně č.3",
+      1
+     ],
+     "535494": [
+      "UP_Usilne",
+      [
+       2
+      ],
+      "ÚP Úsilné, hlavní výkres",
+      1
+     ],
+     "535541": [
+      "UP_Cakov",
+      [
+       20
+      ],
+      "Změna č. 2 ÚP Čakov, hlavní výkres – úplné znění po změně č. 2",
+      1
+     ],
+     "535575": [
+      "UP_Habri",
+      [
+       21
+      ],
+      "Změna č. 1 ÚP Habří, hlavní výkres – úplné znění po změně č.1",
+      1
+     ],
+     "535591": [
+      "UP_Zvikov",
+      [
+       6
+      ],
+      "Změna č. 1 ÚP Zvíkov, hlavní výkres – úplné znění po změně č. 1",
+      1
+     ],
+     "535613": [
+      "UP_Hvozdec",
+      [
+       36
+      ],
+      "Změna č. 2 ÚP Hvozdec, hlavní výkres – úplné znění po změně č. 2",
+      1
+     ],
+     "535681": [
+      "UP_Borovnice",
+      [
+       6
+      ],
+      "ÚPO Borovnice, hlavní výkres",
+      1
+     ],
+     "535737": [
+      "UP_Vidov",
+      [
+       15
+      ],
+      "Změna č. 2 ÚP Vidov, hlavní výkres – úplné znění po změně č. 2",
+      1
+     ],
+     "535753": [
+      "UP_Hury",
+      [
+       14
+      ],
+      "Změna č. 6 ÚP Hůry, hlavní výkres – úplné znění po změně č. 6",
+      1
+     ],
+     "535761": [
+      "UP_Jivno",
+      [
+       18
+      ],
+      "Změna č. 3 ÚP Jivno, hlavní výkres – úplné znění po změně č. 3",
+      1
+     ],
+     "535788": [
+      "UP_Dubicne",
+      [
+       42
+      ],
+      "Změna č. 6 ÚP Dubičné, hlavní výkres – úplné znění po změně č. 6",
+      1
+     ],
+     "535796": [
+      "UP_Vrato",
+      [
+       2
+      ],
+      "Změna č. 3 ÚP Vráto, hlavní výkres – úplné znění po změně č. 1, 2, 3",
+      1
+     ],
+     "535800": [
+      "UP_Libnic",
+      [
+       2
+      ],
+      "Změna č. 1 ÚP Libníč, hlavní výkres – úplné znění po změně č. 1",
+      1
+     ],
+     "535826": [
+      "UP_Adamov",
+      [
+       6
+      ],
+      "Změna č. 1 ÚP Adamov, hlavní výkres – úplné znění po změně č. 1",
+      1
+     ],
+     "535842": [
+      "UP_Mokry_Lom",
+      [
+       0
+      ],
+      "ÚP Mokrý Lom, hlavní výkres",
+      1
+     ],
+     "535851": [
+      "UP_Hlavatce",
+      [
+       0
+      ],
+      "Změna č. 1 ÚP Hlavatce, hlavní výkres – úplné znění po změně č. 1",
+      1
+     ],
+     "535877": [
+      "UP_Komarice",
+      [
+       14
+      ],
+      "Změna č. 2 ÚP Komařice, hlavní výkres – úplné znění po změně č. 2",
+      1
+     ],
+     "535893": [
+      "UP_Vitin",
+      [
+       18
+      ],
+      "Změna č. 2 ÚP Vitín, hlavní výkres – úplné znění po změně č.1-4",
+      1
+     ],
+     "535907": [
+      "UP_Chotycany",
+      [
+       24
+      ],
+      "Změna č. 4 ÚP Chotýčany, hlavní výkres – úplné znění po změně č. 1, 2, 3, 4",
+      1
+     ],
+     "535915": [
+      "UP_Vlkov_Cb",
+      [
+       0
+      ],
+      "ÚP Vlkov, hlavní výkres",
+      1
+     ],
+     "535940": [
+      "UP_Mazelov",
+      [
+       0
+      ],
+      "ÚP Mazelov, hlavní výkres",
+      1
+     ],
+     "535958": [
+      "UP_Drahotesice",
+      [
+       1
+      ],
+      "ÚP Drahotěšice, hlavní výkres",
+      1
+     ],
+     "535991": [
+      "UP_Pistin",
+      [
+       0
+      ],
+      "Změna č. 1 ÚP Pištín, úplné znění – Hlavní výkres",
+      1
+     ],
+     "536016": [
+      "UP_Zahaji",
+      [
+       2
+      ],
+      "ÚP Zahájí, hlavní výkres",
+      1
+     ],
+     "536059": [
+      "UP_Brehov",
+      [
+       0
+      ],
+      "ÚP Břehov, hlavní výkres",
+      1
+     ],
+     "536555": [
+      "UP_Krty_Hradec",
+      [
+       0
+      ],
+      "ÚPO Krty-Hradec, hlavní výkres",
+      1
+     ],
+     "544272": [
+      "UP_Borek",
+      [
+       9
+      ],
+      "Změna č. 1 ÚP Borek, hlavní výkres – úplné znění po změně č. 1",
+      1
+     ],
+     "544299": [
+      "UP_Borsov_nVltavou",
+      [
+       39
+      ],
+      "Změna č. 1 ÚP Boršov nad Vltavou, hlavní výkres – úplné znění po změně č. 1",
+      1
+     ],
+     "544329": [
+      "UP_Cejkovice",
+      [
+       21
+      ],
+      "ÚP Čejkovice, hlavní výkres",
+      1
+     ],
+     "544400": [
+      "UP_Doudleby",
+      [
+       18
+      ],
+      "Změna č. 3 ÚP Doudleby, hlavní výkres – úplné znění po změně č. 3",
+      1
+     ],
+     "544426": [
+      "UP_Driten",
+      [
+       23
+      ],
+      "Změna č. 4 ÚP Dříteň, hlavní výkres – úplné znění po změně č. 1, 3 a 4",
+      1
+     ],
+     "544442": [
+      "UP_Dubne",
+      [
+       133
+      ],
+      "Změna č. 5 ÚP Dubné, hlavní výkres – úplné znění po změně č. 5",
+      1
+     ],
+     "544451": [
+      "UP_Dynin",
+      [
+       18
+      ],
+      "Změna č. 2 ÚP Dynín, hlavní výkres – úplné znění po změně č. 2",
+      1
+     ],
+     "544485": [
+      "UP_Hluboka",
+      [
+       239
+      ],
+      "Změna č. 19a ÚP Hluboká nad Vltavou, hlavní výkres – úplné znění po změně č. 19a",
+      1
+     ],
+     "544493": [
+      "UP_Homole",
+      [
+       59
+      ],
+      "Změna č. 10 ÚP Homole, hlavní výkres – úplné znění po změně č.10",
+      1
+     ],
+     "544523": [
+      "UP_Hosin",
+      [
+       4
+      ],
+      "Změna č. 9 ÚPO Hosín, urbanistický návrh – úplné znění po změně č. 9",
+      1
+     ],
+     "544558": [
+      "UP_Hrdejovice",
+      [
+       89
+      ],
+      "Změna č. 10 ÚP Hrdějovice, hlavní výkres – úplné znění po změně č. 10",
+      1
+     ],
+     "544612": [
+      "UP_Jankov",
+      [
+       4
+      ],
+      "Změna č. 4 ÚP Jankov, hlavní výkres – úplné znění po změně č. 4",
+      1
+     ],
+     "544663": [
+      "UP_Kamenny_Ujezd",
+      [
+       11
+      ],
+      "Změna č. 1b ÚP Kamenný Újezd, hlavní výkres – úplné znění po změně č. 1a, b",
+      1
+     ],
+     "544736": [
+      "UP_Ledenice",
+      [
+       25
+      ],
+      "Změna č. 3 ÚP Ledenice, hlavní výkres – úplné znění po změně č. 3",
+      1
+     ],
+     "544744": [
+      "UP_Libin",
+      [
+       9
+      ],
+      "Změna č. 1 ÚP Libín, hlavní výkres – úplné znění po změně č. 1",
+      1
+     ],
+     "544761": [
+      "UP_Lipi",
+      [
+       0
+      ],
+      "Změna č. 4 ÚP Lipí, hlavní výkres – úplné znění po změně č. 4",
+      1
+     ],
+     "544779": [
+      "UP_Lisov",
+      [
+       122
+      ],
+      "Změna č. 15 ÚP Lišov, hlavní výkres – úplné znění po změně č. 15",
+      1
+     ],
+     "544795": [
+      "UP_Litvinovice",
+      [
+       45
+      ],
+      "Změna č. 7 ÚP Litvínovice, hlavní výkres – úplné znění po změně č. 7",
+      1
+     ],
+     "544825": [
+      "UP_Nedabyle",
+      [
+       0
+      ],
+      "ÚP Nedabyle, hlavní výkres",
+      1
+     ],
+     "544892": [
+      "UP_Olesnik",
+      [
+       2
+      ],
+      "ÚP Olešník, hlavní výkres",
+      1
+     ],
+     "544973": [
+      "UP_Roudne",
+      [
+       33
+      ],
+      "Změna č. 5 ÚP Roudné, hlavní výkres – úplné znění po změně č.5",
+      1
+     ],
+     "544981": [
+      "UP_Rudolfov",
+      [
+       35
+      ],
+      "Změna č. 5 ÚP Rudolfov, hlavní výkres – úplné znění po změně č. 2-5",
+      1
+     ],
+     "545007": [
+      "UP_Rimov",
+      [
+       56
+      ],
+      "Změna č. 2 ÚP Římov, hlavní výkres – úplné znění po změně č. 1, 2",
+      1
+     ],
+     "545015": [
+      "UP_Sedlec",
+      [
+       40
+      ],
+      "Změna č. 4 ÚP Sedlec, hlavní výkres – úplné znění po změně č. 4",
+      1
+     ],
+     "545066": [
+      "UP_Srubec",
+      [
+       261
+      ],
+      "Změna č. 4 ÚP Srubec, hlavní výkres – úplné znění po změně č. 4",
+      1
+     ],
+     "545074": [
+      "UP_Stare_Hodejovice",
+      [
+       12
+      ],
+      "Změna č. 1 ÚP Staré Hodějovice, hlavní výkres – úplné znění po změně č. 1",
+      1
+     ],
+     "545082": [
+      "UP_Strazkovice",
+      [
+       0
+      ],
+      "Úplné znění po Změně č. 3 ÚP Strážkovice, hlavní výkres",
+      1
+     ],
+     "545091": [
+      "UP_Strizov",
+      [
+       12
+      ],
+      "Změna č. 2 ÚP Střížov, hlavní výkres – úplné znění po změně č. 2",
+      1
+     ],
+     "545121": [
+      "UP_Sevetin",
+      [
+       45
+      ],
+      "Změna č. 8 ÚP Ševětín, hlavní výkres – úplné znění po změně č. 8",
+      1
+     ],
+     "545139": [
+      "UP_Stepanovice",
+      [
+       13
+      ],
+      "Změna č. 2 ÚP Štěpánovice, hlavní výkres – úplné znění po změně č.1,2",
+      1
+     ],
+     "545228": [
+      "UP_Vcelna",
+      [
+       2
+      ],
+      "ÚP Včelná, hlavní výkres",
+      1
+     ],
+     "545261": [
+      "UP_Vrabce",
+      [
+       136
+      ],
+      "Změna č. 6 ÚP Vrábče, hlavní výkres – úplné znění po změně č. 6",
+      1
+     ],
+     "545341": [
+      "UP_Zliv",
+      [
+       19
+      ],
+      "Změna č. 4 ÚP Zliv, hlavní výkres – úplné znění po změně č. 4",
+      1
+     ],
+     "545368": [
+      "UP_Zabovresky",
+      [
+       22
+      ],
+      "Změna č. 3 ÚP Žabovřesky, hlavní výkres – úplné znění po změně č. 3",
+      1
+     ],
+     "550558": [
+      "UP_SvataMari",
+      [
+       31
+      ],
+      "Změna č. 3 ÚP Svatá Maří, hlavní výkres – úplné znění po změně č.3",
+      1
+     ],
+     "550574": [
+      "UP_Sumavske_Hostice",
+      [
+       2
+      ],
+      "ÚP Šumavské Hoštice, koordinační výkres – 1:5 000",
+      1
+     ],
+     "550698": [
+      "UP_Zalezly",
+      [
+       2
+      ],
+      "Změna č. 1 ÚP Zálezly, hlavní výkres – úplné znění po vydání změny č. 1",
+      1
+     ],
+     "550728": [
+      "UP_Zdikov",
+      [
+       39
+      ],
+      "Změna č. 5 ÚP Zdíkov, hlavní výkres – úplné znění po změně č.5",
+      1
+     ],
+     "551490": [
+      "UP_Branisov",
+      [
+       12
+      ],
+      "Změna č. 4 ÚP Branišov, hlavní výkres – úplné znění po změně č. 4",
+      1
+     ],
+     "560553": [
+      "UP_Pohnanec",
+      [
+       8
+      ],
+      "ÚP Pohnánec, hlavní výkres",
+      1
+     ],
+     "562211": [
+      "UP_Varvazov",
+      [
+       21
+      ],
+      "Změna č.2 ÚP Varvažov, hlavní výkres – úplné znění po změně č.2",
+      1
+     ],
+     "598607": [
+      "UP_Hlincova_Hora",
+      [
+       1
+      ],
+      "ÚP Hlincová Hora, hlavní výkres",
+      1
+     ],
+     "599778": [
+      "UP_Zavraty",
+      [
+       0
+      ],
+      "ÚP Závraty, hlavní výkres",
+      1
+     ]
+    }
    }
   ]
  },
@@ -230,6 +892,21 @@
      "label": "CISLO",
      "kodUP": "FV_ARCH"
     }
+   },
+   {
+    "url": "https://gis.kraj-jihocesky.cz/gis/rest/services/UP/UAP_01_urban/MapServer/6",
+    "codes": "minis",
+    "fixedStatus": 2,
+    "zmeny": true,
+    "fields": {
+     "code": "FUNKCE_KOD",
+     "obec": "OBEC",
+     "doc": "ZDROJ_POP",
+     "label": "ID_CISLO",
+     "kodUP": "POZN_OST",
+     "date": "DATUM_VYD"
+    },
+    "dateLabel": "Vydáno"
    }
   ]
  },

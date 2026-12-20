@@ -4,6 +4,18 @@ Paměť pro přerušení a komprimaci kontextu. Po pokynu „pokračuj“ přeč
 
 Zadání (29. 10. 2026, přednáška): Fáze 1 pokrytí (všech 14 krajských měst, všechna sídla ORP, co nejvíc obcí), Fáze 2 zážitek na předvedení. Na konci jeden PR `prace` → `main`, odkaz na náhled, merge až na „nasaď“.
 
+## Pět bodů BARTL Group, Jihočeský kraj (16. až 20. 12. 2026, větev `jck-zalozni`)
+
+Zadání: splnit pět bodů z mailu paní Bártlové (přesnější vyhodnocení přípustného využití podle regulativů ÚP; koeficienty zastavěnosti, výšky a další podmínky; pozemky ve více plochách; úplnost a aktuálnost dat hlavně v Jihočeském kraji; spolehlivost načítání). A. Bod 4: služby obcí `DMVS_upd/UP_<Obec>/MapServer` pro všechny obce kraje jako záloha, když ÚAP v bodě nic nevrátí (typ plochy, podíly), u každé obce verze plánu a účinnost z registru twist-gp; nejdřív ověřit, že výpadek ÚAP služby obcí nezasáhl, začít ORP České Budějovice. B. Bod 1: Staré Hodějovice, hlavní, přípustné, podmíněně přípustné a nepřípustné využití každé plochy z textové části a z toho „co se tu smí“. 308/2 dál Rodinné domy, Z7 a SP 03. Testy, commit, a když projdou, nasadit; pak produkce (308/2 a tři parcely v ORP ČB), u každého bodu splněno/nesplněno se snímkem, ověřit tvrzení do mailu, tabulka a pokrytí obcí kraje předtím a potom.
+
+- [x] Služby obcí: výpadek ÚAP je nezasáhl (export výkresu Starých Hodějovic za 1 s), ale všech 612 služeb `DMVS_upd` má jen rastry (14 391 rastrových vrstev, žádná vektorová). Typ plochy a podíly z nich nejdou, zapojené jsou jako záložní výkres: když ÚAP v bodě nic nevrátí nebo neodpoví, karta ukáže „Výkres územního plánu obce“ (verze výkresu, platný plán z registru) a mapa nakreslí hlavní výkres obce oříznutý hranicí obce. `scripts/dmvs_jck.py`: služba podle registru, jinak podle jména obce (služba obce před službou ORP, obce stejného jména podle registru), list hlavní výkres (jinak výkres funkčního využití, urbanistický návrh, koordinační výkres), verze úplné znění po poslední účinné změně podle registru, jinak nejvyšší číslo. Výkres má 608 z 624 obcí, 78 z 83 obcí bez ploch v ÚAP ho má v mapě rovnou (konfigurace `zalozni`), ostatním se nakreslí, když na něj karta přejde. Bez výkresu: 12 obcí bez plánu v registru a Strýčice, Horní Kněžeklady, Radhostice, Drhovice (služba nemá jejich výkres).
+- [x] Typ a podíly při výpadku: vrstva `UP/UAP_01_urban/MapServer/6` „Plochy změn“ (24 736 ploch, 540 obcí) výpadek nezasáhl. Je to čtvrtý zdroj ploch ÚAP JčK a dat města ČB, karta ji vezme jen tam, kde vrstvy 7, 18 a 19 pod parcelou nic nemají. Pokryje 71 z 83 obcí bez dat, ale jen zastavitelné plochy a přestavby: u podílů karta napíše, že zbytek parcely data kraje teď nemají a stávající plochy ukazuje výkres obce. 308/2 z ní: B, BR_Z7, „plochy bydlení- rodinné domy“, 100 %.
+- [x] Registr ÚPD kraje: `scripts/upd_jck.py` → `data/upd_jck.json` (build ho zkopíruje do `dist/`, karta ho načte jen v JčK). Platný plán má 612 z 624 obcí (12 v registru plán nemá): název, verze (úplné znění po změně č. N, po změně č. N, původní znění), účinnost poslední změny a původního plánu, textová část, mapa kraje, pořizovaná změna nebo nový plán. Počítá změny vedené jako samostatné záznamy („informativní evidence krajského úřadu“, 115 obcí), změny bez názvu plánu („změna č. 3“, 51 obcí měnilo verzi) a změny číslované mimo pořadí (poslední = nejpozdější účinnost; Srubec č. 4 od 3. 1. 2026 po č. 5 od 1. 8. 2025, Boršov n. Vlt. č. 1 od 15. 4. 2025 po č. 4). Karta: řádek Platný plán v Odkud to víme s odkazy, varování, když jsou data v mapě ke starší verzi (místo obecného upozornění na zpoždění dat kraje), věta o pořizované změně.
+- [x] Staré Hodějovice: `data/regulativy/545074.json` má u všech 21 typů ploch `vyuziti` (hlavní, přípustné, podmíněně přípustné, nepřípustné, se stranou) a `smi` (verdikt pro rodinný dům, bytový dům, chatu, obchod a dílnu s důvodem a stranou) z kapitoly f textové části úplného znění po změně č. 1 (s. 17 až 27). Karta: „Co se tu smí podle územního plánu“ místo obecného výkladu typu a seznamy využití plochy. 308/2 (BR): rodinný dům ano, bytový dům ne, chata ne, obchod a dílna do 100 m² za podmínek.
+- [x] Ověřeno lokálně: 308/2 (Rodinné domy, BR_Z7 100 %, Z7 a SP 03, Co se tu smí, Platný plán); Hosín 359/1 ve třech plochách (B 87 %, O 11 %, P 3 %, z ploch změn); Staré Hodějovice 209 (BR_Z4 55 %, zbytek data teď nemají); Srubec 460/1, Hosín 293/17, Staré Hodějovice 300/1 výkres obce.
+- [x] Smoke testy: 308/2 počítá s vrstvou ploch změn a kontroluje registr a „co se tu smí“, nově Hosín 359/1 (víc ploch) a dva testy výkresu obce se zablokovanou ÚAP (Srubec: věta o výpadku, výkres po změně č. 4, vrstva 261 v mapě).
+- [ ] Commit, PR, nasazení, kontrola produkce se snímky, zpráva (tabulka bodů, pokrytí obcí kraje předtím a potom).
+
 ## Typ plochy z popisu (16. 12. 2026, větev `typ-z-popisu`)
 
 Zadání: kontrolu bodů u ostatních leadů nedělat (ostatním realitkám zadavatel nepíše). Jen 308/2: ukazovat Rodinné domy. Když popis plochy ve zdroji určuje typ přesněji než kód (kód B, popis „plochy bydlení, rodinné domy“), brát typ z popisu, v hlavičce i v Plochách na pozemku. Upravit ruční záznam 308/2 v záloze. Testy, commit, a když projdou, nasadit.
@@ -99,14 +111,14 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
 
 ## Rozdělané
 
-- PR #8 (větev `zaloha`) je nasazený 16. 12. 2026 (merge 66630098), produkce ověřená.
-- Větev `typ-z-popisu` (typ plochy z popisu, 308/2 Rodinné domy): když testy projdou, nasadit (merge commit bez `[skip netlify]`) a ověřit produkci.
+- PR #8 (větev `zaloha`) nasazený 16. 12. 2026 (merge 66630098), PR #9 (větev `typ-z-popisu`) nasazený 16. 12. 2026 (merge 68abd5e2), produkce ověřená (308/2 Rodinné domy).
+- Větev `jck-zalozni` (pět bodů BARTL, JčK): když testy projdou, nasadit (merge commit bez `[skip netlify]`), ověřit produkci (308/2 a tři parcely v ORP ČB) a napsat zprávu.
 
 ## Další kroky
 
-1. Po nasazení větve `typ-z-popisu` ověřit produkci (308/2 Rodinné domy při výpadku kraje).
+1. Po nasazení větve `jck-zalozni` ověřit produkci a poslat zprávu k pěti bodům.
 2. Body u ostatních leadů dál nekontrolovat, zadavatel jim nepíše (16. 12. 2026).
-3. Případně dál: Jihočeský kraj po obcích přes registr DMVS_upd, ORP Děčín (T-MAPY, asi 30 obcí), další města z PDF nad rámec limitu 100 MB.
+3. Případně dál: využití ploch (`vyuziti`, `smi`) u dalších obcí s vytěženými regulativy (Lužnice, Kostelní Radouň, Větřní, Litochovice, obce Vysočiny), přepočet seznamu obcí bez ploch v ÚAP, až kraj výpadek opraví (`--bez-dat` v `dmvs_jck.py`), ORP Děčín (T-MAPY, asi 30 obcí), další města z PDF nad rámec limitu 100 MB.
 
 ## Rozhodnutí
 

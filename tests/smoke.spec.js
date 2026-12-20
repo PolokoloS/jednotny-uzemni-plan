@@ -2,8 +2,9 @@
 // Hodnoty jsou z živých dat. Když se plán obce změní, upravte očekávaný text.
 const { test, expect } = require('@playwright/test');
 
-// ÚAP Jihočeského kraje: vrstvy, ze kterých karta bere plochu (jednotný standard, návrh, stav)
+// ÚAP Jihočeského kraje: vrstvy, ze kterých karta bere plochu (jednotný standard, návrh, stav), a záložní vrstva ploch změn
 const JCK = 'https://gis.kraj-jihocesky.cz/gis/rest/services/UP/UAP_ORP/MapServer';
+const JCK_ZMENY = 'https://gis.kraj-jihocesky.cz/gis/rest/services/UP/UAP_01_urban/MapServer/6';
 
 const PLACES = [
   // NGÚP od listopadu 2026 bez přihlášení neodpovídá, ukázka jednotného standardu je proto z dat kraje
@@ -48,13 +49,22 @@ const PLACES = [
   { name: 'Vyškov, výkres z PDF na otočeném listu', hash: 'mapa=17.00/49.27750/16.99900&bod=49.277500,16.999000', title: /Výkres územního plánu z PDF/ },
   { name: 'Blatec, obec bez plánu v mapě', hash: 'mapa=16.00/49.52834/17.23857&bod=49.528340,17.238570', title: /jen v dokumentech/ },
   // parcela celá v ploše bydlení (silnice zasahuje jen 0,08 %, pod hranicí půl procenta), data Jihočeského kraje bez poslední změny plánu.
-  // Když kraj v bodě nevrátí žádnou plochu (výpadek dat kraje od 16. 12. 2026), test se přeskočí. Uložený výsledek karty kontroluje test níž.
-  // typ z popisu plochy FV_ARCH „plochy bydlení- rodinné domy“ (kód B je jen bydlení všeobecné), v hlavičce i v plochách
+  // Při výpadku vrstev 18 a 19 (od 16. 12. 2026) přijde plocha z vrstvy ploch změn (UAP_01_urban/6, „plochy bydlení- rodinné domy“).
+  // Když kraj v bodě nevrátí žádnou plochu, test se přeskočí. Uložený výsledek karty kontroluje test níž.
+  // typ z popisu plochy (FV_ARCH nebo POZN_OST „plochy bydlení- rodinné domy“, kód B je jen bydlení všeobecné), v hlavičce i v plochách
   { name: 'Staré Hodějovice, parcela 308/2', hash: 'mapa=17.00/48.95294/14.52042&bod=48.952940,14.520420', title: /Rodinné domy/,
-    zdroj: { nazev: 'ÚAP Jihočeského kraje', vrstvy: [JCK + '/7', JCK + '/19', JCK + '/18'] },
-    text: [/Parcela 308\/2/, /Celá parcela leží v jedné ploše/, /Rodinné domy B, návrh\s*100\s%/, /nemusí obsahovat poslední změnu/,
-      // regulativy z textové části úplného znění (data/regulativy/545074.json): plocha Z7 ve speciální ploše SP 03
+    zdroj: { nazev: 'ÚAP Jihočeského kraje', vrstvy: [JCK + '/7', JCK + '/19', JCK + '/18', JCK_ZMENY] },
+    text: [/Parcela 308\/2/, /Celá parcela leží v jedné ploše/, /Rodinné domy B, návrh\s*100\s%/,
+      // platná verze z registru územních plánů kraje (data/upd_jck.json), data kraje jsou ke starší verzi
+      /Platný plán/, /Územní plán Staré Hodějovice, úplné znění po změně č\. 1, účinné od 4\. 10\. 2022/, /Podle registru kraje platí změna účinná od 4\. 10\. 2022/,
+      // co se tu smí podle podmínek využití plochy BR v textové části (data/regulativy/545074.json, vyuziti a smi)
+      /Co se tu smí podle územního plánu/, /hlavní využití: rodinné domy individuální a dvojdomy/, /Využití plochy BR/, /Nepřípustné/, /bytové domy a řadové rodinné domy/,
+      // regulativy z textové části úplného znění: plocha Z7 ve speciální ploše SP 03
       /Regulativy/, /zastavitelná plocha Z7/, /speciální plocha SP 03/, /do 35 %, nejvýš 350 m²/, /nejvýš 10,5 m/, /veřejnou kanalizaci/, /přední polovině pozemku/] },
+  // parcela ve třech plochách (ORP České Budějovice), podíly z ploch kraje: při výpadku vrstev 18 a 19 z vrstvy ploch změn
+  { name: 'Hosín, parcela ve více plochách', hash: 'mapa=17.00/49.035895/14.473186&bod=49.035895,14.473186', title: /Veřejné prostranství/,
+    zdroj: { nazev: 'ÚAP Jihočeského kraje', vrstvy: [JCK + '/7', JCK + '/19', JCK + '/18', JCK_ZMENY] },
+    text: [/Parcela 359\/1/, /Parcela zasahuje do [2-9] ploch/] },
   // plán z NGÚP (od 11/2026 za přihlášením) náhradou z dat v jednotném standardu od města (data/js), s podíly ploch a regulativy
   { name: 'Liberec, jednotný standard od města', hash: 'mapa=16.30/50.74900/15.08640&bod=50.749004,15.090024', title: /Bydlení/,
     text: [/Plochy na pozemku/, /Výšková hladina/, /Z22 a Z31/, /Platná dokumentace obce/] }
@@ -137,3 +147,24 @@ test('úvod a hledání', async ({ page }) => {
   await expect(page.locator('#results button').first()).toBeVisible({ timeout: 30000 });
   expect(errors, 'chyby v konzoli').toEqual([]);
 });
+
+// Záložní výkres obce (Jihočeský kraj, služby obcí DMVS_upd): ÚAP kraje neodpovídá nebo v bodě nic nevrátí, karta i mapa ukážou
+// hlavní výkres územního plánu obce podle registru kraje (data/upd_jck.json, scripts/dmvs_jck.py). Srubec: platí úplné znění po změně č. 4,
+// účinné od 3. 1. 2026 (změna č. 5 nabyla účinnosti dřív). Server ÚAP se zablokuje v prohlížeči, služby obcí ne.
+for (const [jak, odpoved, veta] of [['neodpovídá', route => route.abort(), /Server s daty kraje \(ÚAP\) neodpověděl/],
+  ['vrací prázdný výsledek', PRAZDNA_ODPOVED, /Data kraje \(ÚAP\) tu teď plochu nemají/]]) {
+  test(`Srubec, ÚAP kraje ${jak}: výkres územního plánu obce`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route(/^https:\/\/gis\.kraj-jihocesky\.cz\/gis\//, odpoved);
+    const vykres = page.waitForRequest(/\/DMVS_upd\/UP_Srubec\/MapServer\/export/, { timeout: 90000 });
+    await page.goto('/#mapa=17.00/48.94740/14.54050&bod=48.947400,14.540500');
+    const card = page.locator('#card');
+    await expect(card.locator('.tb-title')).toHaveText(/Výkres územního plánu obce/, { timeout: 90000 });
+    for (const t of [veta, /Změna č\. 4 ÚP Srubec, hlavní výkres – úplné znění po změně č\. 4/, /typ plochy ani podíly z něj karta neurčí/,
+      /Platný plán/, /Územní plán Srubec, po změně č\. 4, účinné od 3\. 1\. 2026/, /Výkres v mapě/]) await expect(card).toContainText(t, { timeout: 30000 });
+    // výkres obce se kreslí i v mapě (vrstva 261 = hlavní výkres v úplném znění po změně č. 4)
+    expect((await vykres).url()).toMatch(/show(%3A|:)261/);
+    expect(errors, 'chyby v konzoli').toEqual([]);
+  });
+}

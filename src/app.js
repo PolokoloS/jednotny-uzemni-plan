@@ -637,6 +637,12 @@
   // najde službu obce a v ní nejnovější hlavní výkres (případně výkres funkčního využití)
   function perObecItem(L, kod, nazev, okres) {
     if (L.items.has(kod)) return L.items.get(kod);
+    // pevný seznam výkresů po obcích (Jihočeský kraj, DMVS_upd: služba, vrstvy hlavního výkresu, popis)
+    if (L.obce) {
+      const t = L.obce[String(kod)] || (L.extra && L.extra[String(kod)]);
+      if (!t) return Promise.resolve(null);
+      const pr = Promise.resolve({ svc: t[0], ids: t[1], label: t[2], sheet: 'Hlavní výkres' }); L.items.set(kod, pr); return pr;
+    }
     const pr = (async () => {
       const names = await perObecNames(L);
       const base = slugObec(nazev), suf = (L.okresy || {})[okres];
@@ -668,7 +674,10 @@
       let d;
       try {
         const env = encodeURIComponent(JSON.stringify({ xmin: ext[0], ymin: ext[1], xmax: ext[2], ymax: ext[3], spatialReference: { wkid: 3857 } }));
-        const where = encodeURIComponent(L.kind === 'tilesPerObec' ? 'kod IN (' + Object.keys(L.obce).join(',') + ')' : 'okres IN (' + Object.keys(L.okresy || {}).join(',') + ')');
+        // záložní výkresy (Jihočeský kraj): jen obce bez ploch v datech kraje (příznak v seznamu) a obce, kde karta na výkres přešla
+        const show = L.kind === 'arcgisPerObec' && L.obce ? [...new Set(Object.keys(L.obce).filter(k => L.obce[k][3]).concat([...(L.force || [])].map(String)))] : null;
+        if (show && !show.length) { kids.clear(); continue; }
+        const where = encodeURIComponent(L.kind === 'tilesPerObec' ? 'kod IN (' + Object.keys(L.obce).join(',') + ')' : show ? 'kod IN (' + show.join(',') + ')' : 'okres IN (' + Object.keys(L.okresy || {}).join(',') + ')');
         d = await fetchJSON(`${CFG.ruian}12/query?where=${where}&geometry=${env}&geometryType=esriGeometryEnvelope&inSR=3857&spatialRel=esriSpatialRelIntersects&outFields=kod,nazev,okres&returnGeometry=true&outSR=3857&maxAllowableOffset=8&geometryPrecision=0&f=json`, 20000);
       } catch (_) { continue; }
       if (token !== perObecToken) return;
@@ -739,7 +748,7 @@
     const r = obecRec(obec);
     if (r && r[1] >= 0 && REGIONAL[r[1]]) return REGIONAL[r[1]];
     return (obec && REGIONAL.find(c => c.obec === +obec))
-      || (obec && REGIONAL.find(c => c.kraj === +kraj && c.layers.some(L => L.obce && L.obce[String(obec)])))
+      || (obec && REGIONAL.find(c => c.kraj === +kraj && !c.zalozni && c.layers.some(L => L.obce && L.obce[String(obec)])))
       || (obec && REGIONAL.find(c => c.kraj === +kraj && c.only && c.only.includes(+obec)))
       || REGIONAL.find(c => c.kraj === +kraj && !c.obec && !c.orp && !c.only && !c.layers.some(L => L.obce) && !(c.skip || []).includes(+obec)) || null;
   };
@@ -1381,6 +1390,8 @@
     ngupP.then(done);
     const ruianP = track(identifyRuian(coord)).then(r => { sel.ruian = processRuian(r); }, e => { sel.ruian = { error: e }; });
     ruianP.then(done);
+    // verze plánu a datum účinnosti z registru územních plánů Jihočeského kraje (data/upd_jck.json), u každé obce kraje
+    ruianP.then(() => { const R = sel.ruian && !sel.ruian.error ? sel.ruian : null; return R && R.obec && R.kraj && +R.kraj.kod === 35 ? loadUpd().then(U => { sel.upd = (U && U.o[String(R.obec.kod)]) || null; }) : null; }).then(done, () => {});
     ruianP.then(() => Promise.race([loadObce(), new Promise(r => setTimeout(r, 4000))])).then(() => {
       const R = sel.ruian && !sel.ruian.error ? sel.ruian : null;
       sel.obec = R && R.obec ? obecRec(R.obec.kod) : null;
@@ -1540,7 +1551,27 @@
         if (u && !doc[k] && !(dc.skip && u.endsWith(dc.skip))) doc[k] = u;
       });
     });
-    return { cfg, hit, doc, failed };
+    // Záložní výkres obce (Jihočeský kraj, služby obcí DMVS_upd): když data kraje v bodě plochu nevrátí (výpadek ÚAP), karta
+    // i mapa ukážou hlavní výkres územního plánu obce. Služby obcí mají jen obrázky, typ plochy ani podíly z nich určit nejde.
+    // Obce bez ploch v datech kraje mají výkres v seznamu konfigurace (kreslí se rovnou), ostatní obce podle registru územních plánů
+    // kraje (upd_jck.json, scripts/dmvs_jck.py). Města s vlastním výkresem (cfg.drawing) to nepotřebují.
+    let vykres = null;
+    if (!hit && R && R.obec && !cfg.drawing) {
+      const fb = REGIONAL.find(c => c.zalozni && c.kraj === cfg.kraj && c !== cfg);
+      const L = fb && fb.layers.find(x => x.kind === 'arcgisPerObec' && x.obce);
+      const k = String(R.obec.kod);
+      let t = L && (L.obce[k] || (L.extra && L.extra[k]));
+      if (L && !t) {
+        const U = await loadUpd(), u = U && U.o && U.o[k];
+        if (u && u[6] && u[8]) t = (L.extra = L.extra || {})[k] = [u[6], u[8], u[9], 0];
+      }
+      if (t) {
+        vykres = { cfg: fb, svc: t[0], ids: t[1], label: t[2] };
+        (L.force = L.force || new Set()).add(+k);
+        schedulePerObec();
+      }
+    }
+    return { cfg, hit, doc, failed, vykres };
   }
   // Pojistka proti výpadku zdroje kraje: u vybraných parcel (leady, ukázky v mapě) je v data/zaloha_karet.json poslední funkční
   // výsledek karty (scripts/zaloha_karet.js). Když zdroj pro takovou parcelu nevrátí žádnou plochu (neodpověděl nebo vrátil
@@ -1560,15 +1591,28 @@
     if (!e || sel.regional !== r) return;
     const doc = Object.assign({}, e.doc);
     r.hit = Object.assign({ text: null, obec: null, geom: null, extra: [], attrs: {} }, e.hit, { inf: (r.cfg.info || [])[e.hit.info] || { fields: {} }, doc });
-    r.doc = doc; r.failed = false; r.zaloha = e;
+    r.doc = doc; r.failed = false; r.zaloha = e; r.vykres = null;
   }
+  // Registr územních plánů Jihočeského kraje (twist-gp, scripts/upd_jck.py): verze plánu a účinnost u každé obce kraje.
+  // Záznam: [název plánu, verze („úplné znění po změně č. 1“), účinnost poslední změny, účinnost původního plánu,
+  //          ID textové části v úložišti kraje, odkaz na mapu, služba výkresů DMVS_upd, pořizovaná změna nebo 0]
+  let updP = null;
+  function loadUpd() {
+    if (!updP) updP = fetchJSON('upd_jck.json', 15000).catch(() => { updP = null; return null; });
+    return updP;
+  }
+  const UPD_FILE = 'https://twist-gp.kraj-jihocesky.gov.cz/ost/filebox/ug_file.php?upload_modul=table&_set_sess_cache_limit_=1&FILE_ID=';
+  const updText = u => u[0] + (u[1] ? `, ${u[1]}` : '') + (u[2] ? `, účinné od ${u[2]}` : '');
+  const updTextUrl = u => (u && u[4] ? (/^\d+$/.test(String(u[4])) ? UPD_FILE + u[4] : safeUrl(String(u[4]))) : null);
+  const updLinks = u => { const t = updTextUrl(u), m = u[5] ? safeUrl(String(u[5])) : null;
+    return (t ? ` <a href="${esc(t)}" target="_blank" rel="noopener">Textová část</a>` : '') + (m ? ` <a href="${esc(m)}" target="_blank" rel="noopener">Mapa kraje</a>` : ''); };
   // verze plánu podle zdroje kraje nebo města (část Odkud to víme)
   function verzeOf(r) {
     const cfg = r.cfg, d = r.doc || {};
     return cfg.pdf ? cfg.pdf.verze : (d.title && d.title !== d.doc ? d.title : null) || d.doc || (cfg.obec ? cfg.name : null);
   }
   // Výsledek karty k uložení (scripts/zaloha_karet.js): jen hotová karta s plochou ze zdroje kraje a s podíly ploch, ne uložený výsledek
-  const ZAL_ATTRS = /^(FV_ARCH|kód_plochy|max__|min__|struktura_)/;      // atributy, které čtou regulativy (regPlan, regOlomouc)
+  const ZAL_ATTRS = /^(FV_ARCH|POZN_OST|kód_plochy|max__|min__|struktura_)/;      // atributy, které čtou regulativy (regPlan, regOlomouc)
   window.JUP_ZALOHA = () => {
     const sel = S.sel;
     if (!sel) return { stav: 'bez vybraného místa' };
@@ -1746,6 +1790,11 @@
         sw = `<div class="tb-swatch none"><b>${esc(String(kodPlanu(h.raw) || '?').slice(0, 6))}</b></div>`;
         title = esc(h.name ? String(h.name).charAt(0).toUpperCase() + String(h.name).slice(1) : 'Plocha ' + (kodPlanu(h.raw) || ''));
         official = `Typ plochy (${zdrojLabel(r.cfg)}), který neumíme převést do jednotné legendy.`;
+      } else if (r.vykres) {
+        sw = `<div class="tb-swatch none"><b>ÚP</b></div>`;
+        title = 'Výkres územního plánu obce';
+        official = `${esc(r.vykres.label)}. ${r.failed ? 'Server s daty kraje (ÚAP) neodpověděl' : 'Data kraje (ÚAP) tu teď plochu nemají'}, mapa proto ukazuje výkres obce ze služby kraje. `
+          + 'Je to jen obrázek, typ plochy ani podíly z něj karta neurčí, plochu přečtěte z výkresu podle legendy.';
       } else if (r.failed) {
         const kdo = r.cfg.obec ? 'města' : 'kraje';
         sw = `<div class="tb-swatch none"><b>!</b></div>`;
@@ -1829,6 +1878,12 @@
       lead = r.cfg.lead ? esc(r.cfg.lead) : `${ngupOff ? NGUP_OFF + ' Náhradou v mapě vidíte' : 'Obec zatím nemá plán v jednotných datech, takže ho neumíme převést do lidské řeči. V mapě vidíte'} ${kov ? 'koordinační' : 'hlavní'} výkres jejího územního plánu ${esc(r.cfg.from)}. Barvy a zkratky čtěte podle legendy obce.`
         + (kov ? ' Koordinační výkres ukazuje kromě ploch i limity a záměry, závazný je hlavní výkres.' : '');
     }
+    else if (r.vykres) {
+      // záložní výkres obce (Jihočeský kraj, služby DMVS_upd): data kraje v bodě plochu nevrátila
+      const proc = r.failed ? `server s daty kraje (${esc(r.cfg.name)}) neodpověděl` : `${esc(r.cfg.from)} jsme pro toto místo plochu nenašli`;
+      lead = `${ngupOff ? NGUP_OFF + ' Navíc' : 'Obec zatím nemá plán v jednotných datech a'} ${proc}. V mapě proto vidíte ${/koordinační/i.test(r.vykres.label) ? 'koordinační' : 'hlavní'} výkres `
+        + `jejího územního plánu z mapové služby kraje (${esc(r.vykres.label)}). Barvy a zkratky čtěte podle legendy obce.`;
+    }
     else lead = `${ngupOff ? NGUP_OFF + ' Ani' : 'Obec zatím nemá plán v jednotných datech a'} ${esc(r.cfg.from)} jsme pro toto místo plochu nenašli.`;
     let html = `<p${pl && pl.regional ? '' : ' class="meaning"'}>${lead}</p>`;
     // zdroj, u kterého neznáme verzi plánu (krajská mozaika bez data a čísla změny)
@@ -1910,7 +1965,9 @@
       const a = D.kody && D.kody[k];
       return a && (typy[a] || bez.includes(a)) ? a : null;
     };
-    const fv = String((h.attrs && h.attrs.FV_ARCH) || '').trim(), idt = String(h.ident || '').trim();
+    // popis plochy: FV_ARCH ve vrstvách 18 a 19, POZN_OST v záložní vrstvě ploch změn (pole kodUP zdroje)
+    const kf = h.inf && h.inf.fields && h.inf.fields.kodUP;
+    const fv = String((h.attrs && (h.attrs.FV_ARCH || (kf && h.attrs[kf]))) || '').trim(), idt = String(h.ident || '').trim();
     let typ = null, plocha = null;
     const m = /^([A-ZÁ-Ž]{1,4})_(.+)$/.exec(idt);
     if (m) { typ = known(m[1]); plocha = PLOCHA_ID.test(m[2].trim()) ? m[2].trim() : null; }      // „BR_Z7“ ano, „ZV_ochr“ ne
@@ -1935,7 +1992,8 @@
       ...sp.map(x => (x.dalsi || []).map(([t, p]) => [`${x.kod}: ${t}`, p])));
     return { plocha: [typ + (T.nazev ? ` (${T.nazev.replace(/^Plochy /, '').toLowerCase()})` : ''), lab && (P && P.nazev ? `${lab} (${P.nazev})` : lab), ...sp.map(x => `speciální plocha ${x.kod}`)].filter(Boolean).join(', '),
       rows: [['Zastavitelnost', pick('zastavitelnost')], ['Výška', pick('vyska')], ['Zeleň', pick('zelen')], ['Min. výměra pozemku', pick('vymera')]],
-      dalsi, obecne: D.obecne || [], verze: D.verze, pdf: D.pdf, posun: D.pdfPosun || 0 };
+      dalsi, obecne: D.obecne || [], verze: D.verze, pdf: D.pdf, posun: D.pdfPosun || 0,
+      kod: typ, nazev: T.nazev || null, vyuziti: T.vyuziti || null, smi: T.smi || null };
   }
   // Olomouc: hodnoty z tabulky ploch (atributy služby města), výklad a strany z textové části
   function regOlomouc(D, h) {
@@ -2045,10 +2103,38 @@
   function textLink(sel) {
     const r = sel.regional, d = (r && r.doc) || {};
     const R = sel.ruian && !sel.ruian.error ? sel.ruian : null;
-    const u = d.text || ngupDocsUrl(R);
-    return ` <a href="${esc(u)}" target="_blank" rel="noopener">${d.text ? 'Textová část (PDF)' : 'Textová část v dokumentech obce'}</a>`;
+    const t = d.text || updTextUrl(sel.upd), u = t || ngupDocsUrl(R);
+    return ` <a href="${esc(u)}" target="_blank" rel="noopener">${t ? 'Textová část (PDF)' : 'Textová část v dokumentech obce'}</a>`;
+  }
+  // odkaz na stranu textové části (G z regulativy())
+  const pgLink = (G, p) => {
+    if (!p) return '';
+    const n = parseInt(String(p), 10);
+    return G.pdf && isFinite(n) ? ` <a class="pg" href="${esc(G.pdf)}#page=${n + (G.posun || 0)}" target="_blank" rel="noopener">s. ${esc(p)}</a>` : ` <span class="pg">s. ${esc(p)}</span>`;
+  };
+  // Hlavní, přípustné, podmíněně přípustné a nepřípustné využití plochy podle textové části (data/regulativy, typy[kód].vyuziti)
+  const VYUZITI = [['hlavni', 'Hlavní využití'], ['pripustne', 'Přípustné'], ['podminene', 'Podmíněně přípustné'], ['nepripustne', 'Nepřípustné']];
+  function vyuzitiHtml(G) {
+    const V = G.vyuziti;
+    if (!V) return '';
+    return `<dl class="kv reg vyuziti">${VYUZITI.map(([k, lab]) => `<dt>${lab}</dt><dd>${(V[k] || []).length
+      ? `<ul class="reg-dalsi">${V[k].map(([t, p]) => `<li>${esc(t)}${pgLink(G, p)}</li>`).join('')}</ul>` : '<span class="muted">plán neurčuje</span>'}</dd>`).join('')}</dl>`;
+  }
+  // Co se smí podle textu plánu (typy[kód].smi), ne podle obecného výkladu typu: verdikt a důvod s odkazem na stranu
+  const VERDICT_PLAN = ['Ne', 'Za podmínek', 'Ano'];
+  function canPlanSec(sel, G) {
+    const rows = INTENTS.map((it, k) => {
+      const [v, why, p] = G.smi[k];
+      return `<li${S.intent === k ? ' class="hl"' : ''}>${icon(it.icon)}<span>${esc(it.label)}</span><span class="v v${v}">${icon(VERDICT_ICON[v])}${VERDICT_PLAN[v]}</span>`
+        + `<small class="why">${esc(why)}${pgLink(G, p)}</small></li>`;
+    });
+    return `<section class="sec can-plan"><h3>Co se tu smí podle územního plánu</h3><ul class="can plan">${rows.join('')}</ul>`
+      + `<h4 class="vy-h">Využití plochy ${esc(G.kod)}${G.nazev ? ` (${esc(G.nazev.replace(/^Plochy /, '').toLowerCase())})` : ''}</h4>${vyuzitiHtml(G)}`
+      + `<p class="note">Verdikty vycházejí z podmínek využití plochy v textové části územního plánu (${esc(G.verze)}), ne z obecného výkladu typu plochy. Výšku, zastavitelnost a podmínky konkrétní plochy ukazují Regulativy.</p></section>`;
   }
   function canSec(sel) {
+    const G = regulativy(sel);
+    if (G && G.smi && G.smi.length === INTENTS.length) return canPlanSec(sel, G);
     const pl = plochaOf(sel);
     if (!pl || !PLAIN[pl.typ]) return '';
     const v = PLAIN[pl.typ].i;
@@ -2118,7 +2204,7 @@
       if (L.kind === 'arcgisVector' && L.vector) out.push({ url: L.url, where: L.where, cors: L.cors, fields: { code: L.vector.code, status: L.vector.status, name: L.vector.name }, namesFrom: L.vector.namesFrom, navrh: L.vector.navrh, codes: L.vector.codes || 'minis' });
     });
     if (!out.length) (cfg.info || []).forEach(inf => {
-      if (!inf.kind && inf.url) out.push({ url: inf.url, where: inf.where, cors: inf.cors, fields: inf.fields || {}, namesFrom: inf.namesFrom, navrh: inf.navrh, fixedStatus: inf.fixedStatus, codes: inf.codes || 'minis' });
+      if (!inf.kind && inf.url) out.push({ url: inf.url, where: inf.where, cors: inf.cors, fields: inf.fields || {}, namesFrom: inf.namesFrom, navrh: inf.navrh, fixedStatus: inf.fixedStatus, codes: inf.codes || 'minis', zmeny: !!inf.zmeny });
       else if (inf.kind === 'wfs' && (inf.crs || 'EPSG:5514') === 'EPSG:5514') out.push({ wfs: inf, fields: inf.fields || {}, namesFrom: inf.namesFrom, navrh: inf.navrh, fixedStatus: inf.fixedStatus, codes: inf.codes || 'minis' });
     });
     return out;
@@ -2196,9 +2282,10 @@
     });
     // typ plochy stejně jako u plochy v bodě (plochaZdroje, typPlochy), aby hlavička karty a Plochy na pozemku ukázaly stejný typ
     const D = sel.regData || null;
-    let zErr = null;
+    let zErr = null, zG = null;
     for (const G of groups) {
       if (rows.size) break;
+      zG = G;
       try {
         for (const z of G.z) {
           const names = await namesFor(z);
@@ -2230,8 +2317,12 @@
         }
       } catch (e) { zErr = e; rows.clear(); }
     }
+    // bod bez plochy v datech kraje, karta přešla na výkres obce (výpadek ÚAP): podíly z obrázku určit nejde
+    if (!rows.size && sel.regional && sel.regional.vykres) { sel.zones = { na: 'image' }; return; }
     if (zErr && !rows.size) throw zErr;
-    sel.zones = { rows: [...rows.values()].sort((a, b) => b.share - a.share), vymera: +R.parcel.vymeraparcely || null };
+    // záložní vrstva ploch změn (ÚAP JčK): zbytek parcely nemusí být mimo plochy plánu, data kraje teď nemají stávající plochy
+    const castecne = !!(rows.size && zG && zG.z.some(z => z.zmeny));
+    sel.zones = { rows: [...rows.values()].sort((a, b) => b.share - a.share), vymera: +R.parcel.vymeraparcely || null, castecne };
   }
   // vnitřní bod mnohoúhelníku (polygon-clipping): střed nejširšího úseku vodorovné přímky uvnitř
   function vnitrniBod(mp) {
@@ -2283,7 +2374,9 @@
     const sum = Z.rows.reduce((a, r) => a + r.share, 0);
     const lead = Z.rows.length === 1 && Z.rows[0].share > 0.97 ? 'Celá parcela leží v jedné ploše.' : `Parcela zasahuje do ${Z.rows.length} ${plural(Z.rows.length, 'plochy', 'ploch', 'ploch')} územního plánu:`;
     return `<section class="sec"><h3>Plochy na pozemku</h3><p>${lead}</p><ul class="zones">${items}</ul>`
-      + (sum < 0.97 ? `<p class="note">Zbylých ${pctTxt(Math.max(0, 1 - sum))} parcely plán plochou nepokrývá, nebo jde o nepřesnost hranic.</p>` : '')
+      + (sum < 0.97 ? (Z.castecne
+        ? `<p class="note">Zbylých ${pctTxt(Math.max(0, 1 - sum))} parcely data kraje teď nemají: záložní vrstva obsahuje jen plochy změn (zastavitelné plochy a plochy přestavby), stávající plochy ukazuje výkres obce.</p>`
+        : `<p class="note">Zbylých ${pctTxt(Math.max(0, 1 - sum))} parcely plán plochou nepokrývá, nebo jde o nepřesnost hranic.</p>`) : '')
       + `<p class="note">${Z.zaloha ? `Uložený výsledek karty ke dni ${esc(isoCz(sel.regional.zaloha.datum))}. ` : ''}Spočítáno z hranice parcely v katastru a ploch v datech plánu. Přesahy pod půl procenta nepočítáme, bývají to nepřesnosti hranic. Výměra podle katastru${Z.vymera ? ` (${fmtInt(Z.vymera)} m²)` : ''}.</p></section>`;
   }
   // zpráva v části Pozemek, když podíly ploch určit nejde
@@ -2372,22 +2465,43 @@
       verze = (r.zaloha && r.zaloha.verze) || verzeOf(r);
       if (d.date) { datum = d.date; datumLabel = d.dateLabel || 'Data k'; }
       if (!verze && cfg.versionNote) notes.push(['info', cfg.versionNote]);
-      if (cfg.kraj === 35 && !cfg.pdf && /Jihočesk/i.test(`${cfg.attribution || ''} ${cfg.from || ''}`))
+      if (cfg.kraj === 35 && !cfg.pdf && !sel.upd && /Jihočesk/i.test(`${cfg.attribution || ''} ${cfg.from || ''}`))
         notes.push(['warn', 'Data Jihočeského kraje nemusí obsahovat poslední změnu územního plánu, kraj je doplňuje se zpožděním. Platné znění ověřte v dokumentaci obce.']);
     } else {
       verze = P ? P.nazev + (P.ucinnost ? `, účinný od ${P.ucinnost}` : '') : null;
       if (OBCE && OBCE.stavUP) datum = OBCE.stavUP.split('-').reverse().map(Number).join('. ');
       datumLabel = 'Evidence NGÚP k';
     }
-    rows.push(['Verze plánu', verze ? esc(verze) : '<span class="muted">zdroj verzi neuvádí</span>']);
-    rows.push([esc(datumLabel), datum ? esc(datum) : '<span class="muted">zdroj datum neuvádí</span>']);
+    // Jihočeský kraj: platná verze a účinnost z registru územních plánů kraje, u dat v mapě se pak řekne, z jaké verze jsou
+    const U = sel.upd, V = cov === 'regional' && sel.regional.vykres;
+    if (U) rows.push(['Platný plán', `${esc(updText(U))}${updLinks(U)}<br><span class="muted">podle registru územních plánů Jihočeského kraje</span>`]);
+    if (V) {
+      // záložní výkres obce: verze je v názvu výkresu, registr řekne, jestli je poslední
+      rows.push(['Výkres v mapě', esc(V.label)]);
+      const n = U && U[1] ? (/změně č\. (\S+)$/.exec(U[1]) || [])[1] : null;
+      if (n && !new RegExp('č\\.\\s*' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\D|$)').test(V.label))
+        notes.push(['warn', `Výkres v mapě nemusí obsahovat změnu č. ${n} účinnou od ${U[2]}. Platné znění ověřte v textové části.`]);
+    } else {
+      rows.push([U ? 'Verze v datech' : 'Verze plánu', verze ? esc(verze) : '<span class="muted">zdroj verzi neuvádí</span>']);
+      rows.push([esc(datumLabel), datum ? esc(datum) : '<span class="muted">zdroj datum neuvádí</span>']);
+    }
+    if (U && U[7]) notes.push(['info', `Obec pořizuje ${U[7].replace(/^Změna/, 'změnu')}, podmínky se můžou změnit.`]);
+    let novejsi = false;
+    if (U && cov === 'regional' && !sel.regional.vykres) {
+      // registr zná novější změnu, než ze které jsou data v mapě (podle data vydání nebo verze ve zdroji)
+      const reg = parseCz(U[2]), src = parseCz(verze) || parseCz(datum);
+      if (reg && src && reg - src > 86400000) {
+        novejsi = true;
+        notes.push(['warn', `Podle registru kraje platí změna účinná od ${U[2]}, data v mapě jsou ke starší verzi a změnu možná ještě nemají. Platné znění ověřte v textové části.`]);
+      }
+    }
     if (cov === 'regional' && sel.regional.zaloha) rows.push(['Údaje ke dni', esc(isoCz(sel.regional.zaloha.datum)) + ', uložený výsledek karty']);
     if (P && P.stav === 'p' && cov === 'regional') {
       rows.push(['Evidence NGÚP', esc(P.nazev) + (P.ucinnost ? `, účinný od ${esc(P.ucinnost)}` : '')
         + (P.zmen ? `, ${P.zmen} ${plural(P.zmen, 'změna', 'změny', 'změn')}${P.posledni ? `, poslední účinná od ${esc(P.posledni)}` : ''}` : '')]);
       // evidence zná novější změnu, než jakou verzi zdroj uvádí
       const ev = parseCz(P.posledni) || parseCz(P.ucinnost), src = parseCz(verze) || parseCz(datum);
-      if (ev && src && ev - src > 86400000)
+      if (ev && src && ev - src > 86400000 && !novejsi)
         notes.push(['warn', `Evidence NGÚP uvádí změnu účinnou od ${P.posledni || P.ucinnost}, tedy novější, než je verze v mapě. Mapa ji možná ještě nemá, platné znění ověřte v dokumentaci obce.`]);
     }
     return `<dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`
@@ -2413,7 +2527,8 @@
       html += `<p>Přesné podmínky (výšku, zastavěnost, co je přípustné) najdete v textové části územního plánu obce.</p>`;
       html += docButtons(sel, R, kraj, true);
     } else if (cov === 'regional') {
-      html += `<p>Data pocházejí ${esc(sel.regional.cfg.from)}.</p>`;
+      html += sel.regional.vykres ? `<p>Plochy bereme ${esc(sel.regional.cfg.from)}, ${sel.regional.failed ? 'jejich server teď neodpověděl' : 'tady ale žádnou nevrátily'}. Výkres v mapě je ${esc(sel.regional.vykres.cfg.from)}.</p>`
+        : `<p>Data pocházejí ${esc(sel.regional.cfg.from)}.</p>`;
       html += currencyBlock(sel, cov);
       html += `<p>Mapové podklady jsou informativní, závazná je vydaná dokumentace obce:</p>`;
       html += docButtons(sel, R, kraj, true);
@@ -2433,6 +2548,7 @@
       } else {
         html += `<p>Obec ${esc(obecName)} zatím nemá územní plán v datech, která umíme zobrazit. Platný plán i s výkresy najdete tady:</p>`;
       }
+      if (sel.upd) html += `<p>Podle registru územních plánů Jihočeského kraje platí: ${esc(updText(sel.upd))}.${updLinks(sel.upd)}</p>`;
       const ngupBtn = cls => `<a class="btn${cls}" href="${esc(ngupDocsUrl(R))}" target="_blank" rel="noopener">Dokumenty obce v Národním geoportálu</a>`;
       const webBtn = P && P.web ? `<a class="btn" href="${esc(P.web)}" target="_blank" rel="noopener">Web obce</a>` : '';
       const krajBtn = cls => (kraj ? `<a class="btn${cls}" href="${esc(kraj.url)}" target="_blank" rel="noopener">${esc(kraj.label)}</a>` : '');
