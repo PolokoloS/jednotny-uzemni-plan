@@ -683,7 +683,8 @@
       if (token !== perObecToken) return;
       const c = view.getCenter();
       const obce = (d.features || []).map(f => ({ kod: +f.attributes.kod, nazev: f.attributes.nazev, okres: String(f.attributes.okres), rings: (f.geometry && f.geometry.rings) || [] }))
-        .filter(o => o.rings.length && !inNgup(o.kod) && !REGIONAL.some(c => c.obec === o.kod))
+        // město s vlastním záznamem jen tehdy, když karta přešla na jeho záložní výkres (České Budějovice při výpadku ÚAP)
+        .filter(o => o.rings.length && !inNgup(o.kod) && (!REGIONAL.some(c => c.obec === o.kod) || (L.force && L.force.has(o.kod))))
         .map(o => { const b = ringsBox(o.rings); o.box = b; o.dist = Math.hypot((b[0] + b[2]) / 2 - c[0], (b[1] + b[3]) / 2 - c[1]); return o; })
         .sort((a, b) => a.dist - b.dist).slice(0, 24);
       const want = new Set();
@@ -718,8 +719,9 @@
         if (!it || token !== perObecToken) return;
         want.add(o.kod);
         if (!it.layer) {
+          // záložní výkres (L.obce) nad ostatními krajskými a městskými vrstvami (zIndex 9), u ČB nad výkresem města ze stavu 2022
           it.layer = new ol.layer.Image({
-            extent: o.box, className: 'ol-layer up-reg up-reg-' + L.key,
+            extent: o.box, className: 'ol-layer up-reg up-reg-' + L.key, zIndex: L.obce ? 9.5 : undefined,
             source: new ol.source.ImageArcGISRest({ url: `${L.base}${encodeURIComponent(it.svc)}/MapServer`, ratio: 1.1, params: { layers: 'show:' + it.ids.join(','), format: 'png32', transparent: true } })
           });
           it.layer.set('obec', o.kod);
@@ -1554,11 +1556,13 @@
     // Záložní výkres obce (Jihočeský kraj, služby obcí DMVS_upd): když data kraje v bodě plochu nevrátí (výpadek ÚAP), karta
     // i mapa ukážou hlavní výkres územního plánu obce. Služby obcí mají jen obrázky, typ plochy ani podíly z nich určit nejde.
     // Obce bez ploch v datech kraje mají výkres v seznamu konfigurace (kreslí se rovnou), ostatní obce podle registru územních plánů
-    // kraje (upd_jck.json, scripts/dmvs_jck.py). Města s vlastním výkresem (cfg.drawing) to nepotřebují.
+    // kraje (upd_jck.json, scripts/dmvs_jck.py). Jen u zdrojů, které berou plochy z dat kraje (adresa v zalozni): ne u měst s vlastním
+    // serverem (Tábor, Jindřichův Hradec) ani jen s výkresem. České Budějovice (výkres města ze stavu 2022, plochy z ÚAP) ano,
+    // služba kraje má výkres po poslední změně.
     let vykres = null;
-    if (!hit && R && R.obec && !cfg.drawing) {
-      const fb = REGIONAL.find(c => c.zalozni && c.kraj === cfg.kraj && c !== cfg);
-      const L = fb && fb.layers.find(x => x.kind === 'arcgisPerObec' && x.obce);
+    const fb = !hit && R && R.obec ? REGIONAL.find(c => c.zalozni && c.kraj === cfg.kraj && c !== cfg) : null;
+    if (fb && (cfg.info || []).length && cfg.info.every(i => String(i.url || '').startsWith(fb.zalozni))) {
+      const L = fb.layers.find(x => x.kind === 'arcgisPerObec' && x.obce);
       const k = String(R.obec.kod);
       let t = L && (L.obce[k] || (L.extra && L.extra[k]));
       if (L && !t) {
@@ -1872,7 +1876,7 @@
       const P = r.cfg.pdf, ch = String(Math.max(1, Math.ceil(P.chyba))).replace('.', ',');
       lead = `Obec nemá mapovou službu s územním plánem, hlavní výkres jsme proto vlícovali z PDF obce: ${esc(P.verze)}. Proti katastrální mapě sedí s odchylkou do ${ch} m, ověřeno v ${P.oken} místech po celé obci. Barvy a zkratky čtěte podle legendy na výkresu.`;
     }
-    else if (r.cfg.drawing) {
+    else if (r.cfg.drawing && !r.vykres) {
       // obec může mít zveřejněný jen koordinační výkres (plochy i limity, závazný je ale hlavní výkres)
       const kov = /koordinační/i.test(d.title || '');
       lead = r.cfg.lead ? esc(r.cfg.lead) : `${ngupOff ? NGUP_OFF + ' Náhradou v mapě vidíte' : 'Obec zatím nemá plán v jednotných datech, takže ho neumíme převést do lidské řeči. V mapě vidíte'} ${kov ? 'koordinační' : 'hlavní'} výkres jejího územního plánu ${esc(r.cfg.from)}. Barvy a zkratky čtěte podle legendy obce.`
@@ -2317,8 +2321,9 @@
         }
       } catch (e) { zErr = e; rows.clear(); }
     }
-    // bod bez plochy v datech kraje, karta přešla na výkres obce (výpadek ÚAP): podíly z obrázku určit nejde
-    if (!rows.size && sel.regional && sel.regional.vykres) { sel.zones = { na: 'image' }; return; }
+    // bod bez plochy v datech kraje, karta přešla na výkres obce (výpadek ÚAP), nebo zdroj s výkresem v bodě nic nevrátil:
+    // podíly z obrázku určit nejde (tvrdit, že plán pod parcelou žádnou plochu nevymezuje, by bylo špatně)
+    if (!rows.size && sel.regional && (sel.regional.vykres || (sel.regional.cfg.drawing && !sel.regional.hit))) { sel.zones = { na: 'image' }; return; }
     if (zErr && !rows.size) throw zErr;
     // záložní vrstva ploch změn (ÚAP JčK): zbytek parcely nemusí být mimo plochy plánu, data kraje teď nemají stávající plochy
     const castecne = !!(rows.size && zG && zG.z.some(z => z.zmeny));
@@ -2363,7 +2368,7 @@
     const Z = sel.zones;
     if (!Z || Z.na || Z.error) return '';
     if (Z.loading) return `<section class="sec"><h3>Plochy na pozemku</h3>${skel()}</section>`;
-    if (!Z.rows.length) return `<section class="sec"><h3>Plochy na pozemku</h3><p class="muted">Pod parcelou plán žádnou plochu nevymezuje.</p></section>`;
+    if (!Z.rows.length) return `<section class="sec"><h3>Plochy na pozemku</h3><p class="muted">Data plánu pod parcelou žádnou plochu nemají.</p></section>`;
     const items = Z.rows.map(r => {
       const t = r.typ && TYPE[r.typ], rgb = t ? t.rgb : [200, 200, 200];
       const label = r.typ && PLAIN[r.typ] ? PLAIN[r.typ].t : t ? t.n : (r.name ? cap(r.name) : 'Plocha ' + (kodPlanu(r.code) || ''));

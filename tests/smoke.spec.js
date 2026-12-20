@@ -168,3 +168,20 @@ for (const [jak, odpoved, veta] of [['neodpovídá', route => route.abort(), /Se
     expect(errors, 'chyby v konzoli').toEqual([]);
   });
 }
+
+// České Budějovice: plochy z ÚAP kraje, výkres města ze stavu 2022. Když ÚAP neodpoví, karta i mapa ukážou výkres ze služby kraje
+// po změně č. 120 (vrstva 1782) a podíly ploch neurčuje (netvrdí, že plán pod parcelou žádnou plochu nevymezuje).
+test('České Budějovice, ÚAP kraje neodpovídá: výkres územního plánu po změně č. 120', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route(/^https:\/\/gis\.kraj-jihocesky\.cz\/gis\//, route => route.abort());
+  const vykres = page.waitForRequest(/\/DMVS_upd\/UP_Ceske_Budejovice\/MapServer\/export/, { timeout: 90000 });
+  await page.goto('/#mapa=17.00/49.010747/14.487894&bod=49.010747,14.487894');
+  const card = page.locator('#card');
+  await expect(card.locator('.tb-title')).toHaveText(/Výkres územního plánu obce/, { timeout: 90000 });
+  for (const t of [/Server s daty kraje \(ÚAP\) neodpověděl/, /Změna č\. 120 ÚPnM České Budějovice/, /úplné znění po změně č\. 120, účinné od 20\. 11\. 2025/,
+    /kolik pozemku leží v které ploše, z něj určit nejde/]) await expect(card).toContainText(t, { timeout: 30000 });
+  await expect(card).not.toContainText(/žádnou plochu nevymezuje|žádnou plochu nemají/);
+  expect((await vykres).url()).toMatch(/show(%3A|:)1782/);
+  expect(errors, 'chyby v konzoli').toEqual([]);
+});

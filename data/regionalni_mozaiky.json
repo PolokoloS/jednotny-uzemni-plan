@@ -180,7 +180,7 @@
   "from": "z výkresů územních plánů obcí v mapových službách Jihočeského kraje",
   "attribution": "Výkresy ÚP © Jihočeský kraj",
   "drawing": true,
-  "zalozni": true,
+  "zalozni": "https://gis.kraj-jihocesky.cz/gis/",
   "layers": [
    {
     "kind": "arcgisPerObec",

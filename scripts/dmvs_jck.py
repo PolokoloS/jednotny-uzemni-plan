@@ -133,7 +133,8 @@ def main():
     R = json.loads(open(reg_f, encoding='utf-8').read())
     uap = next(c for c in R if c.get('kraj') == 35 and c.get('name') == 'územně analytické podklady Jihočeského kraje')
     cfg = {'kraj': 35, 'name': NAME, 'from': 'z výkresů územních plánů obcí v mapových službách Jihočeského kraje', 'attribution': 'Výkresy ÚP © Jihočeský kraj',
-           'drawing': True, 'zalozni': True,
+           # zalozni: adresa dat kraje (ÚAP), která výkres jistí; karta na výkres přejde u zdrojů, které plochy berou jen odtud
+           'drawing': True, 'zalozni': 'https://gis.kraj-jihocesky.cz/gis/',
            'layers': [{'kind': 'arcgisPerObec', 'base': BASE, 'minZoom': 12.6, 'extent': uap['layers'][0]['extent'], 'obce': mapa}]}
     i = next((i for i, c in enumerate(R) if c.get('name') == NAME), None)
     if i is None:
