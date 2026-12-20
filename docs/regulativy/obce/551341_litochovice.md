@@ -90,3 +90,40 @@ Jiná obecná číselná pravidla (odstup od lesa, parkování, výšková hladi
 5. Vrstvy 18 a 19 ověřit nešlo, data kraje chyběla. Párování stojí na vrstvě 7 z dotazu ve 14:07.
 6. TU: „Pro stavbu ČOV se nestanovují.“ Jiné stavby v ploše TU text neřeší, typ je proto v `bezPodminek`.
 7. VZ má v Litochovicích hlavní využití jen zahradnictví (s. 12). Podmínky výšky platí podle textu pro celý typ.
+
+## Využití ploch a co se smí (20. 12. 2026)
+
+Klíče `vyuziti` a `smi` u typů v `data/regulativy/551341.json` (hlavní, přípustné, podmíněně přípustné a nepřípustné využití se stranou; verdikty pro rodinný dům, bytový dům, chatu, obchod a služby, dílnu a výrobu: 0 ne, 1 za podmínek, 2 ano).
+
+### Zdroj
+
+- Textová část úplného znění ÚP Litochovice po změně č. 2 (10/2024), textová část. Tištěná strana = PDF.
+- Kapitola 6 na s. 10 až 14: SV a PU na s. 10; OS, OV, DS.s a DS.m na s. 11 (DS.m končí na s. 12); DS.c, TU, VU a VZ na s. 12 (VZ končí na s. 13); AX, WU a AU na s. 13; LU na s. 13 a 14; MU na s. 14.
+- Doplňkově: s. 9 (regulativy pro biocentra a biokoridory ÚSES).
+
+### Rozsah
+
+- 15 typů: 8 z `typy` a 7 z `bezPodminek`. Všechny jsou v textu pod stejným kódem (DS.s, DS.m a DS.c s tečkou), žádný nechybí.
+- `nazev`: u 8 typů z regulativů ponechán. U 7 ostatních podle nadpisu, se slovem „Plochy“ na začátku jako v souboru regulativů (např. „AX – ZEMĚDĚLSKÉ JINÉ“ je Plochy zemědělské jiné).
+
+### Postřehy k textu
+
+- U PU, OS, OV, WU, AU, LU a MU plán píše, že se podmíněně přípustné využití nestanovuje. AX oddíl C (ani E) vůbec nemá. Ve všech případech prázdný seznam.
+- U AU a LU je věta „Jiné než přípustné využití není povoleno.“ dvakrát, vytěženo jednou.
+- VZ má hlavní využití jen „výhradně pro provoz zahradnictví“ (s. 12).
+
+### Sporné verdikty
+
+1. SV, bytový dům 1: hlavní využití je bydlení v rodinných domech, přípustné je ale i bydlení v nízkopodlažní zástavbě bez určení typu domu. Bytové domy plán výslovně neuvádí.
+2. SV, obchod 2: občanské vybavení je přípustné, nepřípustná jsou jen rozsáhlá obchodní zařízení. Podnikatelské aktivity jsou ale zároveň podmíněně přípustné (hygienické limity na hranici pozemku).
+3. OS a OV, chata 0: přípustné jsou „stavby pro turistiku a rekreaci“. Stavby pro rodinnou rekreaci plán výslovně uvádí jen v SV, tady je proto beru jako neuvedené.
+4. OS, obchod 0: plocha je pro sport a rekreaci, obchod a služby plán neuvádí (jen stavby k zajištění užívání občanského vybavení).
+5. OV, obchod 1: hlavní využití zahrnuje „občanskou vybavenost“, plocha je ale vymezená pro veřejné vybavení (církev, školství, správa). Obchod plán výslovně neuvádí.
+6. VU a VZ, rodinný dům 0: bydlení je výslovně nepřípustné kromě služebního bytu, který je podmíněně přípustný (byty nejvýš 10 % plochy pozemku). Při výkladu „služební byt = 1“ by šlo o 1.
+7. VZ, obchod 1 a dílna 1: občanské vybavení jen jako součást staveb hlavních (zahradnictví). Z výroby jen stavby pro zemědělství a zemědělskou výrobu, jiné využití je nepřípustné.
+
+### Poznámky k vytěžení
+
+- Všech 15 kódů je v kapitole 6 definováno pod stejným zápisem (DS.s, DS.m a DS.c s tečkou).
+- AX nemá v textu oddíl C ani E, podmíněně přípustné využití tedy plán neurčuje; u PU, OS, OV, WU, AU, LU a MU plán výslovně píše, že se podmíněně přípustné nestanovuje.
+- V biocentrech a biokoridorech ÚSES platí navíc regulativy ze s. 9: umisťování staveb je tam nepřípustné, podmíněně jen nezbytné liniové stavby, vodohospodářská zařízení a ČOV.

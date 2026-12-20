@@ -88,3 +88,33 @@ Další čísla mimo JSON: koridor X1 pro přeložku VN široký 20 m (s. 10), k
 2. **RI 800 m² je maximum** velikosti pozemku, ne minimum. Proto je v `dalsi` a `vymera` je null.
 3. **OS** má číselnou podmínku jen u návrhové plochy Z14 (`navrh`). Stávající hřiště podmínky nemají.
 4. **Ochranná pásma** silnice III/03810 a vedení VN u Z5, Z6 a Z10a plán číselně neuvádí, jsou dána zákonem.
+
+## Využití ploch a co se smí (20. 12. 2026)
+
+Klíče `vyuziti` a `smi` u typů v `data/regulativy/548260.json` (hlavní, přípustné, podmíněně přípustné a nepřípustné využití se stranou; verdikty pro rodinný dům, bytový dům, chatu, obchod a služby, dílnu a výrobu: 0 ne, 1 za podmínek, 2 ano).
+
+### Zdroj
+
+- Textová část úplného znění ÚP Bartoušov po změnách č. 1 a 2 (účinné od 16. 6. 2020), textová část PDF 18 až 28 = tištěné s. 16 až 26.
+- Kapitola 6: u každého typu hlavní, přípustný, případně podmínečně přípustný a nepřípustný způsob využití. Podmínky pro umisťování staveb a prostorového uspořádání jsou v regulativech typu, do využití nešly (jen velikost chaty v důvodu verdiktu RI).
+- Strany typů: RI s. 16; OV s. 16 a 17; OS s. 17; PV s. 18; SV s. 18 a 19 (využití celé na s. 18); DS s. 19; DZ s. 19 a 20 (využití celé na s. 19); TI, VZ s. 20; VS, W s. 21; NZ, NL s. 22; NS s. 23; NPu s. 23 a 24; NPl s. 24; NPv s. 24 a 25; NPs s. 25; NT s. 26. Kapitola 6.15 (územní rezervy, s. 26) není typ s kódem.
+- Všech 19 zadaných kódů je v textu pod stejným kódem, nic nechybí. Podmínečně přípustné využití mají jen NZ, NS, NL, NPu, NPl a NPv.
+- Nepřípustné „vše neuvedené nebo narušující okolní prostředí“ je rozdělené na dvě položky (neuvedené; narušující prostředí, i druhotně).
+
+### Sporné verdikty
+
+1. **SV dílna a výroba 1, ačkoli jde o hlavní využití.** Plán řadí výrobu a služby do hlavního využití jen „pokud svým provozem nebudou významně narušovat okolní životní prostředí“, což je obdoba podmínky „nerušící“; podle doslovného pravidla zadání by hlavní využití dalo 2.
+2. **SV obchod a služby 2.** Občanské vybavení lokálního významu je hlavní využití; „lokálního významu“ beru jako popis rozsahu, ne jako podmínku, běžný obchod v obci ho splní.
+3. **SV bytový dům 1.** Hlavní využití je obecně bydlení, bytové domy plán výslovně neuvádí (podle pravidel verdiktů v `docs/regulativy/regulativy.md`).
+4. **OV bytový dům 1, rodinný dům 0.** Rodinné domy jsou výslovně nepřípustné, bydlení je přípustné jen integrované do staveb občanského vybavení; samostatný bytový dům by přípustný nebyl.
+5. **VS obchod a služby 0.** Občanské vybavení je výslovně nepřípustné; přípustné jsou jen služby související s výrobou a skladováním, které nepovažuji za obchod a služby pro veřejnost.
+6. **VZ a VS chata 0.** Nepřípustné jsou stavby pro bydlení či ubytování; plán sám definuje rodinnou rekreaci (RI) jako stavby pro přechodné ubytování, takže zákaz se týká i chat.
+7. **RI chata 2.** Hlavní využití jsou stavby pro přechodné ubytování individuálního charakteru, tedy chaty (zastavěná plocha do 50 m², pozemek do 800 m², 1 NP a podkroví).
+8. **DS a DZ obchod a služby 1.** Občanské vybavení je přípustné jen integrované do staveb pro silniční či železniční dopravu.
+
+### Poznámky k vytěžení
+
+- Všech 19 kódů je v kapitole 6 definováno pod stejným kódem (oddíly 6.1 až 6.14 na s. 16 až 26).
+- Kapitola 6.15 (s. 26) stanovuje podmínky pro plochy územních rezerv: nepřípustné jsou stavby a úpravy, které by podstatně ztížily nebo prodražily budoucí využití rezervy. Jde o překryvné plochy, ne o typ s kódem.
+- NL: nepřípustné využití v plánu odkazuje jen na hlavní a přípustné využití, i když typ má i podmíněně přípustné využití (cyklostezky podle vyhledávací studie). Převzato doslovně.
+- U SV plán řadí výrobu a služby do hlavního využití jen s podmínkou, že nebudou významně narušovat okolní životní prostředí; verdikt pro dílnu a výrobu je proto za podmínek.

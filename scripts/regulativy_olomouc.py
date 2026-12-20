@@ -7,7 +7,8 @@ textové části a hodnoty pro konkrétní plochy Příloha č. 1 (Tabulka ploch
  - strany oddílu III. pro výšku, zastavěnost, strukturu a zeleň (tištěná čísla stran),
  - výklad zvláštních označení výšky (SV01…, PV, Prp) a dalších označení,
  - stranu Přílohy č. 1 pro každý kód plochy,
-a zapíše data/regulativy/500496.json.
+a zapíše data/regulativy/500496.json. Ručně vytěžené využití ploch podle typu (klíč typy: předpona kódu plochy,
+nazev, vyuziti, smi) z existujícího souboru převezme.
 
 Spuštění: python scripts/regulativy_olomouc.py <PDF textové části úplného znění>
 """
@@ -68,6 +69,11 @@ def main():
     }
     os.makedirs(os.path.join(ROOT, 'data', 'regulativy'), exist_ok=True)
     fn = os.path.join(ROOT, 'data', 'regulativy', '500496.json')
+    # využití ploch podle typu (typy[předpona kódu plochy]: nazev, vyuziti, smi) je vytěžené ručně, generátor ho převezme
+    if os.path.exists(fn):
+        old = json.load(open(fn, encoding='utf-8'))
+        if old.get('typy'):
+            out['typy'] = old['typy']
     json.dump(out, open(fn, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(strany, len(kody_v), 'kódů výšky,', len(priloha), 'ploch v příloze', out['pdfPosun'], out['prilohaPosun'], os.path.getsize(fn) // 1024, 'kB')
 

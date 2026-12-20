@@ -106,3 +106,49 @@ Koridory silnic (K2 a K4: 30 m v zastavěném území, 80 m mimo něj, s. 25 a 3
 5. **Infotext v datech kraje** má u BR chybné lokality: BR9 jako „Dolní Smrčné“ (v PDF Rokštýnská, k. ú. Brtnice, s. 13) a BR16 jako „Jestřebí u Brtnice“ (v PDF Dolní Smrčné, s. 16). Hodnoty jsem bral jen z PDF.
 6. Plán píše „nadzemním podlaží“ i „nadzemních podlažích“ nejednotně. V JSON je jednotně „NP“.
 7. NGÚP vede u Brtnice chybně změnu č. 14 ÚP Chotěboř (viz výše). Opravu NGÚP neřeším, jen upozorňuji pro `leady.md`.
+
+## Využití ploch a co se smí (20. 12. 2026)
+
+Klíče `vyuziti` a `smi` u typů v `data/regulativy/586943.json` (hlavní, přípustné, podmíněně přípustné a nepřípustné využití se stranou; verdikty pro rodinný dům, bytový dům, chatu, obchod a služby, dílnu a výrobu: 0 ne, 1 za podmínek, 2 ano).
+
+### Zdroj
+
+- Textová část úplného znění ÚP Brtnice po změně č. 2 (znovu stažená ze stejné adresy jako regulativy). Tištěná strana = PDF − 1 (sedí s patičkou „- m -“).
+- Kapitola 6 na s. 41 až 55: výčet typů s. 42 a 43, podmínky typů od s. 43 (BR) do s. 55 (konec LK).
+- Doplňkově: s. 13 (BR 2 Niva II připouští bytové domy), s. 40 (podmínky pro části ploch v ÚSES), s. 42 (obecná pravidla stupňů přípustnosti), s. 58 (územní rezervy).
+
+### Rozsah
+
+- 28 typů: 13 z `typy` a 15 z `bezPodminek`. Všechny jsou v textu pod stejným kódem, žádný nechybí.
+- `nazev`: u 13 typů z regulativů ponechán, u 15 ostatních podle nadpisu v textu (např. „9) Komunikační plochy veřejných prostranství - PD“).
+- DS, DU, DP, DZ a DX nemají oddíl podmíněně přípustného využití, proto prázdný seznam.
+
+### Postřehy k textu
+
+- Zjevné překlepy jsem ve výtahu opravil: „zřízení“ na zařízení (DS až DX), „trávní“ na travní (LK), „sociálních péči“ na sociální péči (OV), „ze silným“ na se silným (VZ).
+- OP (s. 54): ve větě o podmíněně přípustných činnostech chybí „nesmí“. Vytěženo v tomto smyslu (jako u LK) a uvedeno v položce.
+- TI (s. 50): věta „…je pouze zařízení sloužící obsluze těchto území“ je useknutá, vedená jako přípustné „jen zařízení sloužící obsluze těchto území“.
+- KV (s. 46): v podmíněně přípustném se sport a hromadná rekreace opakují dvakrát, vytěženo jednou.
+
+### Sporné verdikty
+
+1. BR, bytový dům 1: podmíněně přípustný jen tam, kde to uvádí regulativ plochy. V tabulce ploch to má jen BR 2 Niva II (s. 13), v ostatních plochách BR fakticky ne.
+2. BD, dílna 0: plán uvádí jen zařízení služeb souvisejících s bydlením, řemesla ani výrobu ne.
+3. RH, bytový dům 1: bydlení je podmíněně přípustné bez určení typu domu. Bytové domy plán výslovně neuvádí.
+4. RH, chata 0: plocha je pro hromadnou rekreaci, individuální chaty plán neuvádí (na rozdíl od RR a RZ).
+5. RZ, chata 1: rekreační objekty jsou přípustné, individuální rekreační chaty ale plán výslovně řadí do podmíněně přípustných.
+6. SV, chata 1: rekreace je přípustná obecně, rekreační chalupy ale jen podmíněně, a to ve stávajících objektech.
+7. OV a OS, rodinný dům 1: bydlení jen jako byt správce (v OV podmíněně, v OS přípustně). Podle pravidel verdiktů (`docs/regulativy/regulativy.md`) je služební byt 1. Bytový dům dostal 0.
+8. VD, VP a VZ, rodinný dům 0: bydlení je výslovně nepřípustné, podmíněně přípustné jsou jen byty správců. Kdyby měl i tady platit výklad „služební byt = 1“, bylo by to u VP a VZ 1. U VD to zůstává 0, protože VD výslovně vylučuje bydlení v RD.
+9. KV, obchod 2, a SC, obchod 2: obchod je v přípustném (KV), resp. hlavním využití (SC). Velkoplošný prodej nad 200 m² je v KV podmíněně přípustný, v SC nepřípustný.
+10. VP, obchod 1: přípustné jsou jen plošně a dopravně náročné komerční aktivity a služby, občanská vybavenost je nepřípustná.
+11. VZ, obchod 1: plán si tu odporuje. Obchod a služby jsou v přípustném, obchodní a komerční aktivity zároveň v podmíněně přípustném. Zvolil jsem opatrnější verdikt.
+12. PD, obchod 0: přípustné je občanské vybavení slučitelné s účelem veřejného prostranství, zástavba budovami je ale nepřípustná.
+13. Plochy dopravy (DS, DU, DP, DZ, DX), OP a LK, vše 0 s důvodem „plán … neuvádí“: nepřípustné je tu formulováno jen obecně (narušení hlavního využití, rozpor s ochranou přírody, nevratné znehodnocení zeleně). Stavby, které neodpovídají členění ploch, navíc vylučuje s. 42.
+
+### Poznámky k vytěžení
+
+- Všech 28 kódů je v kapitole 6 definováno pod stejným zápisem (výčet typů s. 42 a 43, podmínky s. 43 až 55); číslování odstavců v textu nesedí (VD má 20, VP i VZ 21), na obsahu to nic nemění.
+- BR: bytové domy jsou podmíněně přípustné jen v plochách, jejichž regulativ to uvádí; v tabulce zastavitelných ploch je to jen BR 2 Niva II (s. 13, bytové domy nejvýš 3 NP + podkroví).
+- V částech ploch zařazených do ÚSES (biocentra, biokoridory) platí místo podmínek typu podmínky ÚSES ze s. 40: stavby tam nelze umísťovat ani v zastavěném území a zastavitelných plochách, kromě vodohospodářských, dopravních a technických staveb za stanovených podmínek. V územních rezervách R1, R2 a RK6 platí podmínky rezerv (s. 58).
+- Obecně na s. 42: stavby, které vymezenému členění ploch neodpovídají, nelze umístit, a výčet nepřípustného nevyjmenovává činnosti v jasném rozporu s hlavním využitím. Verdikty s důvodem „plán … v ploše neuvádí“ proto znamenají Ne.

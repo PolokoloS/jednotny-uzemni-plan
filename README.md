@@ -78,7 +78,7 @@ Appka je statický web bez backendu: `index.html` s daty obcí v `obce.json`, hr
 * Portál územních plánů Královéhradeckého kraje je od října 2026 v odstávce kvůli bezpečnostní chybě. Jeho mapové služby zatím odpovídají, mapa je používá jen u obcí, kde je verze aktuální.
 * Evidence NGÚP se proti obcím zpožďuje: obce plány doplňují postupně a nové změny se tam objevují se zpožděním.
 * Krajská data kraje samy označují jako informativní. Některá mohou být starší než poslední změna plánu obce. Data Zlína odpovídají stavu po změně 4C, výkres Českých Budějovic je snímek z roku 2022.
-* Výklad „co se tu smí postavit“ je orientační podle typu plochy. Přesné podmínky stanoví textová část územního plánu obce.
+* Výklad „co se tu smí postavit“ je orientační podle typu plochy. Přesné podmínky stanoví textová část územního plánu obce. U obcí s vytěženou textovou částí (Staré Hodějovice, obce leadů, Olomouc, Náchod) ukazuje karta verdikty podle podmínek využití plochy v plánu, se stranou textové části. Kde je plán jen obrázek výkresu (Náchod), vybere typ plochy uživatel podle legendy.
 * Neoficiální nástroj nad otevřenými daty státu, nenahrazuje územně plánovací informaci ani vyjádření stavebního úřadu.
 
 ## Úpravy
