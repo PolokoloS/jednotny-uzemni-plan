@@ -21,7 +21,18 @@
         ["BR 6, BR 8 a BR 9 (Brtnice) a všechny zastavitelné plochy BR v místních částech (BR 15 až BR 65): nejvýš 1 NP + podkroví", "13–25"],
         ["BR 16, BR 55 a BR 60: v územní studii na každé 2 ha plochy veřejné prostranství 1000 m²", "16–24"]
       ]
-    },
+    ,
+   "vyuziti": {
+    "hlavni": [["plochy pro bydlení se zázemím rekreačních a užitkových zahrad", "43"]],
+    "pripustne": [["různé typy rodinných domů", "43"], ["místní komunikace pro obsluhu území, parkoviště", "43"], ["veřejná zeleň, veřejná prostranství, dětská hřiště", "43"]],
+    "podminene": [["výstavba bytových domů, pokud je to uvedeno v regulativu jednotlivých ploch", "43"], ["malé prostory obchodu a služeb, malé provozovny veřejného stravování a ubytování", "43"], ["zařízení zdravotnictví a sociální péče", "43"], ["individuální rekreace ve stávajících domech (rekreační chalupy)", "43"], ["zařízení služeb a činností souvisejících s funkcí bydlení", "43"], ["zařízení dopravní a technické infrastruktury", "43"], ["řemesla a služby, drobná výrobní činnost a chov drobného hospodářského zvířectva, pokud nebudou narušeny požadavky na bydlení nad přípustnou míru (bez negativních vlivů na pozemek souseda)", "44"], ["podmínka: podmíněně přípustné činnosti nesmí snižovat kvalitu souvisejícího území a zvyšovat dopravní zátěž v území", "44"]],
+    "nepripustne": [["činnosti, děje, zařízení a stavby, které svými vlivy narušují prostředí přímo nebo druhotně nad přípustnou míru", "44"]]},
+   "smi": [
+    [2, "přípustné: různé typy rodinných domů", "43"],
+    [1, "podmíněně přípustné: bytové domy, jen když je uvádí regulativ plochy (uvádí to BR 2 Niva II, s. 13)", "43"],
+    [1, "podmíněně přípustné: individuální rekreace jen ve stávajících domech (rekreační chalupy)", "43"],
+    [1, "podmíněně přípustné: malé prostory obchodu a služeb, malé provozovny stravování a ubytování", "43"],
+    [1, "podmíněně přípustné: řemesla a drobná výrobní činnost, pokud nenaruší bydlení nad přípustnou míru", "44"]]},
     "BD": {
       "nazev": "Plochy bydlení – v bytových domech",
       "zastavitelnost": null,
@@ -29,7 +40,18 @@
       "zelen": null,
       "vymera": null,
       "dalsi": []
-    },
+    ,
+   "vyuziti": {
+    "hlavni": [["plochy pro bydlení v bytových domech", "44"]],
+    "pripustne": [["rodinné domy", "44"], ["objekty pro dočasné ubytování, domy s pečovatelskou službou, domovy důchodců", "44"], ["zařízení pro kulturu, zdravotnictví a sport sloužící pro obsluhu tohoto území", "44"], ["místní komunikace pro obsluhu území, parkoviště, garáže", "44"], ["sídelní (veřejná) zeleň, veřejná prostranství", "44"], ["plochy pro dopravní a technickou infrastrukturu", "44"]],
+    "podminene": [["malé prostory obchodu a služeb, malé provozovny veřejného stravování a ubytování", "44"], ["zařízení služeb a činností souvisejících s funkcí bydlení", "44"], ["podmínka: podmíněně přípustné činnosti nesmí snižovat kvalitu souvisejícího území a zvyšovat dopravní zátěž v území", "44"]],
+    "nepripustne": [["činnosti, děje, zařízení a stavby, které svými vlivy narušují prostředí přímo nebo druhotně nad přípustnou míru", "44"]]},
+   "smi": [
+    [2, "přípustné: rodinné domy", "44"],
+    [2, "hlavní využití: bydlení v bytových domech", "44"],
+    [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí", "44"],
+    [1, "podmíněně přípustné: malé prostory obchodu a služeb, malé provozovny stravování a ubytování", "44"],
+    [0, "plán dílny ani výrobu v ploše neuvádí", "44"]]},
     "RH": {
       "nazev": "Plochy rekreace – hromadná rekreace",
       "zastavitelnost": null,
@@ -37,7 +59,18 @@
       "zelen": null,
       "vymera": null,
       "dalsi": []
-    },
+    ,
+   "vyuziti": {
+    "hlavni": [["uspokojování společných potřeb rekreace a turistiky občanů", "44"]],
+    "pripustne": [["zařízení hromadné rekreace a cestovního ruchu a stavby potřebné pro tyto činnosti a aktivity pro obsluhu takového území", "44"], ["stravovací a ubytovací zařízení, sportovně rekreační zařízení", "44"], ["komunikace a parkoviště pro obsluhu území, rozptylové prostory", "44"], ["plochy pro rekreační sport, zeleň", "44"], ["stavby příslušné technické infrastruktury", "44"]],
+    "podminene": [["služby bez negativního vlivu na životní prostředí vážící se k určující funkci", "45"], ["bydlení, pokud neomezí hlavní funkci plochy", "45"], ["stavby a zařízení pro agroturistiku", "45"]],
+    "nepripustne": [["činnosti, děje, zařízení a stavby, které svými vlivy narušují prostředí plochy rekreace přímo nebo druhotně nad přípustnou míru", "45"]]},
+   "smi": [
+    [1, "podmíněně přípustné: bydlení, pokud neomezí hlavní funkci plochy", "45"],
+    [1, "podmíněně přípustné: bydlení, pokud neomezí hlavní funkci plochy; bytové domy plán výslovně neuvádí", "45"],
+    [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí, jen zařízení hromadné rekreace", "44"],
+    [1, "podmíněně přípustné: služby vážící se k rekreaci bez negativního vlivu na prostředí; přípustné stravování a ubytování", "45"],
+    [0, "plán dílny ani výrobu v ploše neuvádí", "45"]]},
     "RR": {
       "nazev": "Plochy rekreace – rodinná rekreace",
       "zastavitelnost": null,
@@ -46,7 +79,18 @@
       "vymera": null,
       "dalsi": [],
       "navrh": [["RR 10 (Dolní Smrčné) a RR 11 (Přímělkov): rekreační objekty nejvýš 1 NP + podkroví", "16–20"]]
-    },
+    ,
+   "vyuziti": {
+    "hlavni": [["uspokojování potřeb rekreace jednotlivých občanů na vlastních nemovitostech", "45"]],
+    "pripustne": [["individuální rekreační chaty, rekreační domky a chalupy a stavby potřebné pro tyto činnosti a aktivity", "45"], ["komunikace a parkoviště pro obsluhu území, rozptylové prostory", "45"], ["plochy pro rekreační sport, zeleň", "45"], ["stavby příslušné technické infrastruktury", "45"]],
+    "podminene": [["zemědělská rostlinná činnost samozásobitelského charakteru bez negativního dopadu na okolní prostředí", "45"]],
+    "nepripustne": [["stavby pro trvalé bydlení", "45"], ["výrobní činnosti a sklady", "45"], ["stavby nesouvisející s rekreační funkcí plochy", "45"], ["chov drobného hospodářského zvířectva u individuálních rekreačních chat", "45"], ["činnosti, děje, zařízení a stavby, které svými vlivy narušují prostředí plochy rekreace přímo nebo druhotně nad přípustnou míru", "45"]]},
+   "smi": [
+    [0, "nepřípustné: stavby pro trvalé bydlení", "45"],
+    [0, "nepřípustné: stavby pro trvalé bydlení", "45"],
+    [2, "přípustné: individuální rekreační chaty, rekreační domky a chalupy", "45"],
+    [0, "nepřípustné: stavby nesouvisející s rekreační funkcí plochy", "45"],
+    [0, "nepřípustné: výrobní činnosti a sklady", "45"]]},
     "RZ": {
       "nazev": "Plochy rekreace – rekreační zahrady",
       "zastavitelnost": null,
@@ -54,7 +98,18 @@
       "zelen": null,
       "vymera": null,
       "dalsi": []
-    },
+    ,
+   "vyuziti": {
+    "hlavni": [["rekreační zahrady sloužící k rekreaci a zahrádkaření", "45"]],
+    "pripustne": [["rekreační objekty", "45"], ["zemědělská rostlinná činnost samozásobitelského charakteru bez negativního dopadu na okolní prostředí", "45"], ["komunikace a parkoviště pro obsluhu území, rozptylové prostory", "45"], ["plochy pro rekreační sport bez negativního dopadu na okolní prostředí, zeleň", "45"], ["stavby příslušné technické infrastruktury", "45"]],
+    "podminene": [["umístění individuálních rekreačních chat", "45"]],
+    "nepripustne": [["stavby pro trvalé bydlení", "45"], ["výrobní činnosti a sklady", "45"], ["stavby nesouvisející s rekreační funkcí plochy", "45"], ["činnosti, děje, zařízení a stavby, které svými vlivy narušují prostředí plochy rekreace přímo nebo druhotně nad přípustnou míru", "45"]]},
+   "smi": [
+    [0, "nepřípustné: stavby pro trvalé bydlení", "45"],
+    [0, "nepřípustné: stavby pro trvalé bydlení", "45"],
+    [1, "podmíněně přípustné: individuální rekreační chaty (přípustné jsou rekreační objekty)", "45"],
+    [0, "nepřípustné: stavby nesouvisející s rekreační funkcí plochy", "45"],
+    [0, "nepřípustné: výrobní činnosti a sklady", "45"]]},
     "OV": {
       "nazev": "Plochy občanského vybavení – veřejná vybavenost",
       "zastavitelnost": null,
@@ -66,7 +121,18 @@
         ["OV 1 (přestavba, 5. května) a OV 2 (Hřbitovní), Brtnice: nejvýš 2 NP + podkroví", "14"],
         ["OV 10 (Dolní Smrčné) a OV 11 (Přímělkov): nejvýš 1 NP + podkroví", "16–20"]
       ]
-    },
+    ,
+   "vyuziti": {
+    "hlavni": [["stavby pro veřejné občanské vybavení", "45"]],
+    "pripustne": [["stavby pro školství a výchovu, zdravotnictví a sociální péči", "46"], ["kulturní zařízení, správní a administrativní objekty", "46"], ["stavby pro obchod, veřejné stravování a ubytování, služby nevýrobního charakteru", "46"], ["veřejná prostranství, veřejná (sídelní) zeleň", "46"], ["zařízení dopravní a technické infrastruktury", "46"]],
+    "podminene": [["bydlení, jde-li o byt správce nebo majitele zařízení", "46"], ["plochy pro sport, tělovýchovu a hromadnou rekreaci", "46"], ["řemesla a služby nesnižující kvalitu prostředí", "46"], ["místní komunikace pro obsluhu území, plochy pro pěší, parkoviště, vestavěné garáže, ostatní garáže", "46"]],
+    "nepripustne": [["činnosti, děje, zařízení a stavby, které svými vlivy narušují prostředí plochy občanské vybavenosti přímo nebo druhotně nad přípustnou míru", "46"]]},
+   "smi": [
+    [1, "podmíněně přípustné: bydlení jen jako byt správce nebo majitele zařízení", "46"],
+    [0, "plán bytové domy v ploše neuvádí, bydlení jen jako byt správce nebo majitele zařízení", "46"],
+    [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí", "46"],
+    [2, "přípustné: stavby pro obchod, veřejné stravování a ubytování, služby nevýrobního charakteru", "46"],
+    [1, "podmíněně přípustné: řemesla a služby nesnižující kvalitu prostředí", "46"]]},
     "KV": {
       "nazev": "Plochy občanského vybavení – komerční vybavenost",
       "zastavitelnost": null,
@@ -75,7 +141,18 @@
       "vymera": null,
       "dalsi": [["areály velkoplošného prodeje a služeb nad 200 m² prodejní nebo odbytové plochy jen podmíněně přípustné", "46"]],
       "navrh": [["KV 1 (U vodojemu) a KV 2 (Jihlavská): nejvýš 2 NP + podkroví", "14"]]
-    },
+    ,
+   "vyuziti": {
+    "hlavni": [["stavby pro komerční občanské vybavení", "46"]],
+    "pripustne": [["zařízení převážně komerčního charakteru: komerční administrativa, obchodní zařízení, areály velkoobchodu", "46"], ["stravovací a ubytovací zařízení", "46"], ["zařízení nevýrobních služeb bez negativních účinků na okolí", "46"], ["zařízení výrobních služeb bez rušivých účinků na okolí", "46"], ["veřejná prostranství, veřejná (sídelní) zeleň", "46"], ["zařízení dopravní a technické infrastruktury", "46"]],
+    "podminene": [["plochy veřejné občanské vybavenosti a plochy pro sport, tělovýchovu a hromadnou rekreaci, pokud lokalita splňuje požadavky pro danou vybavenost podle platných hygienických předpisů", "46"], ["přechodné bydlení, byty správců, služební byty, pokud lokalita splňuje požadavky na bydlení podle platných hygienických předpisů", "46"], ["řemesla a služby nesnižující kvalitu prostředí", "46"], ["bydlení, jde-li o byt správce nebo majitele zařízení", "46"], ["místní komunikace pro obsluhu území, plochy pro pěší, parkoviště, vestavěné garáže, ostatní garáže", "46"], ["areály velkoplošného prodeje a služeb nad 200 m² prodejní nebo odbytové plochy (např. supermarkety, hypermarkety, nákupní centra, služby pro motoristy)", "46"]],
+    "nepripustne": [["využití pro bydlení v rodinných domech", "46"], ["činnosti, děje, zařízení a stavby, které svými vlivy narušují prostředí plochy občanské vybavenosti přímo nebo druhotně nad přípustnou míru", "46"]]},
+   "smi": [
+    [0, "nepřípustné: využití pro bydlení v rodinných domech", "46"],
+    [0, "plán bytové domy v ploše neuvádí, podmíněně jen přechodné bydlení a byty správců", "46"],
+    [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí", "46"],
+    [2, "přípustné: obchodní zařízení, stravování, ubytování a služby; velkoplošný prodej nad 200 m² podmíněně", "46"],
+    [1, "přípustné: výrobní služby bez rušivých účinků na okolí; podmíněně řemesla nesnižující kvalitu prostředí", "46"]]},
     "OS": {
       "nazev": "Plochy občanského vybavení – sport a tělovýchova",
       "zastavitelnost": null,
@@ -89,7 +166,18 @@
         ["OS 17 a OS 18 (Příseka): v územní studii na každé 2 ha plochy veřejné prostranství 1000 m²", "22"],
         ["OS 20 (Uhřínovice): respektovat provozní pásmo toku 6 m od břehové hrany", "25"]
       ]
-    },
+    ,
+   "vyuziti": {
+    "hlavni": [["sportovní a tělovýchovná zařízení organizovaná i neorganizovaná", "47"]],
+    "pripustne": [["sportovní a rekreační hřiště a jejich vybavenost", "47"], ["byty správců", "47"], ["místní komunikace pro obsluhu území, parkoviště, veřejná zeleň", "47"]],
+    "podminene": [["menší ubytovací a stravovací zařízení sloužící obsluze těchto území", "47"], ["služby bez negativního vlivu na životní prostředí vážící se k určující funkci", "47"]],
+    "nepripustne": [["činnosti, děje, zařízení a stavby, které svými vlivy narušují prostředí plochy pro sport a tělovýchovu přímo nebo druhotně nad přípustnou míru", "47"]]},
+   "smi": [
+    [1, "přípustné: bydlení jen jako byty správců", "47"],
+    [0, "plán bytové domy v ploše neuvádí, přípustné jsou jen byty správců", "47"],
+    [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí", "47"],
+    [1, "podmíněně přípustné: menší ubytování a stravování pro obsluhu území, služby vážící se ke sportu", "47"],
+    [0, "plán dílny ani výrobu v ploše neuvádí", "47"]]},
     "SC": {
       "nazev": "Plochy smíšené obytné – centrální",
       "zastavitelnost": null,
@@ -97,7 +185,18 @@
       "zelen": null,
       "vymera": null,
       "dalsi": [["areály velkoplošného prodeje a služeb nad 200 m² prodejní nebo odbytové plochy nepřípustné", "48"]]
-    },
+    ,
+   "vyuziti": {
+    "hlavni": [["smíšené využití, veřejná i komerční vybavenost, podnikatelské aktivity a bydlení, zpravidla v městských centrech", "48"]],
+    "pripustne": [["stavby pro bydlení, rodinné i bytové domy", "48"], ["sportovní a rekreační plochy pro obsluhu tohoto území", "48"], ["veřejná (sídelní) zeleň a parky", "48"], ["související dopravní a technická infrastruktura, pozemky veřejných prostranství", "48"]],
+    "podminene": [["pozemky staveb a zařízení, které provozem a technickým zařízením nenarušují užívání staveb a zařízení v okolí a nesnižují kvalitu prostředí souvisejícího území (např. nerušící výroba, řemesla a služby)", "48"], ["podmínka: tyto stavby a zařízení svým charakterem a kapacitou nezvyšují dopravní zátěž v území", "48"]],
+    "nepripustne": [["činnosti, děje, zařízení a stavby, které svými vlivy narušují prostředí přímo nebo druhotně nad přípustnou míru", "48"], ["areály velkoplošného prodeje a služeb nad 200 m² prodejní nebo odbytové plochy (např. supermarkety, hypermarkety, nákupní centra, služby pro motoristy)", "48"]]},
+   "smi": [
+    [2, "přípustné: stavby pro bydlení, rodinné i bytové domy", "48"],
+    [2, "přípustné: stavby pro bydlení, rodinné i bytové domy", "48"],
+    [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí", "48"],
+    [2, "hlavní využití: veřejná i komerční vybavenost; nepřípustný velkoplošný prodej a služby nad 200 m²", "48"],
+    [1, "podmíněně přípustné: nerušící výroba, řemesla a služby, které nezvyšují dopravní zátěž", "48"]]},
     "SV": {
       "nazev": "Plochy smíšené obytné – venkovské",
       "zastavitelnost": null,
@@ -105,7 +204,18 @@
       "zelen": null,
       "vymera": null,
       "dalsi": []
-    },
+    ,
+   "vyuziti": {
+    "hlavni": [["ve venkovských sídlech smíšené území bydlení a jiných neobytných činností, zpravidla stejných majitelů, nesnižujících kvalitu souvisejícího území", "48"]],
+    "pripustne": [["plochy pro bydlení majitelů a zemědělskou malovýrobu s chovem hospodářského zvířectva, doplněné plochami služeb v kapacitách odpovídajících velikosti a objemu budov", "48"], ["drobné řemeslné provozy, služby a obchody v kapacitách odpovídajících velikosti a objemu budov", "48"], ["malé prostory obchodu a služeb, malé provozovny veřejného stravování a ubytování", "48"], ["byty", "48"], ["zařízení zdravotnictví a sociální péče", "48"], ["rekreace", "48"], ["zařízení dopravní a technické infrastruktury, zeleň", "48"]],
+    "podminene": [["zemědělská výroba s chovem hospodářského zvířectva, pokud nenarušuje užívání staveb a zařízení v okolí, nesnižuje kvalitu prostředí souvisejícího území a nenaruší požadavky na bydlení nad přípustnou míru (bez negativních vlivů na pozemek souseda)", "48"], ["sklady a zařízení zemědělské výroby", "48"], ["rekreace ve stávajících objektech (rekreační chalupy)", "48"], ["agroturistika", "48"], ["sportovní plochy, plochy veřejné i soukromé zeleně", "48"], ["zařízení dopravní a technické infrastruktury", "48"]],
+    "nepripustne": [["činnosti, děje, zařízení a stavby, které svými vlivy narušují prostředí přímo nebo druhotně nad přípustnou míru", "48"], ["obtěžující služby a řemesla včetně obtěžující drobné výroby", "49"], ["činnosti náročné na přepravu zboží, stavby s vysokými plošnými nároky na pozemky", "49"], ["objekty průmyslové výroby", "49"], ["stáje pro velkochovy hospodářských zvířat", "49"]]},
+   "smi": [
+    [2, "hlavní využití: smíšené území bydlení a neobytných činností; přípustné bydlení majitelů a byty", "48"],
+    [1, "přípustné: byty a bydlení majitelů, bytové domy plán výslovně neuvádí", "48"],
+    [1, "podmíněně přípustné: rekreace ve stávajících objektech (rekreační chalupy); přípustná je i rekreace obecně", "48"],
+    [1, "přípustné: obchody a služby v kapacitách odpovídajících velikosti a objemu budov, malé prostory obchodu", "48"],
+    [1, "přípustné: drobné řemeslné provozy v kapacitách budov; obtěžující drobná výroba nepřípustná", "48"]]},
     "VD": {
       "nazev": "Plochy výroby a skladování – drobná a řemeslná výroba",
       "zastavitelnost": null,
@@ -117,7 +227,18 @@
         ["VD 1 (U Snahy), VD 2 (U lihovaru) a VD 3 (Stonařovská), Brtnice: nejvýš 10 m", "15"],
         ["VD 10 (přestavba, Dolní Smrčné), VD 11 a VD 12 (Jestřebí) a VD 13 (Přímělkov): nejvýš 8 m", "17–20"]
       ]
-    },
+    ,
+   "vyuziti": {
+    "hlavni": [["plochy pro drobnou výrobu, malovýrobu a přidruženou výrobu, pro výrobní služby a řemeslnou výrobu", "50"]],
+    "pripustne": [["objekty drobné výroby, provozovny obvykle s výrobní náplní na bázi kusové či malosériové výroby, blízké spíše výrobě řemeslnické", "50"], ["navazující sklady a služby", "50"], ["zařízení obchodu, administrativa a správa", "50"], ["zařízení dopravní a technické infrastruktury a zeleň", "50"]],
+    "podminene": [["byty správců (pohotovostní byty)", "50"], ["hromadné a halové garáže", "50"], ["čerpací stanice pohonných hmot", "50"]],
+    "nepripustne": [["využití pro bydlení v rodinných nebo bytových domech", "51"], ["sport a tělovýchova, rekreace", "51"], ["zemědělská výroba", "51"], ["ostatní činnosti a děje, které nesouvisí s určující funkcí plochy", "51"]]},
+   "smi": [
+    [0, "nepřípustné: bydlení v rodinných nebo bytových domech; podmíněně jen byty správců", "51"],
+    [0, "nepřípustné: bydlení v rodinných nebo bytových domech", "51"],
+    [0, "nepřípustné: rekreace", "51"],
+    [2, "přípustné: zařízení obchodu, navazující sklady a služby", "50"],
+    [2, "hlavní využití: drobná výroba, výrobní služby a řemeslná výroba", "50"]]},
     "VP": {
       "nazev": "Plochy výroby a skladování – průmyslová výroba a skladování",
       "zastavitelnost": null,
@@ -129,7 +250,18 @@
         ["VP 1 (Jihlavská): nejvýš 12 m, zeleň nejméně 25 % plochy, pás vysoké zeleně podél silnic a po obvodu", "16"],
         ["VP 2 (U mrazíren): nejvýš 10 m, zeleň nejméně 25 % plochy, pás vysoké zeleně podél silnice a po obvodu", "16"]
       ]
-    },
+    ,
+   "vyuziti": {
+    "hlavni": [["stavby v areálech pro průmyslovou výrobu a skladování, tj. zařízení průmyslové výroby továrního charakteru", "51"]],
+    "pripustne": [["plochy pro stavebnictví, opravárenství, služby a činnosti náročné na přepravu zboží; negativní vlivy na okolí nesmí překročit limitní ochranné pásmo dané hranicí výrobního areálu", "51"], ["drobná výroba, výrobní řemesla a služby", "51"], ["zemědělská výroba", "51"], ["zařízení dopravní a technické infrastruktury, hromadné a halové garáže", "51"], ["plošně a dopravně náročné komerční aktivity", "51"]],
+    "podminene": [["byty správců (pohotovostní byty)", "51"], ["čerpací stanice pohonných hmot", "51"]],
+    "nepripustne": [["využití pro bydlení", "51"], ["občanská vybavenost", "51"], ["sport a tělovýchova, rekreace", "51"], ["výroba se silným negativním dopadem na prostředí", "51"]]},
+   "smi": [
+    [0, "nepřípustné: využití pro bydlení; podmíněně jen byty správců (pohotovostní byty)", "51"],
+    [0, "nepřípustné: využití pro bydlení", "51"],
+    [0, "nepřípustné: rekreace", "51"],
+    [1, "přípustné: jen plošně a dopravně náročné komerční aktivity a služby; občanská vybavenost nepřípustná", "51"],
+    [2, "hlavní využití: průmyslová výroba a skladování; přípustná i drobná výroba a výrobní řemesla", "51"]]},
     "VZ": {
       "nazev": "Plochy výroby a skladování – zemědělská výroba",
       "zastavitelnost": null,
@@ -142,7 +274,228 @@
         ["VZ 12 (Příseka), VZ 14 (Střížov) a VZ 16 (Přímělkov): nejvýš 10 m", "20–24"],
         ["VZ 11 (Malé): nejvýš 8 m", "19"]
       ]
-    }
+    ,
+   "vyuziti": {
+    "hlavni": [["plochy pro živočišnou a rostlinnou výrobu", "51"]],
+    "pripustne": [["zařízení zemědělské výroby, jejího technického vybavení a skladování zemědělské produkce; negativní vlivy na okolí nesmí překročit limitní ochranné pásmo, které může přesahovat hranice areálu", "51"], ["průmyslová výroba, drobná výroba, výrobní řemesla", "51"], ["obchod, služby", "51"], ["zařízení dopravní a technické infrastruktury a zeleň, hromadné a halové garáže", "51"], ["zařízení lesního hospodářství a zpracování dřevní hmoty", "51"]],
+    "podminene": [["obchodní a komerční aktivity, vybavenost", "51"], ["byty správců (pohotovostní byty)", "51"], ["čerpací stanice pohonných hmot", "51"]],
+    "nepripustne": [["využití pro bydlení", "51"], ["využití pro školství, zdravotnictví, sociální služby a kulturu", "51"], ["zařízení sportu a tělovýchovy, zařízení pro rekreaci", "51"], ["výroba se silným negativním dopadem na prostředí", "51"]]},
+   "smi": [
+    [0, "nepřípustné: využití pro bydlení; podmíněně jen byty správců (pohotovostní byty)", "51"],
+    [0, "nepřípustné: využití pro bydlení", "51"],
+    [0, "nepřípustné: zařízení pro rekreaci", "51"],
+    [1, "podmíněně přípustné: obchodní a komerční aktivity; mezi přípustnými plán uvádí i obchod a služby", "51"],
+    [2, "přípustné: průmyslová výroba, drobná výroba, výrobní řemesla", "51"]]},
+  "PD": {"nazev": "Komunikační plochy veřejných prostranství",
+   "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
+   "dalsi": [],
+   "vyuziti": {
+    "hlavni": [["veřejně přístupný uliční prostor a prostor návsí a náměstí s převažující komunikační funkcí", "47"]],
+    "pripustne": [["stávající a navrhované veřejně přístupné plochy v zastavěném území obce, zpravidla v centrálním prostoru (náves, náměstí) nebo v uličním prostoru", "47"], ["plochy dopravní a technické infrastruktury a občanského vybavení slučitelné s účelem veřejných prostranství", "47"], ["dílčí plochy veřejné zeleně", "47"]],
+    "podminene": [["drobná architektura, městský mobiliář, dětská hřiště", "47"], ["drobné sakrální stavby", "47"], ["zařízení sloužící obsluze těchto ploch", "47"]],
+    "nepripustne": [["zástavba veřejného prostranství budovami", "47"]]},
+   "smi": [
+    [0, "nepřípustné: zástavba veřejného prostranství budovami", "47"],
+    [0, "nepřípustné: zástavba veřejného prostranství budovami", "47"],
+    [0, "nepřípustné: zástavba veřejného prostranství budovami", "47"],
+    [0, "nepřípustné: zástavba budovami; přípustné jen občanské vybavení slučitelné s účelem veřejného prostranství", "47"],
+    [0, "nepřípustné: zástavba veřejného prostranství budovami", "47"]]},
+  "ZS": {"nazev": "Sídelní zeleň",
+   "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
+   "dalsi": [],
+   "vyuziti": {
+    "hlavni": [["veřejně přístupný prostor s převažujícím zastoupením sídelní zeleně", "47"]],
+    "pripustne": [["veřejná upravená zeleň a parky plnící funkci estetickou, rekreační, ekologickou, pietní i ochrannou", "47"], ["dětská hřiště, odpočívadla s lavičkami", "47"], ["drobné sakrální stavby a zařízení sloužící obsluze těchto ploch", "47"]],
+    "podminene": [["pěší, případně cyklistické cesty, veřejná prostranství a plochy pro pěší", "47"], ["objekty drobné architektury, vodní prvky, mobiliář obce", "47"], ["zařízení technické infrastruktury", "47"], ["dílčí úpravy stávajících úseků místních komunikací", "47"], ["revitalizační opatření, opatření ke zvýšení ekologické stability území", "47"]],
+    "nepripustne": [["umístění objektů jiných funkcí, jiné činnosti narušující prostředí sídelní zeleně", "47"], ["zástavba veřejného prostranství se sídelní zelení budovami", "47"]]},
+   "smi": [
+    [0, "nepřípustné: objekty jiných funkcí a zástavba sídelní zeleně budovami", "47"],
+    [0, "nepřípustné: objekty jiných funkcí a zástavba sídelní zeleně budovami", "47"],
+    [0, "nepřípustné: objekty jiných funkcí a zástavba sídelní zeleně budovami", "47"],
+    [0, "nepřípustné: objekty jiných funkcí a zástavba sídelní zeleně budovami", "47"],
+    [0, "nepřípustné: objekty jiných funkcí a zástavba sídelní zeleně budovami", "47"]]},
+  "DS": {"nazev": "Plochy silniční dopravy",
+   "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
+   "dalsi": [],
+   "vyuziti": {
+    "hlavni": [["stavby silniční dopravní infrastruktury", "49"]],
+    "pripustne": [["plochy pozemních komunikací včetně souvisejících pozemků a objektů, plochy doprovodné zeleně", "49"], ["pozemky související dopravní a technické infrastruktury", "49"], ["plochy pro parkování a odstavování motorových vozidel, plochy dopravních zařízení", "49"], ["plochy železnice včetně nádraží, plochy pro vysokorychlostní trať", "49"], ["plochy pro dopravu hromadnou, zemědělskou, dopravu v klidu, dopravu pěší a cyklistickou", "49"]],
+    "podminene": [],
+    "nepripustne": [["činnosti, děje a zařízení, které narušují hlavní využití", "49"]]},
+   "smi": [
+    [0, "plán rodinné domy v ploše neuvádí, plocha slouží silniční dopravě", "49"],
+    [0, "plán bytové domy v ploše neuvádí, plocha slouží silniční dopravě", "49"],
+    [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí, plocha slouží silniční dopravě", "49"],
+    [0, "plán obchod a služby v ploše neuvádí, plocha slouží silniční dopravě", "49"],
+    [0, "plán dílny ani výrobu v ploše neuvádí, plocha slouží silniční dopravě", "49"]]},
+  "DU": {"nazev": "Plochy účelových komunikací",
+   "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
+   "dalsi": [],
+   "vyuziti": {
+    "hlavni": [["plochy veřejně přístupných komunikací sloužících pro obsluhu území a umožňujících průchod krajinou", "49"]],
+    "pripustne": [["pozemky účelových komunikací", "49"], ["plochy pro parkování a odstavování motorových vozidel", "49"], ["plochy pro dopravu pěší a cyklistickou, plochy pro doprovodnou zeleň", "49"]],
+    "podminene": [],
+    "nepripustne": [["činnosti, děje a zařízení, které narušují hlavní využití", "49"]]},
+   "smi": [
+    [0, "plán rodinné domy v ploše neuvádí, plocha slouží účelovým komunikacím", "49"],
+    [0, "plán bytové domy v ploše neuvádí, plocha slouží účelovým komunikacím", "49"],
+    [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí, plocha slouží účelovým komunikacím", "49"],
+    [0, "plán obchod a služby v ploše neuvádí, plocha slouží účelovým komunikacím", "49"],
+    [0, "plán dílny ani výrobu v ploše neuvádí, plocha slouží účelovým komunikacím", "49"]]},
+  "DP": {"nazev": "Plochy dopravních zařízení",
+   "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
+   "dalsi": [],
+   "vyuziti": {
+    "hlavni": [["plochy dopravních zařízení, odstavných a parkovacích stání, garáží", "49"]],
+    "pripustne": [["odstavné a parkovací plochy, řadové a hromadné garáže", "49"], ["pozemky související dopravní a technické infrastruktury", "49"], ["veřejná prostranství a zeleň", "49"]],
+    "podminene": [],
+    "nepripustne": [["činnosti, děje a zařízení, které narušují hlavní využití", "49"]]},
+   "smi": [
+    [0, "plán rodinné domy v ploše neuvádí, plocha slouží dopravním zařízením, parkování a garážím", "49"],
+    [0, "plán bytové domy v ploše neuvádí, plocha slouží dopravním zařízením, parkování a garážím", "49"],
+    [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí, plocha slouží parkování a garážím", "49"],
+    [0, "plán obchod a služby v ploše neuvádí, plocha slouží dopravním zařízením, parkování a garážím", "49"],
+    [0, "plán dílny ani výrobu v ploše neuvádí, plocha slouží dopravním zařízením, parkování a garážím", "49"]]},
+  "DZ": {"nazev": "Plochy drážní dopravy",
+   "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
+   "dalsi": [],
+   "vyuziti": {
+    "hlavni": [["stavby železniční dopravní infrastruktury", "49"]],
+    "pripustne": [["pozemky dráhy a zařízení na dráze", "49"], ["související dopravní a technická infrastruktura, zeleň", "49"]],
+    "podminene": [],
+    "nepripustne": [["činnosti, děje a zařízení, které narušují hlavní využití", "50"]]},
+   "smi": [
+    [0, "plán rodinné domy v ploše neuvádí, plocha slouží drážní dopravě", "49"],
+    [0, "plán bytové domy v ploše neuvádí, plocha slouží drážní dopravě", "49"],
+    [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí, plocha slouží drážní dopravě", "49"],
+    [0, "plán obchod a služby v ploše neuvádí, plocha slouží drážní dopravě", "49"],
+    [0, "plán dílny ani výrobu v ploše neuvádí, plocha slouží drážní dopravě", "49"]]},
+  "DX": {"nazev": "Plochy specifické dopravy",
+   "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
+   "dalsi": [],
+   "vyuziti": {
+    "hlavni": [["plochy dopravní infrastruktury pro stavby a zařízení integrovaného záchranného sboru (IZS)", "50"]],
+    "pripustne": [["zařízení pro integrovaný záchranný sbor, provozní a správní budovy", "50"], ["pozemky související dopravní a technické infrastruktury a zeleň", "50"]],
+    "podminene": [],
+    "nepripustne": [["činnosti, děje a zařízení, které narušují hlavní využití", "50"]]},
+   "smi": [
+    [0, "plán rodinné domy v ploše neuvádí, plocha slouží integrovanému záchrannému sboru", "50"],
+    [0, "plán bytové domy v ploše neuvádí, plocha slouží integrovanému záchrannému sboru", "50"],
+    [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí, plocha slouží integrovanému záchrannému sboru", "50"],
+    [0, "plán obchod a služby v ploše neuvádí, plocha slouží integrovanému záchrannému sboru", "50"],
+    [0, "plán dílny ani výrobu v ploše neuvádí, plocha slouží integrovanému záchrannému sboru", "50"]]},
+  "TI": {"nazev": "Plochy technického vybavení",
+   "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
+   "dalsi": [],
+   "vyuziti": {
+    "hlavni": [["stavby technické infrastruktury", "50"]],
+    "pripustne": [["monofunkční plochy pro stavby a zařízení pro zásobování pitnou vodou, odvádění a čištění odpadních vod, zásobování plynem a elektrickou energií, telekomunikace a spoje a trubní přepravu produktů", "50"], ["jen zařízení sloužící obsluze těchto území", "50"]],
+    "podminene": [["činnosti či zařízení bezprostředně související s určující funkcí v odpovídajících kapacitách a intenzitách", "50"]],
+    "nepripustne": [["ostatní činnosti a děje, které nesouvisí s určující funkcí plochy", "50"]]},
+   "smi": [
+    [0, "nepřípustné: ostatní činnosti nesouvisející s určující funkcí plochy (technická infrastruktura)", "50"],
+    [0, "nepřípustné: ostatní činnosti nesouvisející s určující funkcí plochy (technická infrastruktura)", "50"],
+    [0, "nepřípustné: ostatní činnosti nesouvisející s určující funkcí plochy (technická infrastruktura)", "50"],
+    [0, "nepřípustné: ostatní činnosti nesouvisející s určující funkcí plochy (technická infrastruktura)", "50"],
+    [0, "nepřípustné: ostatní činnosti nesouvisející s určující funkcí plochy (technická infrastruktura)", "50"]]},
+  "H": {"nazev": "Vodní plochy a toky",
+   "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
+   "dalsi": [],
+   "vyuziti": {
+    "hlavni": [["vodní plochy a toky", "52"]],
+    "pripustne": [["vodní toky a plochy, rybníky a ostatní vodní nádrže, přírodní nebo uměle vybudované, které plní funkce ekologicko-stabilizační, rekreační, estetické a hospodářské", "52"]],
+    "podminene": [["vodohospodářské stavby a zařízení (jezy, výpusti, hráze, čepy, kaskády aj.)", "52"], ["činnosti související s údržbou, chovem ryb, případně vodní drůbeže", "52"], ["výjimečně činnosti spojené s rekreací", "52"], ["revitalizační opatření, opatření ke zvýšení ekologické stability území", "52"]],
+    "nepripustne": [["umístění staveb a činností jiných funkcí a činností negativně ovlivňujících vodní režim v území", "52"]]},
+   "smi": [
+    [0, "nepřípustné: umístění staveb a činností jiných funkcí", "52"],
+    [0, "nepřípustné: umístění staveb a činností jiných funkcí", "52"],
+    [0, "nepřípustné: umístění staveb a činností jiných funkcí", "52"],
+    [0, "nepřípustné: umístění staveb a činností jiných funkcí", "52"],
+    [0, "nepřípustné: umístění staveb a činností jiných funkcí", "52"]]},
+  "ZO": {"nazev": "Plochy zemědělské – orná půda",
+   "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
+   "dalsi": [],
+   "vyuziti": {
+    "hlavni": [["zemědělská půda", "52"]],
+    "pripustne": [["plochy zemědělské půdy: orná půda, louky, pastviny, vinice, chmelnice, zahrady a sady", "52"], ["změny kultur", "52"], ["protipovodňová a protierozní opatření", "52"]],
+    "podminene": [["pozemky staveb, zařízení a jiných opatření pro zemědělství nezbytné pro obhospodařování zemědělské půdy v nezastavěném území, pastevectví apod. (silážní žlaby, přístřešky pro dobytek), pokud nedojde k narušení zájmů ochrany přírody a krajiny", "52"], ["pozemky staveb, zařízení a jiných opatření pro výkon práva myslivosti, pro vodní hospodářství (vodní plochy, pokud zvýší ekologickou stabilitu území a zlepší vodohospodářské poměry v povodí) a pro ochranu přírody a krajiny", "52"], ["pozemky staveb, zařízení a jiných opatření pro veřejnou dopravní a technickou infrastrukturu, pro snižování nebezpečí ekologických a přírodních katastrof a pro odstraňování jejich důsledků", "52"], ["technická opatření a stavby zlepšující využití nezastavěného území pro rekreaci a cestovní ruch (např. cyklistické stezky, hygienická zařízení, ekologická a informační centra) a stavby s nimi bezprostředně související včetně oplocení", "52"], ["podmínka: stavby pro rekreaci a cestovní ruch nesmí narušit zájmy ochrany přírody a krajiny ani organizaci ZPF", "52"], ["podmínka: všechny uvedené stavby se nesmí umísťovat na půdách 1. a 2. třídy ochrany, s výjimkou staveb, u nichž výrazně převáží jiný veřejný zájem nad zájmem ochrany ZPF", "52"], ["zalesnění zemědělských pozemků, pokud nedojde k narušení zájmů ochrany přírody a krajiny a organizace a hospodaření na ZPF", "52"], ["změna druhu pozemku (např. výsadba sadu), pokud nebude oplocena", "52"]],
+    "nepripustne": [["umísťování ostatních nových staveb a zařízení, případně rozšiřování stávajících", "52"], ["stavby pro rodinnou a pobytovou rekreaci", "52"], ["stavby a zařízení pro zemědělství, které vyžadují napojení na technickou infrastrukturu (vodovod, kanalizace, plyn, rozvody elektrické energie NN a VN)", "52"], ["stavby pro těžbu nerostných surovin", "52"]]},
+   "smi": [
+    [0, "nepřípustné: umísťování ostatních nových staveb a zařízení", "52"],
+    [0, "nepřípustné: umísťování ostatních nových staveb a zařízení", "52"],
+    [0, "nepřípustné: stavby pro rodinnou a pobytovou rekreaci", "52"],
+    [0, "nepřípustné: umísťování ostatních nových staveb a zařízení", "52"],
+    [0, "nepřípustné: umísťování ostatních nových staveb a zařízení", "52"]]},
+  "ZT": {"nazev": "Plochy zemědělské – trvalé travní porosty",
+   "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
+   "dalsi": [],
+   "vyuziti": {
+    "hlavni": [["zemědělská půda", "53"]],
+    "pripustne": [["plochy zemědělské půdy: orná půda, louky, pastviny, vinice, chmelnice, zahrady a sady", "53"], ["změny kultur", "53"], ["protipovodňová a protierozní opatření", "53"]],
+    "podminene": [["pozemky staveb, zařízení a jiných opatření pro zemědělství nezbytné pro obhospodařování zemědělské půdy v nezastavěném území, pastevectví apod. (silážní žlaby, přístřešky pro dobytek), pokud nedojde k narušení zájmů ochrany přírody a krajiny", "53"], ["pozemky staveb, zařízení a jiných opatření pro výkon práva myslivosti, pro vodní hospodářství (vodní plochy, pokud zvýší ekologickou stabilitu území a zlepší vodohospodářské poměry v povodí) a pro ochranu přírody a krajiny", "53"], ["pozemky staveb, zařízení a jiných opatření pro veřejnou dopravní a technickou infrastrukturu, pro snižování nebezpečí ekologických a přírodních katastrof a pro odstraňování jejich důsledků", "53"], ["technická opatření a stavby zlepšující využití nezastavěného území pro rekreaci a cestovní ruch (např. cyklistické stezky, hygienická zařízení, ekologická a informační centra) a stavby s nimi bezprostředně související včetně oplocení", "53"], ["podmínka: stavby pro rekreaci a cestovní ruch nesmí narušit zájmy ochrany přírody a krajiny ani organizaci ZPF", "53"], ["podmínka: všechny uvedené stavby se nesmí umísťovat na půdách 1. a 2. třídy ochrany, s výjimkou staveb, u nichž výrazně převáží jiný veřejný zájem nad zájmem ochrany ZPF", "53"], ["zalesnění zemědělských pozemků, pokud nedojde k narušení zájmů ochrany přírody a krajiny a organizace a hospodaření na ZPF", "53"], ["změna druhu pozemku (např. výsadba sadu), pokud nebude oplocena", "53"]],
+    "nepripustne": [["umísťování ostatních nových staveb a zařízení, případně rozšiřování stávajících", "53"], ["stavby pro rodinnou a pobytovou rekreaci", "53"], ["stavby a zařízení pro zemědělství, které vyžadují napojení na technickou infrastrukturu (vodovod, kanalizace, plyn, rozvody elektrické energie NN a VN)", "53"], ["stavby pro těžbu nerostných surovin", "53"]]},
+   "smi": [
+    [0, "nepřípustné: umísťování ostatních nových staveb a zařízení", "53"],
+    [0, "nepřípustné: umísťování ostatních nových staveb a zařízení", "53"],
+    [0, "nepřípustné: stavby pro rodinnou a pobytovou rekreaci", "53"],
+    [0, "nepřípustné: umísťování ostatních nových staveb a zařízení", "53"],
+    [0, "nepřípustné: umísťování ostatních nových staveb a zařízení", "53"]]},
+  "ZZ": {"nazev": "Plochy zemědělské – zahrady",
+   "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
+   "dalsi": [],
+   "vyuziti": {
+    "hlavni": [["zahrady", "53"]],
+    "pripustne": [["samostatné zahrady, které nejsou určeny k zastavění", "53"]],
+    "podminene": [["účelové stavby pro zahrádkaření charakteru drobné stavby", "53"], ["vedlejší stavby ke stavbám pro bydlení", "53"], ["zemědělská rostlinná činnost samozásobitelského charakteru bez negativního dopadu na okolní prostředí", "53"]],
+    "nepripustne": [["stavby pro bydlení a podnikání", "53"], ["jiné stavby a činnosti nesouvisející s určující funkcí plochy", "53"]]},
+   "smi": [
+    [0, "nepřípustné: stavby pro bydlení", "53"],
+    [0, "nepřípustné: stavby pro bydlení", "53"],
+    [0, "nepřípustné: stavby nesouvisející s funkcí zahrady; podmíněně jen drobné stavby pro zahrádkaření", "53"],
+    [0, "nepřípustné: stavby pro podnikání", "53"],
+    [0, "nepřípustné: stavby pro podnikání", "53"]]},
+  "LP": {"nazev": "Plochy lesů",
+   "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
+   "dalsi": [],
+   "vyuziti": {
+    "hlavni": [["pozemky určené k plnění funkcí lesa", "53"]],
+    "pripustne": [["lesní a jiné pozemky určené k plnění funkcí lesa (PUPFL); využití ploch je možné jen v souladu se zákonem na ochranu lesa", "53"], ["pozemky staveb a zařízení lesního hospodářství", "54"], ["pozemky související dopravní a technické infrastruktury", "54"], ["revitalizační opatření, opatření ke zvýšení ekologické stability území a k ochraně přírody, realizace ÚSES, protipovodňová a protierozní opatření", "54"]],
+    "podminene": [["pozemky, stavby, zařízení a jiná opatření lesního hospodářství, pro výkon práva myslivosti, vodní hospodářství, ochranu přírody a krajiny a pro veřejnou dopravní a technickou infrastrukturu", "54"], ["opatření pro snižování nebezpečí ekologických a přírodních katastrof a pro odstraňování jejich důsledků", "54"], ["technická opatření a stavby zlepšující využití nezastavěného území pro rekreaci a cestovní ruch, hygienická zařízení, ekologická a informační centra a stavby s nimi bezprostředně související", "54"], ["podmínka: nebudou omezeny funkce lesa a nedojde ke střetu se zájmy ochrany přírody a krajiny", "54"], ["oplocení, je-li nezbytné pro chovné a pěstební účely a nenaruší-li krajinný ráz, zájmy ochrany přírody a krajiny a zájmy lesního hospodářství", "54"]],
+    "nepripustne": [["umísťování ostatních nových staveb a zařízení, případně rozšiřování stávajících", "54"], ["stavby pro rodinnou a pobytovou rekreaci", "54"], ["stavby a zařízení pro zemědělství a těžbu nerostů", "54"]]},
+   "smi": [
+    [0, "nepřípustné: umísťování ostatních nových staveb a zařízení", "54"],
+    [0, "nepřípustné: umísťování ostatních nových staveb a zařízení", "54"],
+    [0, "nepřípustné: stavby pro rodinnou a pobytovou rekreaci", "54"],
+    [0, "nepřípustné: umísťování ostatních nových staveb a zařízení", "54"],
+    [0, "nepřípustné: umísťování ostatních nových staveb a zařízení", "54"]]},
+  "OP": {"nazev": "Plochy biocenter a chráněných území",
+   "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
+   "dalsi": [],
+   "vyuziti": {
+    "hlavni": [["zvláště chráněné území a biocentrum územního systému ekologické stability", "54"]],
+    "pripustne": [["plochy zemědělské půdy, plochy lesů a krajinné zeleně, vodní plochy", "54"]],
+    "podminene": [["pozemky související dopravní a technické infrastruktury", "54"], ["podmínka: podmíněně přípustné činnosti nesmí ohrozit určující funkci plochy a narušit krajinný ráz území (v textu chybí slovo nesmí)", "54"]],
+    "nepripustne": [["využití, které je v rozporu s podmínkami ochrany přírody a krajiny dané lokality", "54"]]},
+   "smi": [
+    [0, "plán rodinné domy v ploše neuvádí, jde o zvláště chráněné území nebo biocentrum", "54"],
+    [0, "plán bytové domy v ploše neuvádí, jde o zvláště chráněné území nebo biocentrum", "54"],
+    [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí, jde o zvláště chráněné území nebo biocentrum", "54"],
+    [0, "plán obchod a služby v ploše neuvádí, jde o zvláště chráněné území nebo biocentrum", "54"],
+    [0, "plán dílny ani výrobu v ploše neuvádí, jde o zvláště chráněné území nebo biocentrum", "54"]]},
+  "LK": {"nazev": "Plochy krajinné zeleně",
+   "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
+   "dalsi": [],
+   "vyuziti": {
+    "hlavni": [["nezemědělské a nelesní plochy v krajině (popř. v sídle) porostlé vegetací, většinou se zastoupením dřevin", "54"]],
+    "pripustne": [["extenzivní travní porosty, dřeviny, skupinová, rozptýlená, solitérní a liniová zeleň a ekologicky kvalitní rostlinná společenstva", "54"], ["opatření ke zvýšení ekologické stability území, realizace ÚSES", "54"], ["zařízení a stavby pro ochranu přírody", "54"], ["protipovodňová a protierozní opatření", "54"]],
+    "podminene": [["extenzivní vodní plochy", "54"], ["pěší, případně cyklistické cesty, plochy pro pěší", "54"], ["objekty drobné architektury, revitalizační opatření", "54"], ["zařízení liniové dopravní a technické infrastruktury, dílčí úpravy stávajících úseků místních komunikací", "54"], ["podmínka: podmíněně přípustné činnosti nesmí narušit krajinný ráz území", "54"]],
+    "nepripustne": [["stavby a zařízení nevratně znehodnocující krajinnou zeleň", "55"]]},
+   "smi": [
+    [0, "plán rodinné domy v ploše neuvádí, jde o plochu krajinné zeleně", "54"],
+    [0, "plán bytové domy v ploše neuvádí, jde o plochu krajinné zeleně", "54"],
+    [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí, jde o plochu krajinné zeleně", "54"],
+    [0, "plán obchod a služby v ploše neuvádí, jde o plochu krajinné zeleně", "54"],
+    [0, "plán dílny ani výrobu v ploše neuvádí, jde o plochu krajinné zeleně", "54"]]}
   },
   "bezPodminek": ["PD", "ZS", "DS", "DU", "DP", "DZ", "DX", "TI", "H", "ZO", "ZT", "ZZ", "LP", "OP", "LK"],
   "kody": {},

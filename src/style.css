@@ -523,3 +523,7 @@ a.pg { color: var(--blueprint); }
 .reg-dalsi li { margin: 2px 0; }
 .reg-obecne { margin: 8px 0 4px; font-size: 14px; }
 .reg-obecne summary { cursor: pointer; color: var(--ink-soft); }
+/* výběr typu plochy u plánu, který je v místě jen obrázkem výkresu */
+.reg-pick .pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: 8px; font-size: 13px; color: var(--ink-soft); }
+.reg-pick select { font: inherit; font-size: 14.5px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 8px; width: 100%; min-width: 0; text-overflow: ellipsis; }
+.reg-pick select:focus-visible { outline: 2px solid var(--blueprint); outline-offset: 1px; }

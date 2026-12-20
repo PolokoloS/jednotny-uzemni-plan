@@ -4,6 +4,20 @@ Paměť pro přerušení a komprimaci kontextu. Po pokynu „pokračuj“ přeč
 
 Zadání (29. 10. 2026, přednáška): Fáze 1 pokrytí (všech 14 krajských měst, všechna sídla ORP, co nejvíc obcí), Fáze 2 zážitek na předvedení. Na konci jeden PR `prace` → `main`, odkaz na náhled, merge až na „nasaď“.
 
+## Využití ploch u leadů a Náchod (20. 12. 2026, větev `vyuziti-nachod`)
+
+Zadání: „ano a plus tam udělej Náchod“, tedy doplnit využití ploch z textové části (hlavní, přípustné, podmíněně přípustné, nepřípustné, co se smí) i u dalších obcí s regulativy, jako to mají Staré Hodějovice, a Náchod (lead se 2 body z inzerátů, karta tam ukazovala jen výkres kraje). Nasazení až na „nasaď“.
+
+- [x] Využití a „co se tu smí“ u 11 obcí leadů: kapitoly s podmínkami využití jsme prošli ručně (po dvou obcích), u každého typu hlavní, přípustné, podmíněně přípustné a nepřípustné využití se stranou a pět verdiktů s důvodem a stranou. Vložení a kontrola stran: `scripts/vyuziti_merge.py` (soubor obce nepřeformátuje, typy z `bezPodminek` přibudou do `typy` s prázdnými regulativy, VD v Kameni plán nedefinuje). Celkem 238 typů: Lužnice 15, Kostelní Radouň 12, Větřní 20, Bartoušov 19, Litochovice 15, Kámen 20, Štoky 31, Brtnice 28, Polná 31, Rouchovany 26, Škrdlovice 21. Pravidla verdiktů a počty v `docs/regulativy/regulativy.md` (Krok 6), audit a sporné verdikty na konci souboru obce v `docs/regulativy/obce/`.
+- [x] Olomouc: 12 typů podle předpony kódu plochy (SU.01-003 je SU), `regOlomouc` vrátí vyuziti a smi, `scripts/regulativy_olomouc.py` je při novém běhu zachová. Audit `docs/regulativy/obce/500496_olomouc.md`.
+- [x] Náchod, zdroj ploch s typem: není. Bezešvý výkres kraje (`bezesve_akt`, vrstva `zd_hlv`) vrací v GetFeatureInfo jen údaje o obci („Není dle standardu“), mapa obce v `upd_akt` (vrstvy `_573868`, `_138227`) jen pasport nebo nic, INSPIRE služba kraje „Využití území“ (`mapy.khk.cz/mapywms`) jen jev ze ZÚR (A017b). Město mapový portál nemá, `nachod.gis.cz` odpovídá „Access Forbidden“ (466), neobcházím. Evidence NGÚP: Náchod není v jednotném standardu, balíčky dat jsou za tokenem.
+- [x] Náchod na kartě: plán je v místě jen obrázek výkresu, karta proto nabídne výběr typu plochy podle legendy (`pickSec`, `sel.regPick`) a pro vybraný typ ukáže „co se tu smí“, využití a regulativy z textové části. Funguje u každé obce, kde je plán jen obrázek a existuje soubor regulativů.
+- [x] Náchod, data: `data/regulativy/573868.json`, 33 typů s regulativy i využitím z kapitoly 6 textové části úplného znění po změně č. 4 (s. 78 až 105), obecná pravidla, odkaz na hlavní výkres s legendou (`vykres`). Účinnost změny č. 4 (15. 5. 2024) text neuvádí, je z evidence NGÚP; tam je i rozpracovaná změna č. 5 (`porizuje`). Audit `docs/regulativy/obce/573868_nachod.md`.
+- [x] Odečet z výkresu kraje pro zprávu (ne do dat): bod 1 (st. 7, k. ú. Náchod) leží v ploše SM, bod 2 (335/12, k. ú. Bražec) v navržené ploše BI, zastavitelná plocha Z1/br.
+- [x] Ověřeno lokálně: karty Kámen, Brtnice, Škrdlovice, Litochovice, Rouchovany, Bartoušov, Polná, Lužnice a Olomouc ukazují „Co se tu smí podle územního plánu“ a využití plochy; Náchod st. 7 s typem SM a 335/12 s typem BI (verdikty, využití, regulativy, věta o změně č. 5, bez chyb v konzoli).
+- [x] Smoke testy: nový test Náchod (výběr typu, jen katastr ČÚZK a soubor regulativů), Polná, Lužnice, Litochovice a Olomouc kontrolují i „co se tu smí“; lokálně prošlo všech 31. Dokumentace: `docs/regulativy/regulativy.md` (Krok 6: pravidla verdiktů, postup, počty, Náchod), audity v `docs/regulativy/obce/`, `leady.md`, CLAUDE.md, README a text O mapě.
+- [ ] PR a CI, nasazení až na „nasaď“.
+
 ## Pět bodů BARTL Group, Jihočeský kraj (16. až 20. 12. 2026, větev `jck-zalozni`)
 
 Zadání: splnit pět bodů z mailu paní Bártlové (přesnější vyhodnocení přípustného využití podle regulativů ÚP; koeficienty zastavěnosti, výšky a další podmínky; pozemky ve více plochách; úplnost a aktuálnost dat hlavně v Jihočeském kraji; spolehlivost načítání). A. Bod 4: služby obcí `DMVS_upd/UP_<Obec>/MapServer` pro všechny obce kraje jako záloha, když ÚAP v bodě nic nevrátí (typ plochy, podíly), u každé obce verze plánu a účinnost z registru twist-gp; nejdřív ověřit, že výpadek ÚAP služby obcí nezasáhl, začít ORP České Budějovice. B. Bod 1: Staré Hodějovice, hlavní, přípustné, podmíněně přípustné a nepřípustné využití každé plochy z textové části a z toho „co se tu smí“. 308/2 dál Rodinné domy, Z7 a SP 03. Testy, commit, a když projdou, nasadit; pak produkce (308/2 a tři parcely v ORP ČB), u každého bodu splněno/nesplněno se snímkem, ověřit tvrzení do mailu, tabulka a pokrytí obcí kraje předtím a potom.
@@ -16,7 +30,7 @@ Zadání: splnit pět bodů z mailu paní Bártlové (přesnější vyhodnocení
 - [x] Smoke testy: 308/2 počítá s vrstvou ploch změn a kontroluje registr a „co se tu smí“, nově Hosín 359/1 (víc ploch) a dva testy výkresu obce se zablokovanou ÚAP (Srubec: věta o výpadku, výkres po změně č. 4, vrstva 261 v mapě).
 - [x] PR #10, CI prošlo. Před nasazením nalezeno: datové vrstvy ČB (`UAP_jevyA_CB_DQ_URBAN` 149 a 150) teď nevracejí nic ani v centru, karta pak psala „Pod parcelou plán žádnou plochu nevymezuje“. Oprava: záložní výkres i pro zdroje s výkresem, které plochy berou jen z dat kraje (`zalozni` = adresa `https://gis.kraj-jihocesky.cz/gis/`; ČB ano, Tábor a Jindřichův Hradec s vlastním serverem ne), ČB tak dostane výkres po změně č. 120 (účinná od 20. 11. 2025) místo výkresu města ze stavu 2022. Zdroj s výkresem bez plochy v bodě podíly neurčuje (místo „plán nevymezuje“), prázdné podíly jinde: „Data plánu pod parcelou žádnou plochu nemají.“ Mapa obec s vlastním záznamem města do záložní vrstvy pustí, jen když na její výkres karta přešla (`L.force`), a záložní výkres kreslí nad ostatními krajskými vrstvami (zIndex 9,5), v ČB tedy nad výkresem města. Nový smoke test ČB se zablokovanou ÚAP (výkres po změně č. 120, vrstva 1782).
 - [x] Pokrytí 624 obcí kraje (servery kraje 17. až 20. 12. 2026, výpadek vrstev 18 a 19, datové vrstvy ČB prázdné): typ plochy a podíly aspoň v části obce předtím 522, potom 603 (plochy změn); plocha s typem nebo výkres předtím 530, potom 618; verze plánu a účinnost z registru kraje předtím 0 (jen evidence NGÚP u 599 obcí), potom 612. Bez plochy i výkresu: Balkova Lhota, Bradáčov, Dlouhá Lhota, Radhostice, Strýčice, Zadní Střítež.
-- [ ] Nasazení, kontrola produkce se snímky (308/2, Hosín 359/1, Srubec 352, ČB 84), zpráva (tabulka bodů, pokrytí obcí kraje předtím a potom).
+- [x] Nasazení (PR #10, merge 663b0771), kontrola produkce 20. 12. 2026 se snímky (308/2, Hosín 359/1, Srubec 352, ČB 84), zpráva (tabulka bodů, pokrytí obcí kraje předtím a potom).
 
 ## Typ plochy z popisu (16. 12. 2026, větev `typ-z-popisu`)
 
@@ -113,14 +127,14 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
 
 ## Rozdělané
 
-- PR #8 (větev `zaloha`) nasazený 16. 12. 2026 (merge 66630098), PR #9 (větev `typ-z-popisu`) nasazený 16. 12. 2026 (merge 68abd5e2), produkce ověřená (308/2 Rodinné domy).
-- Větev `jck-zalozni` (pět bodů BARTL, JčK): když testy projdou, nasadit (merge commit bez `[skip netlify]`), ověřit produkci (308/2 a tři parcely v ORP ČB) a napsat zprávu.
+- PR #8 (větev `zaloha`) nasazený 16. 12. 2026 (merge 66630098), PR #9 (větev `typ-z-popisu`) nasazený 16. 12. 2026 (merge 68abd5e2), PR #10 (větev `jck-zalozni`) nasazený 20. 12. 2026 (merge 663b0771), produkce ověřená.
+- Větev `vyuziti-nachod` (využití ploch u leadů, Náchod): dokončit vytěžení, vložit, testy, PR. Nasadit až na „nasaď“.
 
 ## Další kroky
 
-1. Po nasazení větve `jck-zalozni` ověřit produkci a poslat zprávu k pěti bodům.
-2. Body u ostatních leadů dál nekontrolovat, zadavatel jim nepíše (16. 12. 2026).
-3. Případně dál: využití ploch (`vyuziti`, `smi`) u dalších obcí s vytěženými regulativy (Lužnice, Kostelní Radouň, Větřní, Litochovice, obce Vysočiny), přepočet seznamu obcí bez ploch v ÚAP, až kraj výpadek opraví (`--bez-dat` v `dmvs_jck.py`), ORP Děčín (T-MAPY, asi 30 obcí), další města z PDF nad rámec limitu 100 MB.
+1. Po „nasaď“ nasadit větev `vyuziti-nachod` a ověřit produkci (body leadů, Náchod s výběrem typu).
+2. Body u ostatních leadů dál nekontrolovat, zadavatel jim nepíše (16. 12. 2026); výjimka Náchod na výslovné zadání 20. 12. 2026.
+3. Případně dál: přepočet seznamu obcí bez ploch v ÚAP, až kraj výpadek opraví (`--bez-dat` v `dmvs_jck.py`), ORP Děčín (T-MAPY, asi 30 obcí), další města z PDF nad rámec limitu 100 MB.
 
 ## Rozhodnutí
 

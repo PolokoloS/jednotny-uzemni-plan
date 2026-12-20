@@ -54,6 +54,8 @@ Pozemky z inzerátů (bod → parcela podle katastru, plocha uložená 16. 12. 2
 
 Bod v Brtnici leží 17 cm od hranice na silniční parcele 607/56. Hned vedle je zahrada 607/53 v ploše BR, nejspíš pozemek z inzerátu; pro ukázku je lepší bod uvnitř ní. Náchod: obec nemá plán v jednotném standardu a Královéhradecký kraj ho má jen v bezešvém hlavním výkresu, tedy jako obrázek bez ploch s typem. Karta ukáže výkres a katastr, plochu ani podíly z obrázku určit nejde, uložit není co (v záznamu je důvod v `neulozeno`).
 
+Náchod od 20. 12. 2026: zdroj ploch s typem pořád není (bezešvý výkres kraje vrací v GetFeatureInfo jen údaje o obci, mapa obce v `upd_akt` jen pasport, INSPIRE služba kraje „Využití území“ jen jev ze ZÚR, město mapový portál nemá a `nachod.gis.cz` odpovídá „Access Forbidden“). Karta proto nabídne výběr typu plochy podle legendy výkresu a pro vybraný typ ukáže „co se tu smí“, využití a regulativy z textové části úplného znění po změně č. 4, účinné od 15. 5. 2024 (`data/regulativy/573868.json`, audit v `obce/573868_nachod.md`); město pořizuje změnu č. 5. Podle výkresu kraje (odečteno okem, ne z dat) leží bod 1 (st. 7, k. ú. Náchod) v ploše SM, smíšené obytné městské, a bod 2 (335/12, k. ú. Bražec) v navržené ploše BI, bydlení v rodinných domech, zastavitelná plocha Z1/br.
+
 ## Návrh z 14. 12. 2026
 
 Stav k 14. 12. 2026, před vytěžením. Podklady jsem ověřil dotazy na data Kraje Vysočina (`UPD_Hlavni_vykres_vse`, vrstva 7, pole `infotext`), na registr ÚPD Jihočeského kraje a na evidenci NGÚP (snímek z 29. 10. 2026 v `dist/obce.json`).

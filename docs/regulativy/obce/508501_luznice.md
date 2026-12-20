@@ -131,3 +131,41 @@ Mimo `obecne` zůstalo: parkování podle vyhlášky 268/2009 Sb. a ČSN 73 6110
 6. Z.1 a Z.2 řídí vydaný regulační plán (účinný od 20. 11. 2021), Z.3, Z.9 a Z.10 schválené územní studie. Jejich podrobnější podmínky vytěžené nejsou, JSON nese jen podmínky územního plánu.
 7. Výměry lokalit se mezi C.2 a F.3 liší: Z.2 30 277,04 m² proti 29 598 m², Z.9 20 239,5 m² proti 16 975 m², Z.12 1 797,6 m² proti 1 719 m². Regulativů se to netýká.
 8. C.2 nazývá Z.1 až Z.11 „plochy smíšené obytné – bydlení venkovské“, F.1.1 řadí kód BV do ploch bydlení. Data i JSON používají BV.
+
+## Využití ploch a co se smí (20. 12. 2026)
+
+Klíče `vyuziti` a `smi` u typů v `data/regulativy/508501.json` (hlavní, přípustné, podmíněně přípustné a nepřípustné využití se stranou; verdikty pro rodinný dům, bytový dům, chatu, obchod a služby, dílnu a výrobu: 0 ne, 1 za podmínek, 2 ano).
+
+### Odkud
+
+- Textová část: kapitola F Stanovení podmínek pro využití ploch s rozdílným způsobem využití: F.1 funkční plochy s. 29 až 33, F.2 zastavěné území s. 33, F.3 zastavitelné plochy s. 33 až 37. Popis souboru regulativů uvádí s. 29 až 36; na s. 37 jsou jen překryvné koridory ze ZÚR a F.4 (žádné plochy přestavby), koridory nejsou typ plochy, vytěžené nejsou.
+- E.9 Využití nezastavěného území s. 27 až 29: nadřazené podmínky pro NU, LU, AU a WU, u těchto typů jako položky s předponou podle E.9. Pro LX se podle textu neuplatňují.
+- `data/regulativy/508501.json` jen čtený: názvy 13 typů převzaté. TU a ZP (bezPodminek) pojmenované podle nadpisů F.1.6 a F.1.8.
+
+### Výsledek
+
+- 15 typů, všechny zadané kódy v textu nalezené a vytěžené. Nenalezené kódy: žádné.
+- Strany jsou tištěná čísla 27 až 36 (pdfPosun 0, tištěná strana = strana PDF).
+- Doplňující regulace lokalit Z.12 (OS) a Z.13 (RI) jsou v položkách s označením plochy. Lokalita Z.6 v textu není.
+
+### Sporné verdikty
+
+- BV bytový dům 0: hlavní využití začíná obecně stavbami pro bydlení, upřesňuje je ale na bydlení individuální v rodinných domech a F.2 i lokality Z.1 až Z.11 to potvrzují.
+- RI rodinný dům 1, bytový dům 1: stavby pro bydlení jsou podmíněně přípustné bez určení typu; F.2 ale pro zastavěné území uvádí bydlení v rodinných domech a podmínka zachování charakteru území bytové domy prakticky vylučuje, takže bytový dům může být i 0.
+- VZ výroba 1: hlavní využití je zemědělské hospodaření, skladování a provoz a údržba; jinou výrobu ani dílny plán neuvádí, proto jen za podmínek.
+- AU, LU, NU a WU výroba 0: E.9 připouští jen nepodsklepené stavby pro zemědělství a rybolov do 60 m², což není dílna ani výroba; které položky E.9 se hodí ke kterému typu, rozhoduje soulad s charakterem plochy (s. 27).
+- AU, LU a NU dopravní a technická infrastruktura: E.9 ji vede jako přípustnou, podmínky typů jako podmíněně přípustnou (neexistence alternativního řešení); vytěžené obojí.
+- LX chata 0: rekreace je podmíněně přípustná jen jako sportovní a rekreační plochy (tábořiště, kempink) bez jakýchkoli staveb.
+
+### Poznámky k vytěžení
+
+- E.9 Využití nezastavěného území (s. 27 až 29) je podle textu nadřazené hlavnímu, přípustnému i podmíněně přípustnému využití ploch NU, LU, AU a WU; jeho položky jsou u těchto typů s předponou podle E.9; pro LX se neuplatňuje
+- E.9 dále žádá, aby všechny stavby, zařízení a opatření byly v souladu s charakterem plochy a nezastavěného území (s. 27), takže ne každá položka E.9 se hodí do každého z typů NU, LU, AU a WU
+- E.9 uvádí veřejnou dopravní a technickou infrastrukturu jako přípustnou, podmínky typů AU, LU a NU ji vedou jako podmíněně přípustnou (neexistence alternativního řešení); uvedeno obojí
+- F.2 Zastavěné území obce (s. 33): doplňující funkční regulace bydlení v rodinných domech, podmíněně doplnění základním občanským vybavením bez zhoršení standardu bydlení; bydlení a občanské vybavení jsou zapracované do BV
+- F.2 (s. 33) dále připouští další rozvoj uvnitř stávajících areálů občanského vybavení a výroby a skladování, vždy s respektem k charakteru obce; k typům OV, OS, OK a VZ to není přidané jako položka
+- zastavitelné plochy Z.1 až Z.5 a Z.7 až Z.11 (bydlení venkovské) mají doplňující funkční regulaci bydlení v rodinných domech (s. 33 až 36); lokalita Z.6 v textu není
+- doplňující funkční regulace lokalit Z.12 (OS) a Z.13 (RI) jsou u typů s označením plochy (s. 36); data konkrétní plochy neoznačují
+- F.1 (s. 29): přípustné ani podmíněně přípustné využití nesmí svým charakterem narušovat obytnou funkci nad zákonem stanovené limity
+- BV: u podmíněně přípustného výčtu obchodní zařízení a zařízení služeb, výroba nerušící text nerozlišuje, zda limit 1 000 m² platí pro obojí; položka je ponechaná vcelku
+- kapitola F končí na s. 37 překryvnými koridory ze ZÚR (CNZ.D10/1 a CNZ.D10/2 pro silnici I. třídy, CNZ.D15 pro železnici) s vlastním hlavním a podmíněně přípustným využitím; koridory nejsou typem plochy, proto nejsou vytěžené

@@ -15,17 +15,20 @@ const PLACES = [
   { name: 'Okříšky, krajský jednotný standard', hash: 'mapa=15.30/49.24530/15.76970&bod=49.245300,15.769700', title: /Venkovské bydlení/,
     text: [/Regulativy/, /koeficient zastavění/, /maximálně 0,6/, /1-2 nadzemní podlaží/, /stranu textové části kraj neuvádí/] },
   // regulativy obce leadu z textové části (data/regulativy/587711.json), typ z jednotného standardu kraje, podmínky ploch Z jen u návrhové plochy,
-  // věta o rozpracované změně č. 9 s odkazem na evidenci NGÚP
+  // věta o rozpracované změně č. 9 s odkazem na evidenci NGÚP, co se smí a využití plochy podle textové části
   { name: 'Polná, regulativy se stranami', hash: 'mapa=17.00/49.49426/15.71741&bod=49.494264,15.717412', title: /Rodinné domy/,
     text: [/Regulativy/, /Plocha BI/, /nejvýš 30 % u nových pozemků/, /nejvýš 2 nadzemní podlaží a podkroví/, /Z\.4-hr/, /po změně č\. 7/,
-      /Obec pořizuje změnu č\. 9 územního plánu, podmínky se můžou změnit/, /Podklady v evidenci NGÚP/] },
+      /Obec pořizuje změnu č\. 9 územního plánu, podmínky se můžou změnit/, /Podklady v evidenci NGÚP/,
+      /Co se tu smí podle územního plánu/, /Využití plochy BI/, /bytové domy jen v kompaktním městském území/] },
   // jednotný standard v ÚAP Jihočeského kraje (vrstva 7), typ jen v názvu plochy („BV - bydlení venkovské“), regulativy z data/regulativy/508501.json
   { name: 'Lužnice, regulativy z vrstvy 7 Jihočeského kraje', hash: 'mapa=17.00/49.06354/14.75130&bod=49.063543,14.751298', title: /Venkovské bydlení/,
     text: [/Regulativy/, /Plocha BV/, /v zastavitelných plochách Z\.1 až Z\.11 nejvýš 35 %/, /nejméně 1 000 m²/, /Z\.5 a Z\.7 jen pro jeden rodinný dům/,
-      /Obec pořizuje změnu č\. 4/, /Zpráva o uplatňování se zadáním změny/] },
+      /Obec pořizuje změnu č\. 4/, /Zpráva o uplatňování se zadáním změny/,
+      /Co se tu smí podle územního plánu/, /Využití plochy BV/, /obchod a služby do 250 m² hrubé podlažní plochy/] },
   // tamtéž, kód plánu v LABEL „s-PLOCHY_SV_n“ převádí `kody` v data/regulativy/551341.json; návrhová plocha ukáže i podmínku zastavitelných ploch
   { name: 'Litochovice, regulativy návrhové plochy', hash: 'mapa=17.00/49.16085/13.93995&bod=49.160850,13.939950', title: /Vesnická zástavba/,
-    text: [/Regulativy/, /Plocha SV/, /v zastavitelných plochách nejvýš 40 %/, /veřejné prostranství nejméně 1 000 m²/, /po změně č\. 2/, /Obec pořizuje změnu č\. 3/] },
+    text: [/Regulativy/, /Plocha SV/, /v zastavitelných plochách nejvýš 40 %/, /veřejné prostranství nejméně 1 000 m²/, /po změně č\. 2/, /Obec pořizuje změnu č\. 3/,
+      /Co se tu smí podle územního plánu/, /drobná nerušící výroba/] },
   // stejný typ v hlavičce i v Plochách na pozemku: Brtnice BR „Bydlení v rodinných domech“ (dřív v plochách BX), Škrdlovice SV podle legendy
   // plánu („Plochy smíšené obytné – venkovské“, data kraje mají v názvu jen „PLOCHY SMÍŠENÉ OBYTNÉ“)
   { name: 'Brtnice, rodinné domy v hlavičce i v plochách', hash: 'mapa=17.00/49.30810/15.66715&bod=49.308099,15.667152', title: /Rodinné domy/,
@@ -39,7 +42,9 @@ const PLACES = [
   { name: 'Písek, ÚAP Jihočeského kraje', hash: 'mapa=15.40/49.30900/14.14700&bod=49.309000,14.147000', title: /Občanské vybavení/,
     text: [/Parcela st\. 143\/2/, /Celá parcela leží v jedné ploše/, /Občanské vybavení OU\s*100\s%/] },
   { name: 'Plzeň, data města', hash: 'mapa=15.20/49.74750/13.37760&bod=49.747500,13.377600', title: /Městská obytná/ },
-  { name: 'Olomouc, data města', hash: 'mapa=15.20/49.59380/17.25090&bod=49.593800,17.250900', title: /Veřejné prostranství/ },
+  // využití plochy podle typu z předpony kódu plochy (PU.xx), data/regulativy/500496.json
+  { name: 'Olomouc, data města', hash: 'mapa=15.20/49.59380/17.25090&bod=49.593800,17.250900', title: /Veřejné prostranství/,
+    text: [/Co se tu smí podle územního plánu/, /Využití plochy PU/, /jen pozemky tržišť/] },
   { name: 'Zlín, vektory města', hash: 'mapa=15.20/49.22650/17.66670&bod=49.226500,17.666700', title: /Veřejné prostranství/ },
   { name: 'Brno, výkres města', hash: 'mapa=15.00/49.19510/16.60800&bod=49.195100,16.608000', title: /Výkres územního plánu/ },
   { name: 'Praha, Metropolitní plán', hash: 'mapa=15.00/50.08750/14.42050&bod=50.087500,14.420500', title: /Výkres územního plánu/ },
@@ -168,6 +173,27 @@ for (const [jak, odpoved, veta] of [['neodpovídá', route => route.abort(), /Se
     expect(errors, 'chyby v konzoli').toEqual([]);
   });
 }
+
+// Náchod: plán je jen v bezešvém hlavním výkresu Královéhradeckého kraje (obrázek bez ploch s typem). Karta nabídne výběr typu
+// plochy podle legendy výkresu a pro vybraný typ ukáže „co se tu smí“, využití a regulativy z textové části (data/regulativy/573868.json).
+// Bod z inzerátu na parcele 335/12 v Bražci leží podle výkresu v navržené ploše BI. Server kraje karta nepotřebuje (jen dlaždice mapy).
+test('Náchod, výkres kraje: typ plochy vybraný podle výkresu', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/#mapa=17.00/50.398207/16.150555&bod=50.398207,16.150555');
+  const card = page.locator('#card');
+  await expect(card.locator('.tb-title')).toHaveText(/Výkres územního plánu/, { timeout: 90000 });
+  const vyber = card.locator('select[data-act="regpick"]');
+  await expect(vyber).toBeVisible({ timeout: 60000 });
+  await expect(card).toContainText(/Parcela 335\/12/, { timeout: 60000 });
+  await expect(card).not.toContainText('Co se tu smí podle územního plánu');
+  await vyber.selectOption('BI');
+  for (const t of [/Co se tu smí podle územního plánu/, /hlavní využití: bydlení v rodinných domech/, /Využití plochy BI/, /Nepřípustné/,
+    /Regulativy/, /Plocha BI/, /vybrali podle výkresu/, /po změně č\. 4 \(účinné od 15\. 5\. 2024\)/, /Obec pořizuje změnu č\. 5/])
+    await expect(card).toContainText(t, { timeout: 30000 });
+  await expect(card.locator('select[data-act="regpick"]')).toHaveValue('BI');
+  expect(errors, 'chyby v konzoli').toEqual([]);
+});
 
 // České Budějovice: plochy z ÚAP kraje, výkres města ze stavu 2022. Když ÚAP neodpoví, karta i mapa ukážou výkres ze služby kraje
 // po změně č. 120 (vrstva 1782) a podíly ploch neurčuje (netvrdí, že plán pod parcelou žádnou plochu nevymezuje).

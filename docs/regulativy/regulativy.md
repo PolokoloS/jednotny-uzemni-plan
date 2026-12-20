@@ -231,3 +231,59 @@ Výsledek průzkumu je v kartě pozemku, sekce Regulativy:
 - Kraj Vysočina: text podmínek plochy z dat kraje.
 
 Návrh a odhad pro další obce (obce leadů) je v `docs/regulativy/leady.md`.
+
+## Krok 6: využití ploch a co se tu smí (20. 12. 2026)
+
+U obcí s vytěženými regulativy karta ukazuje i využití plochy podle textové části a pět verdiktů „Co se tu smí podle územního plánu“, každý s odkazem na stranu. Dřív to měly jen Staré Hodějovice, teď i 11 obcí leadů, Olomouc a Náchod.
+
+### Data
+
+U typu plochy v `data/regulativy/<kód>.json`:
+- `vyuziti`: seznamy `hlavni`, `pripustne`, `podminene` a `nepripustne`, položka je `[text, strana]`. Strana je tištěná, odkaz do PDF přičte `pdfPosun`. Kategorie, kterou plán nestanoví, je prázdný seznam a karta napíše „plán neurčuje“.
+- `smi`: pět položek `[verdikt, důvod, strana]` v pořadí rodinný dům, bytový dům, chata (stavba pro rodinnou rekreaci), obchod a služby, dílna a výroba. Verdikt 2 je Ano, 1 Za podmínek, 0 Ne.
+
+### Pravidla verdiktů
+
+- 2: je v hlavním využití, nebo v přípustném bez omezení.
+- 1: přípustné jen s omezením (velikost, „nerušící“, „slučitelné s hlavním využitím“, „pro potřeby plochy“, jen stávající stavby), nebo podmíněně přípustné.
+- 0: výslovně nepřípustné, nebo to plán v ploše vůbec neuvádí (důvod pak zní „plán … v ploše neuvádí“).
+- Důvod začíná kategorií z plánu („hlavní využití:“, „přípustné:“, „podmíněně přípustné:“, „nepřípustné:“) a drží se textu plánu.
+- Obecné bydlení bez určení typu domu: rodinný dům 2, bytový dům 1, protože plán bytové domy výslovně neuvádí. Bydlení „v rodinných domech“: bytový dům 0.
+- Služební byt, byt správce nebo majitele: rodinný dům 1, bytový dům 0. Když plán bydlení (v rodinných domech) výslovně zakazuje a služební byt připouští jen jako výjimku, je rodinný dům 0 a výjimka je v důvodu.
+- Když hlavní využití samo omezuje (jen nerušící výroba, jen prodej pohonných hmot, jen zemědělská výroba), dostane širší kategorie 1. Velikostní strop obchodu v ploše pro obchod a služby (třeba maloobchod do 400 m²) ani limit velikosti chaty v ploše rodinné rekreace verdikt 2 nemění.
+- Občanské vybavení obecně zahrnuje obchod a služby, veřejné vybavení (školy, zdravotnictví, správa) ne. Řemeslná a drobná výroba, výrobní služby a nerušící výroba patří k dílně a výrobě.
+- Plochy, kde se nestaví (zeleň, les, zemědělské a vodní plochy, doprava): verdikty většinou 0, podle textu plánu.
+- Podmínky konkrétních ploch (Z, P), které využití typu mění, jsou v položkách s označením plochy. Verdikt platí pro typ.
+
+Sporné verdikty každé obce jsou s jednou větou proč v jejím auditu.
+
+### Postup
+
+1. Text PDF po stranách s tištěnými čísly připraví `scripts/regulativy_pdf.py`.
+2. Kapitolu s podmínkami využití ploch jsme prošli ručně do `vyuziti.json` (`typy` s `nazev`, `vyuziti` a `smi`, k tomu `kapitola` a `poznamky`).
+3. `scripts/vyuziti_merge.py` zkontroluje tvar, pokrytí kódů a strany a vloží klíče do souboru obce, aniž by ho přeformátoval.
+
+Typy ze seznamu `bezPodminek` dostaly v `typy` položku s prázdnými regulativy a v `bezPodminek` zůstávají. Kód, pro který plán podmínky využití nestanoví, v `typy` není (VD v Kameni). Olomouc má `typy` podle předpony kódu plochy (SU.01-003 je typ SU); `scripts/regulativy_olomouc.py` je při novém běhu zachová. Audit obce (kapitola, strany, sporné verdikty, poznámky) je na konci jejího souboru v `docs/regulativy/obce/`, Olomouc má vlastní `obce/500496_olomouc.md`.
+
+### Počty
+
+| Obec | Kód | Typů | Ano | Za podmínek | Ne | Kapitola |
+|---|---|---|---|---|---|---|
+| Staré Hodějovice | 545074 | 21 | 6 | 5 | 94 | kapitola f (už v předchozím kole) |
+| Lužnice | 508501 | 15 | 3 | 11 | 61 | kapitola F, s. 29 až 37, a E.9 (s. 27 až 29) |
+| Kostelní Radouň | 509108 | 12 | 2 | 8 | 50 | kapitola f, s. 11 až 15 |
+| Větřní | 545830 | 20 | 15 | 31 | 54 | kapitola 1.f), s. 24 až 44 |
+| Bartoušov | 548260 | 19 | 7 | 6 | 82 | kapitola 6, s. 16 až 26 |
+| Litochovice | 551341 | 15 | 4 | 5 | 66 | kapitola 6, s. 10 až 14 |
+| Kámen | 568821 | 20 | 7 | 9 | 84 | kapitola 6, s. 14 až 24 |
+| Štoky | 569593 | 31 | 12 | 29 | 114 | kapitola 6, s. 30 až 46 |
+| Brtnice | 586943 | 28 | 14 | 21 | 105 | kapitola 6, s. 41 až 55 |
+| Polná | 587711 | 31 | 17 | 26 | 112 | kapitola f, s. 26 až 54 |
+| Rouchovany | 591629 | 26 | 7 | 24 | 99 | kapitola F, s. 18 až 30 |
+| Škrdlovice | 596876 | 21 | 11 | 16 | 78 | kapitola I.6.2, s. 21 až 39 |
+| Olomouc | 500496 | 12 | 2 | 13 | 45 | část šest, oddíl I. a II., s. 45 až 62 |
+| Náchod | 573868 | 33 | 14 | 42 | 109 | kapitola 6, s. 78 až 105 (i regulativy) |
+
+### Náchod
+
+Náchod nemá plán v jednotném standardu a zdroj ploch s typem jsme nenašli (bezešvý výkres kraje vrací jen údaje o obci, `nachod.gis.cz` odpovídá „Access Forbidden“, podrobně v `obce/573868_nachod.md`). Soubor `573868.json` proto obsahuje regulativy i využití všech 33 typů z kapitoly 6 a karta nabídne výběr typu plochy podle legendy výkresu (`vykres`). Vybraný typ data plánu nepotvrzují, karta to u verdiktů i regulativů napíše. Stejně by šlo postupovat u jiné obce, která má plán jen jako obrázek výkresu.
