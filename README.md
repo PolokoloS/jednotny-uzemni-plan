@@ -35,7 +35,7 @@ Appka je statický web bez backendu: `index.html` s daty obcí v `obce.json`, hr
 | Stav územních plánů obcí (platný plán, změny, pořizování) | Evidence NGÚP, `uzemniplanovani.gov.cz` |
 | Praha | Hlavní výkres Metropolitního plánu (IPR Praha, dlaždice ArcGIS Online) |
 | Středočeský kraj | Mozaika hlavních výkresů a odkazy na dokumentaci obcí (`gis.kr-stredocesky.cz`), výkresy obcí v GObci (Odolena Voda, Městec Králové, Komárov, Měšice) a GEPRO (Psáry, Velké Přílepy) |
-| Jihočeský kraj | Územně analytické podklady, plochy s rozdílným způsobem využití, hlavní výkresy z digitální ÚPD obcí (Vodňany, Dačice, Soběslav, Veselí nad Lužnicí, Nové Hrady) (`gis.kraj-jihocesky.cz`) |
+| Jihočeský kraj | Územně analytické podklady, plochy s rozdílným způsobem využití a plochy změn, hlavní výkresy z digitální ÚPD obcí (Vodňany, Dačice, Soběslav, Veselí nad Lužnicí, Nové Hrady a záložně dalších 600 obcí, když ÚAP v bodě nic nevrátí) (`gis.kraj-jihocesky.cz`), platná verze a účinnost plánu každé obce z registru územně plánovací dokumentace kraje (`twist-gp.kraj-jihocesky.gov.cz`) |
 | Plzeňský kraj | Výkresy územních plánů jednotlivých obcí (`ags.plzensky-kraj.cz/.../UPD`) |
 | Karlovarský kraj | Mozaika ÚP, legendy a texty obcí, ÚAP současné využití (`geo-ags.kr-karlovarsky.cz`) |
 | Ústecký kraj | Územně analytické podklady, plochy s rozdílným způsobem využití, plochy v jednotném standardu pro Louny, Jílové a Benešov nad Ploučnicí (`ags.kr-ustecky.cz`), Peruc (GObec) |

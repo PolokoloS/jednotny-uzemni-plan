@@ -163,6 +163,12 @@ with open(os.path.join(ROOT, 'dist/zaloha_karet.json'), 'w', encoding='utf-8') a
     json.dump({'parcely': [{k: p[k] for k in ('parcela', 'datum', 'verze', 'hit', 'doc', 'zones') if k in p} for p in zaloha]},
               f, ensure_ascii=False, separators=(',', ':'))
 
+# Registr územních plánů Jihočeského kraje (scripts/upd_jck.py, scripts/dmvs_jck.py): platný plán obce s verzí a účinností,
+# textová část a záložní výkres obce. Karta si ho načte jen v Jihočeském kraji.
+upd_f = os.path.join(ROOT, 'data/upd_jck.json')
+if os.path.exists(upd_f):
+    shutil.copyfile(upd_f, os.path.join(ROOT, 'dist/upd_jck.json'))
+
 # Plochy v jednotném standardu ze souborů obcí (scripts/js_obec.py), když mapová služba NGÚP není veřejná
 js_dir, js_out = os.path.join(ROOT, 'data/js'), os.path.join(ROOT, 'dist/js')
 if os.path.exists(js_out):
