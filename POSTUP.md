@@ -18,7 +18,8 @@ Zadání: Náchod a okolí musí fungovat naplno jako Liberec. Karta pozná typ 
 - [x] Kontrola pěti míst na lokálním sestavení. Karta pozná typ bez vybírání a ukáže podíly: Masarykovo náměstí (st. 14) SM 97 % a OV 2,7 %, Bražec 335/12 BI návrh 100 %, centrum Hronova (128/1) SM 100 %, Kramolna (st. 127) BI 100 %, Liberec (236/1) SC 100 % a (1933/1) BU návrh 87 % a ZU 13 %. Obě tlačítka mapu přebarví zblízka i v pohledu na celou obec a po vypnutí se barvy vrátí.
 - [x] Nezávislá kontrola typů: u 11 pozemků z první sady snímků byl typ odečtený z výkresu ručně, karta poznala u všech stejný.
 - [x] Oprava ořezu mimo Náchodsko: porovnání předchozí produkce s novou verzí na 13 místech. Kde mapa kreslí plochy (okraj Zlína, ORP Chrudim, okraj Liberce, Opava, Chomutov, Louny), je jich stejně nebo víc, nikde míň. Kde kreslí obrázek výkresu (třeba Plzeň, Brno, Tábor, Jihlava), je mapa beze změny.
-- [x] Telefon (simulace, procesor 4× zpomalený, lokální sestavení): karta i obě tlačítka fungují, mapa se přebarví do 2 s.
+- [x] Telefon (simulace, procesor 4× zpomalený), lokálně i na produkci: karta i obě tlačítka fungují, karta se otevírá zhruba stejně rychle jako v předchozí verzi.
+- Zjištěno po nasazení: posun mapy nad celým městem (přiblížení 13 až 14) se po puštění na chvíli zasekne, na notebooku na 0,2 až 0,4 s, na 4× pomalejším telefonu na 1 až 2 s. V předchozí verzi to bylo do 0,1 s a do 0,5 s. Od přiblížení 15,5 je na notebooku plynulý. Příčina: plochy všech obcí ve výřezu a jejich ořez hranicí (`drawRings`) se překreslí v jednom snímku.
 - [x] PR #13 (https://github.com/PolokoloS/jednotny-uzemni-plan/pull/13), CI prošlo, všech 46 testů napoprvé. Výpadek cizího serveru: z GitHubu neodpověděly ÚAP Ústeckého kraje, karta v Lounech ukázala uložený výsledek, s tím test počítá.
 - [x] Nasazení (jedno, merge `ccc04e66`, 26. 12. 2026). Úvodní stránka a všech 42 souborů s plochami a regulativy je na produkci stejných jako v lokálním sestavení. CI na `main` prošlo, 46 testů.
 - [x] Kontrola stejných pěti míst na produkci: typy, podíly i verdikty stejné jako lokálně, obě tlačítka mapu přebarví zblízka i v pohledu na celou obec, karta se otevře do 4 s, konzole bez chyb. Nenačte se jen `mapy.gov.cz` (NGÚP za přihlášením), mapa s tím počítá.
@@ -179,6 +180,7 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
 1. Suchý Důl přidat, až vyjde nový územní plán (pořizuje se).
 2. Body u ostatních leadů dál nekontrolovat, zadavatel jim nepíše (16. 12. 2026); výjimka Náchod na výslovné zadání 20. 12. 2026.
 3. Případně dál: přepočet seznamu obcí bez ploch v ÚAP, až kraj výpadek opraví (`--bez-dat` v `dmvs_jck.py`), ORP Děčín (T-MAPY, asi 30 obcí), další města z PDF (limit 500 MB má rezervu): Klášterec nad Ohří a Duchcov mají zdroje připravené. U Malých Svatoňovic vyměnit výkres za úplné znění po změně č. 4, až bude účinná (je na `upd.trutnov.cz/upd/d/male-svatonovice`).
+4. Zrychlit posun nad celým městem na Náchodsku: ořez hranicí si pamatovat a obce překreslovat postupně, případně zdálky kreslit zjednodušené plochy.
 
 ## Rozhodnutí
 
