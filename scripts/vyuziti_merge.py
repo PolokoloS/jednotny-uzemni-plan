@@ -16,7 +16,7 @@ import json, re, sys
 
 KAT = ['hlavni', 'pripustne', 'podminene', 'nepripustne']
 # důvod verdiktu Ano nesmí mít limit ani podmínku (Krok 6 v regulativy.md), pak je to Za podmínek
-LIMIT = re.compile(r'\d\s?m²|\bNP\b|podlaž|podmíněn|pokud|\bjen (do|v|ve|při|když|stávající|místní|lokální|slučiteln|podmíněně)', re.I)
+LIMIT = re.compile(r'\d\s?m²|\bNP\b|\bpodlaž|podmíněn|pokud|\bjen (do|v|ve|při|když|stávající|místní|lokální|slučiteln|podmíněně)', re.I)
 LIT = re.compile(r'-?\d+(\.\d+)?([eE][+-]?\d+)?|true|false|null')
 
 

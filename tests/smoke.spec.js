@@ -139,7 +139,7 @@ for (const [jak, odpoved] of [['neodpovídá', route => route.abort()], ['vrací
 // Přísné verdikty (docs/regulativy/regulativy.md, Krok 6): „Ano“ jen tam, kde důvod nemá limit ani podmínku. Bez prohlížeče, čte data.
 test('verdikty Ano bez limitu a podmínky v důvodu', () => {
   const dir = path.join(__dirname, '..', 'data', 'regulativy'), spatne = [];
-  const limit = /\d\s?m²|\bNP\b|podlaž|podmíněn|pokud|\bjen (do|v|ve|při|když|stávající|místní|lokální|slučiteln|podmíněně)/i;
+  const limit = /\d\s?m²|\bNP\b|\bpodlaž|podmíněn|pokud|\bjen (do|v|ve|při|když|stávající|místní|lokální|slučiteln|podmíněně)/i;
   let ano = 0;
   for (const f of fs.readdirSync(dir)) {
     const D = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
