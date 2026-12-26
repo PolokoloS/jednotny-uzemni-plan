@@ -6,10 +6,13 @@ const fs = require('fs'), path = require('path');
 // ÚAP Jihočeského kraje: vrstvy, ze kterých karta bere plochu (jednotný standard, návrh, stav), a záložní vrstva ploch změn
 const JCK = 'https://gis.kraj-jihocesky.cz/gis/rest/services/UP/UAP_ORP/MapServer';
 const JCK_ZMENY = 'https://gis.kraj-jihocesky.cz/gis/rest/services/UP/UAP_01_urban/MapServer/6';
+const UK = 'https://ags.kr-ustecky.cz/arcgis/rest/services/UAP/uap_projekt/MapServer/4';
 
 const PLACES = [
   // NGÚP od listopadu 2026 bez přihlášení neodpovídá, ukázka jednotného standardu je proto z dat kraje
+  // server Ústeckého kraje z GitHubu občas neodpovídá (26. 12. 2026): karta pak má ukázat uložený výsledek (zaloha: true)
   { name: 'Louny, jednotný standard v datech kraje', hash: 'mapa=16.30/50.35320/13.78455&bod=50.353199,13.784554', title: /Rodinné domy/,
+    zdroj: { nazev: 'ÚAP Ústeckého kraje', vrstvy: [UK], zaloha: true },
     text: [/Parcela zasahuje do 2 ploch/, /Park PZ, návrh/] },
   { name: 'Jihlava, data Kraje Vysočina', hash: 'mapa=15.40/49.39610/15.59110&bod=49.396100,15.591100', title: /Centrum města/ },
   // regulativy z textu podmínek plochy v datech Kraje Vysočina (bez čísla strany)
@@ -96,7 +99,8 @@ async function plochyVBode(request, p) {
 
 for (const p of PLACES) {
   test(p.name, async ({ page, request }) => {
-    if (p.zdroj && await plochyVBode(request, p) === 0) {
+    const ploch = p.zdroj ? await plochyVBode(request, p) : undefined;     // null = zdroj neodpovídá ani přímo testu
+    if (ploch === 0) {
       const msg = `Výpadek zdroje: ${p.zdroj.nazev} v místě testu nevrací žádnou plochu, test se přeskočil.`;
       console.log(`${p.name}: ${msg}`);
       test.skip(true, msg);
@@ -106,8 +110,13 @@ for (const p of PLACES) {
     await page.goto('/#' + p.hash);
     await expect(page.locator('#card .tb-title')).toHaveText(p.title, { timeout: 90000 });
     for (const t of p.text || []) await expect(page.locator('#card')).toContainText(t, { timeout: 60000 });
-    // živá data, ne uložený výsledek karty (data/zaloha_karet.json), který by výpadek zdroje zakryl
-    await expect(page.locator('#card .zaloha-strip')).toHaveCount(0);
+    // živá data, ne uložený výsledek karty (data/zaloha_karet.json), který by výpadek zdroje zakryl;
+    // u míst se zaloha: true smí být uložený výsledek vidět, jen když zdroj opravdu neodpovídá
+    const pruh = page.locator('#card .zaloha-strip');
+    if (ploch === null && p.zdroj.zaloha && await pruh.count()) {
+      await expect(pruh).toContainText('Zdroj kraje je teď nedostupný');
+      console.log(`${p.name}: Výpadek zdroje: ${p.zdroj.nazev} neodpovídá, karta ukázala uložený výsledek.`);
+    } else await expect(pruh).toHaveCount(0);
     expect(errors, 'chyby v konzoli').toEqual([]);
   });
 }
