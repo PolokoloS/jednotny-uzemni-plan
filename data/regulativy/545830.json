@@ -21,7 +21,7 @@
     "nepripustne": [["samostatné pozemky staveb pro rodinnou rekreaci", "25"], ["fotovoltaické elektrárny na samostatných pozemcích, umisťované na terénu", "25"], ["větrné elektrárny", "25"], ["vše ostatní, než je uvedeno", "25"]]},
    "smi": [
     [2, "hlavní využití: pozemky staveb pro bydlení", "24"],
-    [2, "hlavní využití: stavby pro bydlení, plán u plochy stanoví i podlažnost bytových domů (do 4 NP)", "24"],
+    [1, "hlavní využití: stavby pro bydlení; bytové domy nejvýš 4 nadzemní podlaží", "24–25"],
     [1, "přípustné: stavby pro rodinnou rekreaci, ne však na samostatných pozemcích", "24"],
     [1, "podmíněně přípustné: občanské vybavení, bez budov obchodního prodeje nad 1 000 m²", "25"],
     [1, "podmíněně přípustné: další stavby slučitelné s bydlením, nesnižující jeho pohodu; výrobu plán výslovně neuvádí", "25"]]},
@@ -173,7 +173,7 @@
     [1, "podmíněně přípustné: nové stavby pro bydlení související s využitím plochy; bytové domy plán výslovně neuvádí", "39"],
     [0, "nepřípustné: stavby pro rodinnou rekreaci na samostatných pozemcích", "39"],
     [2, "přípustné: obchodní prodej; hlavní využití zahrnuje i služby", "39"],
-    [2, "hlavní využití: zemědělská výroba; průmyslová výroba jen podmíněně", "39"]]},
+    [1, "hlavní využití: zemědělská výroba; průmyslová výroba jen podmíněně", "39"]]},
   "HU": {"nazev": "Plochy smíšené výrobní všeobecné",
    "zastavitelnost": null, "vyska": null, "zelen": null, "vymera": null,
    "dalsi": [["ve stavbě pro zemědělství nejvýš 3 byty, dohromady nejvýš třetina podlahové plochy stavby a nejvýš 300 m² (podmíněně)", "40"],

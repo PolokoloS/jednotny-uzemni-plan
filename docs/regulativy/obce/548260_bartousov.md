@@ -104,12 +104,12 @@ Klíče `vyuziti` a `smi` u typů v `data/regulativy/548260.json` (hlavní, př�
 ### Sporné verdikty
 
 1. **SV dílna a výroba 1, ačkoli jde o hlavní využití.** Plán řadí výrobu a služby do hlavního využití jen „pokud svým provozem nebudou významně narušovat okolní životní prostředí“, což je obdoba podmínky „nerušící“; podle doslovného pravidla zadání by hlavní využití dalo 2.
-2. **SV obchod a služby 2.** Občanské vybavení lokálního významu je hlavní využití; „lokálního významu“ beru jako popis rozsahu, ne jako podmínku, běžný obchod v obci ho splní.
+2. **SV obchod a služby 1.** Občanské vybavení je v hlavním využití jen lokálního významu a služby jen bez významného narušení okolí (26. 12. 2026 přísnější pravidlo: limit nebo podmínka v textu znamená Za podmínek).
 3. **SV bytový dům 1.** Hlavní využití je obecně bydlení, bytové domy plán výslovně neuvádí (podle pravidel verdiktů v `docs/regulativy/regulativy.md`).
 4. **OV bytový dům 1, rodinný dům 0.** Rodinné domy jsou výslovně nepřípustné, bydlení je přípustné jen integrované do staveb občanského vybavení; samostatný bytový dům by přípustný nebyl.
 5. **VS obchod a služby 0.** Občanské vybavení je výslovně nepřípustné; přípustné jsou jen služby související s výrobou a skladováním, které nepovažuji za obchod a služby pro veřejnost.
 6. **VZ a VS chata 0.** Nepřípustné jsou stavby pro bydlení či ubytování; plán sám definuje rodinnou rekreaci (RI) jako stavby pro přechodné ubytování, takže zákaz se týká i chat.
-7. **RI chata 2.** Hlavní využití jsou stavby pro přechodné ubytování individuálního charakteru, tedy chaty (zastavěná plocha do 50 m², pozemek do 800 m², 1 NP a podkroví).
+7. **RI chata 1.** Hlavní využití jsou stavby pro přechodné ubytování individuálního charakteru, tedy chaty, ale jen do 50 m² zastavěné plochy, na pozemku do 800 m² a s 1 NP a podkrovím (26. 12. 2026 přísnější pravidlo: limit nebo podmínka v textu znamená Za podmínek).
 8. **DS a DZ obchod a služby 1.** Občanské vybavení je přípustné jen integrované do staveb pro silniční či železniční dopravu.
 
 ### Poznámky k vytěžení

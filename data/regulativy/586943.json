@@ -151,7 +151,7 @@
     [0, "nepřípustné: využití pro bydlení v rodinných domech", "46"],
     [0, "plán bytové domy v ploše neuvádí, podmíněně jen přechodné bydlení a byty správců", "46"],
     [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí", "46"],
-    [2, "přípustné: obchodní zařízení, stravování, ubytování a služby; velkoplošný prodej nad 200 m² podmíněně", "46"],
+    [1, "přípustné: obchodní zařízení, stravování, ubytování a služby; velkoplošný prodej nad 200 m² jen podmíněně", "46"],
     [1, "přípustné: výrobní služby bez rušivých účinků na okolí; podmíněně řemesla nesnižující kvalitu prostředí", "46"]]},
     "OS": {
       "nazev": "Plochy občanského vybavení – sport a tělovýchova",
@@ -195,7 +195,7 @@
     [2, "přípustné: stavby pro bydlení, rodinné i bytové domy", "48"],
     [2, "přípustné: stavby pro bydlení, rodinné i bytové domy", "48"],
     [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí", "48"],
-    [2, "hlavní využití: veřejná i komerční vybavenost; nepřípustný velkoplošný prodej a služby nad 200 m²", "48"],
+    [1, "hlavní využití: veřejná i komerční vybavenost; velkoplošný prodej a služby nad 200 m² nepřípustné", "48"],
     [1, "podmíněně přípustné: nerušící výroba, řemesla a služby, které nezvyšují dopravní zátěž", "48"]]},
     "SV": {
       "nazev": "Plochy smíšené obytné – venkovské",

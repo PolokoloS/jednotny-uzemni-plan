@@ -115,7 +115,7 @@ Klíče `vyuziti` a `smi` u typů v `data/regulativy/551341.json` (hlavní, př�
 ### Sporné verdikty
 
 1. SV, bytový dům 1: hlavní využití je bydlení v rodinných domech, přípustné je ale i bydlení v nízkopodlažní zástavbě bez určení typu domu. Bytové domy plán výslovně neuvádí.
-2. SV, obchod 2: občanské vybavení je přípustné, nepřípustná jsou jen rozsáhlá obchodní zařízení. Podnikatelské aktivity jsou ale zároveň podmíněně přípustné (hygienické limity na hranici pozemku).
+2. SV, obchod 1: občanské vybavení je přípustné, rozsáhlá obchodní zařízení (supermarkety, hypermarkety) ale nepřípustná a podnikatelské aktivity jen podmíněně přípustné (hygienické limity na hranici pozemku) (26. 12. 2026 přísnější pravidlo: limit nebo podmínka v textu znamená Za podmínek).
 3. OS a OV, chata 0: přípustné jsou „stavby pro turistiku a rekreaci“. Stavby pro rodinnou rekreaci plán výslovně uvádí jen v SV, tady je proto beru jako neuvedené.
 4. OS, obchod 0: plocha je pro sport a rekreaci, obchod a služby plán neuvádí (jen stavby k zajištění užívání občanského vybavení).
 5. OV, obchod 1: hlavní využití zahrnuje „občanskou vybavenost“, plocha je ale vymezená pro veřejné vybavení (církev, školství, správa). Obchod plán výslovně neuvádí.

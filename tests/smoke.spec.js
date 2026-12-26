@@ -1,6 +1,7 @@
 // Kontrola, že se aplikace načte bez chyb a karta místa funguje u každého typu zdroje.
 // Hodnoty jsou z živých dat. Když se plán obce změní, upravte očekávaný text.
 const { test, expect } = require('@playwright/test');
+const fs = require('fs'), path = require('path');
 
 // ÚAP Jihočeského kraje: vrstvy, ze kterých karta bere plochu (jednotný standard, návrh, stav), a záložní vrstva ploch změn
 const JCK = 'https://gis.kraj-jihocesky.cz/gis/rest/services/UP/UAP_ORP/MapServer';
@@ -63,7 +64,8 @@ const PLACES = [
       // platná verze z registru územních plánů kraje (data/upd_jck.json), data kraje jsou ke starší verzi
       /Platný plán/, /Územní plán Staré Hodějovice, úplné znění po změně č\. 1, účinné od 4\. 10\. 2022/, /Podle registru kraje platí změna účinná od 4\. 10\. 2022/,
       // co se tu smí podle podmínek využití plochy BR v textové části (data/regulativy/545074.json, vyuziti a smi)
-      /Co se tu smí podle územního plánu/, /hlavní využití: rodinné domy individuální a dvojdomy/, /Využití plochy BR/, /Nepřípustné/, /bytové domy a řadové rodinné domy/,
+      /Co se tu smí podle územního plánu/, /Rodinný dům\s*Ano\s*hlavní využití: rodinné domy individuální a dvojdomy/, /Bytový dům\s*Ne/, /Chata\s*Ne/,
+      /Obchod, služby\s*Za podmínek/, /Dílna, výroba\s*Za podmínek/, /Využití plochy BR/, /Nepřípustné/, /bytové domy a řadové rodinné domy/,
       // regulativy z textové části úplného znění: plocha Z7 ve speciální ploše SP 03
       /Regulativy/, /zastavitelná plocha Z7/, /speciální plocha SP 03/, /do 35 %, nejvýš 350 m²/, /nejvýš 10,5 m/, /veřejnou kanalizaci/, /přední polovině pozemku/] },
   // parcela ve třech plochách (ORP České Budějovice), podíly z ploch kraje: při výpadku vrstev 18 a 19 z vrstvy ploch změn
@@ -129,10 +131,26 @@ for (const [jak, odpoved] of [['neodpovídá', route => route.abort()], ['vrací
     for (const t of [/Parcela 308\/2/, /BR_Z7/, /Celá parcela leží v jedné ploše/, /Rodinné domy B, návrh\s*100\s%/, /Uložený výsledek karty ke dni 14\. 12\. 2026/,
       /účinnost- 18\.12\.2020/, /Údaje ke dni\s*14\. 12\. 2026, uložený výsledek karty/,
       // typ BR, plocha Z7 a speciální plocha SP 03 s regulativy z data/regulativy/545074.json
-      /Plocha BR/, /zastavitelná plocha Z7/, /speciální plocha SP 03/, /do 35 %, nejvýš 350 m²/, /nejvýš 10,5 m/]) await expect(card).toContainText(t, { timeout: 30000 });
+      /Rodinný dům\s*Ano/, /Obchod, služby\s*Za podmínek/, /Plocha BR/, /zastavitelná plocha Z7/, /speciální plocha SP 03/, /do 35 %, nejvýš 350 m²/, /nejvýš 10,5 m/]) await expect(card).toContainText(t, { timeout: 30000 });
     expect(errors, 'chyby v konzoli').toEqual([]);
   });
 }
+
+// Přísné verdikty (docs/regulativy/regulativy.md, Krok 6): „Ano“ jen tam, kde důvod nemá limit ani podmínku. Bez prohlížeče, čte data.
+test('verdikty Ano bez limitu a podmínky v důvodu', () => {
+  const dir = path.join(__dirname, '..', 'data', 'regulativy'), spatne = [];
+  const limit = /\d\s?m²|\bNP\b|podlaž|podmíněn|pokud|\bjen (do|v|ve|při|když|stávající|místní|lokální|slučiteln|podmíněně)/i;
+  let ano = 0;
+  for (const f of fs.readdirSync(dir)) {
+    const D = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    for (const [k, t] of Object.entries(D.typy || {})) for (const [v, why] of t.smi || []) {
+      if (v === 2) ano++;
+      if (v === 2 && limit.test(why)) spatne.push(`${f} ${k}: ${why}`);
+    }
+  }
+  expect(spatne).toEqual([]);
+  expect(ano).toBeGreaterThan(80);
+});
 
 test('mapa pokrytí', async ({ page }) => {
   const errors = [];

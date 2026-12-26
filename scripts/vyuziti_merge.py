@@ -15,6 +15,8 @@ Spuštění: python -I scripts/vyuziti_merge.py <repo> <složka vytěžení> <k�
 import json, re, sys
 
 KAT = ['hlavni', 'pripustne', 'podminene', 'nepripustne']
+# důvod verdiktu Ano nesmí mít limit ani podmínku (Krok 6 v regulativy.md), pak je to Za podmínek
+LIMIT = re.compile(r'\d\s?m²|\bNP\b|podlaž|podmíněn|pokud|\bjen (do|v|ve|při|když|stávající|místní|lokální|slučiteln|podmíněně)', re.I)
 LIT = re.compile(r'-?\d+(\.\d+)?([eE][+-]?\d+)?|true|false|null')
 
 
@@ -122,8 +124,10 @@ def check(V, want, pages):
             if not (isinstance(s, list) and len(s) == 3 and s[0] in (0, 1, 2) and isinstance(s[1], str) and isinstance(s[2], str)):
                 errs.append(f'{k}.smi[{n}]: {s!r:.80}')
                 continue
-            if s[2] not in pages:
+            if not all(p in pages for p in re.split(r'\s*[–,]\s*', s[2])):
                 errs.append(f'{k}.smi[{n}]: strana {s[2]} v textu není')
+            if s[0] == 2 and LIMIT.search(s[1]):
+                errs.append(f'{k}.smi[{n}]: Ano s limitem nebo podmínkou, má být Za podmínek: {s[1][:90]}')
             if not re.match(r'(hlavní využití|přípustné|podmíněně přípustné|nepřípustné|plán )', s[1]):
                 warns.append(f'{k}.smi[{n}]: důvod „{s[1][:70]}“')
             if len(s[1]) > 160:

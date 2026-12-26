@@ -244,13 +244,14 @@ U typu plochy v `data/regulativy/<kód>.json`:
 
 ### Pravidla verdiktů
 
-- 2: je v hlavním využití, nebo v přípustném bez omezení.
-- 1: přípustné jen s omezením (velikost, „nerušící“, „slučitelné s hlavním využitím“, „pro potřeby plochy“, jen stávající stavby), nebo podmíněně přípustné.
+- 2: je v hlavním využití, nebo v přípustném, a text k tomu využití neuvádí žádný limit ani podmínku.
+- 1: přípustné jen s omezením (velikost, podlažnost, „nerušící“, „slučitelné s hlavním využitím“, „pro potřeby plochy“, jen místního významu, jen stávající stavby, jen v některých plochách), nebo podmíněně přípustné, i když jde jen o část využití. Platí i pro hlavní využití.
 - 0: výslovně nepřípustné, nebo to plán v ploše vůbec neuvádí (důvod pak zní „plán … v ploše neuvádí“).
 - Důvod začíná kategorií z plánu („hlavní využití:“, „přípustné:“, „podmíněně přípustné:“, „nepřípustné:“) a drží se textu plánu.
 - Obecné bydlení bez určení typu domu: rodinný dům 2, bytový dům 1, protože plán bytové domy výslovně neuvádí. Bydlení „v rodinných domech“: bytový dům 0.
 - Služební byt, byt správce nebo majitele: rodinný dům 1, bytový dům 0. Když plán bydlení (v rodinných domech) výslovně zakazuje a služební byt připouští jen jako výjimku, je rodinný dům 0 a výjimka je v důvodu.
-- Když hlavní využití samo omezuje (jen nerušící výroba, jen prodej pohonných hmot, jen zemědělská výroba), dostane širší kategorie 1. Velikostní strop obchodu v ploše pro obchod a služby (třeba maloobchod do 400 m²) ani limit velikosti chaty v ploše rodinné rekreace verdikt 2 nemění.
+- Když hlavní využití samo omezuje (jen nerušící výroba, jen prodej pohonných hmot, jen zemědělská výroba), dostane širší kategorie 1. Od 26. 12. 2026 přísněji: velikostní strop obchodu (nové prodejny do 400 m², maloobchod do 800 m²) i limit velikosti chaty (do 35 m², 1 NP) znamenají 1. Do té doby verdikt 2 neměnily, změnilo se 25 verdiktů v 11 obcích.
+- Běžné omezení, které platí pro celou plochu, verdikt 2 nemění: provozy bez negativních vlivů za hranicí pozemku (Větřní HU), těžký průmysl v ploše lehkého průmyslu, řadové domy v ploše individuálních rodinných domů. Výška a zastavitelnost společná pro všechny stavby v ploše patří do Regulativů, ne do verdiktu.
 - Občanské vybavení obecně zahrnuje obchod a služby, veřejné vybavení (školy, zdravotnictví, správa) ne. Řemeslná a drobná výroba, výrobní služby a nerušící výroba patří k dílně a výrobě.
 - Plochy, kde se nestaví (zeleň, les, zemědělské a vodní plochy, doprava): verdikty většinou 0, podle textu plánu.
 - Podmínky konkrétních ploch (Z, P), které využití typu mění, jsou v položkách s označením plochy. Verdikt platí pro typ.
@@ -269,20 +270,20 @@ Typy ze seznamu `bezPodminek` dostaly v `typy` položku s prázdnými regulativy
 
 | Obec | Kód | Typů | Ano | Za podmínek | Ne | Kapitola |
 |---|---|---|---|---|---|---|
-| Staré Hodějovice | 545074 | 21 | 6 | 5 | 94 | kapitola f (už v předchozím kole) |
+| Staré Hodějovice | 545074 | 21 | 4 | 7 | 94 | kapitola f (už v předchozím kole) |
 | Lužnice | 508501 | 15 | 3 | 11 | 61 | kapitola F, s. 29 až 37, a E.9 (s. 27 až 29) |
 | Kostelní Radouň | 509108 | 12 | 2 | 8 | 50 | kapitola f, s. 11 až 15 |
-| Větřní | 545830 | 20 | 15 | 31 | 54 | kapitola 1.f), s. 24 až 44 |
-| Bartoušov | 548260 | 19 | 7 | 6 | 82 | kapitola 6, s. 16 až 26 |
-| Litochovice | 551341 | 15 | 4 | 5 | 66 | kapitola 6, s. 10 až 14 |
-| Kámen | 568821 | 20 | 7 | 9 | 84 | kapitola 6, s. 14 až 24 |
-| Štoky | 569593 | 31 | 12 | 29 | 114 | kapitola 6, s. 30 až 46 |
-| Brtnice | 586943 | 28 | 14 | 21 | 105 | kapitola 6, s. 41 až 55 |
-| Polná | 587711 | 31 | 17 | 26 | 112 | kapitola f, s. 26 až 54 |
+| Větřní | 545830 | 20 | 13 | 33 | 54 | kapitola 1.f), s. 24 až 44 |
+| Bartoušov | 548260 | 19 | 5 | 8 | 82 | kapitola 6, s. 16 až 26 |
+| Litochovice | 551341 | 15 | 3 | 6 | 66 | kapitola 6, s. 10 až 14 |
+| Kámen | 568821 | 20 | 5 | 11 | 84 | kapitola 6, s. 14 až 24 |
+| Štoky | 569593 | 31 | 10 | 31 | 114 | kapitola 6, s. 30 až 46 |
+| Brtnice | 586943 | 28 | 12 | 23 | 105 | kapitola 6, s. 41 až 55 |
+| Polná | 587711 | 31 | 14 | 29 | 112 | kapitola f, s. 26 až 54 |
 | Rouchovany | 591629 | 26 | 7 | 24 | 99 | kapitola F, s. 18 až 30 |
-| Škrdlovice | 596876 | 21 | 11 | 16 | 78 | kapitola I.6.2, s. 21 až 39 |
-| Olomouc | 500496 | 12 | 2 | 13 | 45 | část šest, oddíl I. a II., s. 45 až 62 |
-| Náchod | 573868 | 33 | 14 | 42 | 109 | kapitola 6, s. 78 až 105 (i regulativy) |
+| Škrdlovice | 596876 | 21 | 7 | 20 | 78 | kapitola I.6.2, s. 21 až 39 |
+| Olomouc | 500496 | 12 | 0 | 15 | 45 | část šest, oddíl I. a II., s. 45 až 62 |
+| Náchod | 573868 | 33 | 11 | 45 | 109 | kapitola 6, s. 78 až 105 (i regulativy) |
 
 ### Náchod
 

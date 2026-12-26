@@ -55,7 +55,7 @@
    "smi": [
     [0, "nepřípustné: stavby k trvalému bydlení", "18"],
     [0, "nepřípustné: stavby k trvalému bydlení", "18"],
-    [2, "hlavní využití: chaty (novostavby přízemní, do 35 m² a 6,5 m)", "18"],
+    [1, "hlavní využití: chaty; novostavby jen přízemní, do 35 m² a 6,5 m výšky", "18"],
     [0, "plán v ploše připouští jen chatu a jeden doplňkový objekt", "18"],
     [0, "plán v ploše připouští jen chatu a jeden doplňkový objekt", "18"]]},
   "RZ": {"nazev": "Plochy rekreace – zahrádky",
@@ -124,7 +124,7 @@
     [2, "přípustné: rodinné domy individuální a dvojdomy", "20"],
     [0, "nepřípustné: bytové domy a řadové rodinné domy", "20"],
     [1, "přípustná je rekreace, samostatnou chatu plán výslovně neuvádí", "20"],
-    [2, "přípustné: obchod, pohostinství, ubytování, objekty pro podnikání do 1 500 m²", "20"],
+    [1, "přípustné: obchod, pohostinství, ubytování; objekty pro podnikání jen do 1 500 m²", "20"],
     [1, "přípustné: opravny a výrobny do 1 500 m², jen bez nadměrné zátěže okolí", "20"]]},
   "ZP": {"nazev": "Plochy veřejných prostranství – zeleň pobytová",
    "zastavitelnost": null,

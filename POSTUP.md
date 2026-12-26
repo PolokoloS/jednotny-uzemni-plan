@@ -16,7 +16,9 @@ Zadání: „ano a plus tam udělej Náchod“, tedy doplnit využití ploch z t
 - [x] Odečet z výkresu kraje pro zprávu (ne do dat): bod 1 (st. 7, k. ú. Náchod) leží v ploše SM, bod 2 (335/12, k. ú. Bražec) v navržené ploše BI, zastavitelná plocha Z1/br.
 - [x] Ověřeno lokálně: karty Kámen, Brtnice, Škrdlovice, Litochovice, Rouchovany, Bartoušov, Polná, Lužnice a Olomouc ukazují „Co se tu smí podle územního plánu“ a využití plochy; Náchod st. 7 s typem SM a 335/12 s typem BI (verdikty, využití, regulativy, věta o změně č. 5, bez chyb v konzoli).
 - [x] Smoke testy: nový test Náchod (výběr typu, jen katastr ČÚZK a soubor regulativů), Polná, Lužnice, Litochovice a Olomouc kontrolují i „co se tu smí“; lokálně prošlo všech 31. Dokumentace: `docs/regulativy/regulativy.md` (Krok 6: pravidla verdiktů, postup, počty, Náchod), audity v `docs/regulativy/obce/`, `leady.md`, CLAUDE.md, README a text O mapě.
-- [ ] PR a CI, nasazení až na „nasaď“.
+- [x] PR #11, CI prošlo (20. 12. 2026).
+- [x] Přísnější verdikty (zadání 26. 12. 2026): „Ano“, které má v textu limit nebo podmínku (velikost, podlažnost, jen podmíněně, jen některé plochy), je teď „Za podmínek“. Změnilo se 25 verdiktů v 11 obcích (Náchod SM, OM a VZ, Polná SC, SM a RI, Škrdlovice SC, OM, RI a VZ, Staré Hodějovice RCH a SB, Olomouc SU a RI, Větřní BU a VZ, Bartoušov SV a RI, Litochovice SV, Kámen SV a VZ, Štoky SM a VL, Brtnice KV a SC). Běžné omezení celé plochy verdikt nemění (Větřní HU, Štoky SM bytový dům „bez omezení typu“, těžký průmysl v ploše lehkého průmyslu). 308/2 (BR) beze změny, testy hlídají i její verdikty. Pravidlo je v `docs/regulativy/regulativy.md` (Krok 6), hlídá ho `scripts/vyuziti_merge.py` a test „verdikty Ano bez limitu a podmínky v důvodu“.
+- [x] Nasazení PR #11 (pokyn 26. 12. 2026: „testy, commit, a když projdou, nasaď“).
 
 ## Pět bodů BARTL Group, Jihočeský kraj (16. až 20. 12. 2026, větev `jck-zalozni`)
 

@@ -113,13 +113,14 @@ Strany podle typů: SC 21 až 22, SV 23 až 24, OV 24 až 25, OH 25 až 26, OM 2
 
 ### Sporné verdikty
 
-- SC, obchod a služby = 2: přípustná je „občanská vybavenost a služby“ bez omezení, maloobchod jako podnikatelská aktivita je ale zároveň jen podmíněně přípustný (pro obyvatele lokality, slučitelný s bydlením); obhajitelné je i 1.
-- OM, obchod a služby = 2: obchod a služby jsou hlavní využití, obchod ale jen jako maloobchod do 400 m² prodejní plochy; při přísném čtení 1.
+- SC, obchod a služby = 1: přípustná je „občanská vybavenost a služby“, maloobchod jako podnikatelská aktivita je ale jen podmíněně přípustný (pro obyvatele lokality, slučitelný s bydlením) (26. 12. 2026 přísnější pravidlo: limit nebo podmínka v textu znamená Za podmínek).
+- OM, obchod a služby = 1: obchod a služby jsou hlavní využití, obchod ale jen jako maloobchod do 400 m² prodejní plochy.
+- RI, chata = 1: stavby pro individuální rekreaci jen do 30 m², podmíněně do 50 m² a 10 % pozemku.
 - OV, rodinný dům = 1 a bytový dům = 1: plán připouští jen služební a startovací byty (podmíněně i byty správců a majitelů); startovací byty mohou znamenat menší bytový dům, stejně dobře by obstála 0.
 - VZ, rodinný dům = 1: jen podmíněně služební byty správců a majitelů vázané na výrobu; bytový dům 0, protože plán uvádí jen služební byty.
 - VS, rodinný dům = 1 a bytový dům = 1: podmíněně přípustné jsou „obytné objekty“ související s výrobou, typ domu plán neurčuje (podle pravidla pro obecné bydlení dostal i bytový dům 1).
 - VZ a VS, obchod a služby = 1: služby jsou přípustné (u VZ související se zemědělskou výrobou a agroturistikou), obchod jen podmíněně jako prodejna výrobků vázaná na výrobu.
-- VZ, dílna a výroba = 2: hlavní využití je zemědělská výroba a podnikatelské aktivity; jiná výroba je přípustná, jen když její vliv nezasáhne bydlení a občanské vybavení.
+- VZ, dílna a výroba = 1: hlavní využití je zemědělská výroba a podnikatelské aktivity; jiná výroba je přípustná, jen když její vliv nezasáhne bydlení a občanské vybavení. U VS je drobná výroba přímo v hlavním využití, proto 2.
 - PV, obchod a služby = 1: přípustné je jen občanské vybavení slučitelné s účelem veřejného prostranství, podmíněně stravování s posezením a tržiště.
 - ZV, obchod a služby = 1: jen občanské vybavení slučitelné s účelem veřejného prostranství, příklady v textu ale uvádějí jen sportoviště, hřiště a drobnou architekturu; obhajitelná je i 0.
 

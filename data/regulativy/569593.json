@@ -239,7 +239,7 @@
     [2, "přípustné: stavby pro bydlení", "36"],
     [2, "přípustné: stavby pro bydlení bez omezení typu, plán počítá i se zahradami hromadného bydlení", "36"],
     [1, "přípustné: stavby pro rekreaci (např. agroturistika, penziony), chatu plán výslovně neuvádí", "36"],
-    [2, "hlavní využití: komerční obslužná sféra; přípustné obchod a služby slučitelné s bydlením", "36"],
+    [1, "hlavní využití: komerční obslužná sféra; obchod a služby jen slučitelné s bydlením", "36"],
     [1, "hlavní využití: jen nerušící výrobní činnosti; řemesla a drobná výroba podmíněně", "36"]]},
     "VL": {
       "nazev": "Plochy výroby a skladování – lehká výroba",
@@ -259,7 +259,7 @@
     [0, "nepřípustné: využití pro bydlení", "39"],
     [0, "nepřípustné: využití pro bydlení a rekreaci", "39"],
     [1, "přípustné: plošně a dopravně náročné komerční aktivity a služby; občanská vybavenost nepřípustná", "38"],
-    [2, "hlavní využití: výroba a skladování; v ploše Z.38 jen při prokázání limitů hluku", "38"]]},
+    [1, "hlavní využití: výroba a skladování; v ploše Z.38 jen při prokázání limitů hluku", "38"]]},
     "VD": {
       "nazev": "Plochy výroby a skladování – drobná výroba a služby",
       "zastavitelnost": null,

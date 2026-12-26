@@ -30,7 +30,8 @@ Strany po typech: SU 47 až 49, HU 49 až 51, VE 51, RO 52 až 53, RI 53 až 54,
 - **HU obchod a služby 1:** služby a stravování jsou přípustné bez omezení, což by dalo 2. Obchod je ale jen podmíněně přípustný, do 2 500 m² hrubé podlažní plochy.
 - **HU dílna a výroba 1:** výroba je ve smíšené výrobní ploše přípustná, ale jen bez rušivých účinků vně plochy a s čistými technologiemi. Takové omezení dávám na 1.
 - **HU rodinný a bytový dům 0:** bydlení plán v ploše neuvádí a polyfunkční domy připouští jen bez bydlení.
-- **RI chata 2:** stavby pro rodinnou rekreaci jsou hlavním využitím. V plochách se zpřesněním „zahrady“ jsou ale přípustné jen úkryty na nářadí, tam by platilo 0.
+- **RI chata 1:** stavby pro rodinnou rekreaci jsou hlavním využitím, v plochách se zpřesněním „zahrady“ jsou ale přípustné jen úkryty na nářadí do 5 m² (26. 12. 2026 přísnější pravidlo: limit nebo podmínka v textu znamená Za podmínek).
+- **SU rodinný dům 1:** rodinné domy jsou přípustné jen na pozemcích do 1 200 m², větší jen na hranici kompaktního sídla (s. 47) (26. 12. 2026 přísnější pravidlo: limit nebo podmínka v textu znamená Za podmínek).
 - **OV a TU rodinný dům 1, bytový dům 0:** přípustné jsou jen byty správců budov či areálů (služební byt); bytový dům tím pokrytý není.
 - **OV obchod a služby 1:** obchod, stravování a služby jsou přípustné jen do 600 m² a integrované do objektu s hlavním využitím. V plochách „jiné vybavení“ jsou nerušivé služby hlavním využitím, tam by bylo 2.
 - **TU obchod a služby 1:** jediným obchodním využitím je podmíněně přípustná čerpací stanice pohonných hmot.

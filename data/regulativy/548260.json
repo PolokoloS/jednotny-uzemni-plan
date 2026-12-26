@@ -24,7 +24,7 @@
     [2, "hlavní využití: bydlení", "18"],
     [1, "hlavní využití: bydlení; bytové domy plán výslovně neuvádí", "18"],
     [2, "hlavní využití: rodinná rekreace", "18"],
-    [2, "hlavní využití: občanské vybavení lokálního významu; služby jen bez významného narušení okolí", "18"],
+    [1, "hlavní využití: občanské vybavení jen lokálního významu; služby jen bez významného narušení okolí", "18"],
     [1, "hlavní využití: výroba a služby, jen pokud významně nenaruší okolní životní prostředí", "18"]]},
   "RI": {"nazev": "Plochy rekreace – stavby pro rodinnou rekreaci",
    "zastavitelnost": ["zastavěná plocha nejvýš 50 m² na jednom stavebním pozemku, bez sdružování staveb na sousedních pozemcích", "16"],
@@ -39,7 +39,7 @@
    "smi": [
     [0, "nepřípustné: rodinné domy", "16"],
     [0, "plán bytové domy v ploše neuvádí, rodinné domy jsou nepřípustné", "16"],
-    [2, "hlavní využití: stavby pro přechodné individuální ubytování (do 50 m², 1 NP a podkroví)", "16"],
+    [1, "hlavní využití: stavby pro přechodné individuální ubytování; jen do 50 m², 1 NP a podkroví", "16"],
     [0, "plán obchod ani služby v ploše neuvádí", "16"],
     [0, "plán výrobu ani dílny v ploše neuvádí", "16"]]},
   "OV": {"nazev": "Plochy občanského vybavení",

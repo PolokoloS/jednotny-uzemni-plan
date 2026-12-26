@@ -30,7 +30,7 @@
     [2, "hlavní využití: bydlení v rodinných domech", "10"],
     [1, "přípustné: bydlení v nízkopodlažní zástavbě, bytové domy plán výslovně neuvádí", "10"],
     [2, "přípustné: stavby pro rodinnou rekreaci", "10"],
-    [2, "přípustné: občanské vybavení; nepřípustná jsou rozsáhlá obchodní zařízení (supermarkety, hypermarkety)", "10"],
+    [1, "přípustné: občanské vybavení, ale ne rozsáhlá obchodní zařízení (supermarkety, hypermarkety)", "10"],
     [1, "podmíněně přípustné: drobná nerušící výroba při dodržení hygienických limitů (hluk) na hranici pozemku", "10"]]},
   "OS": {"nazev": "Plochy občanského vybavení – sport",
    "zastavitelnost": null,

@@ -140,7 +140,7 @@ Klíče `vyuziti` a `smi` u typů v `data/regulativy/586943.json` (hlavní, př�
 6. SV, chata 1: rekreace je přípustná obecně, rekreační chalupy ale jen podmíněně, a to ve stávajících objektech.
 7. OV a OS, rodinný dům 1: bydlení jen jako byt správce (v OV podmíněně, v OS přípustně). Podle pravidel verdiktů (`docs/regulativy/regulativy.md`) je služební byt 1. Bytový dům dostal 0.
 8. VD, VP a VZ, rodinný dům 0: bydlení je výslovně nepřípustné, podmíněně přípustné jsou jen byty správců. Kdyby měl i tady platit výklad „služební byt = 1“, bylo by to u VP a VZ 1. U VD to zůstává 0, protože VD výslovně vylučuje bydlení v RD.
-9. KV, obchod 2, a SC, obchod 2: obchod je v přípustném (KV), resp. hlavním využití (SC). Velkoplošný prodej nad 200 m² je v KV podmíněně přípustný, v SC nepřípustný.
+9. KV, obchod 1, a SC, obchod 1: obchod je v přípustném (KV), resp. hlavním využití (SC), velkoplošný prodej nad 200 m² je ale v KV jen podmíněně přípustný a v SC nepřípustný (26. 12. 2026 přísnější pravidlo: limit nebo podmínka v textu znamená Za podmínek).
 10. VP, obchod 1: přípustné jsou jen plošně a dopravně náročné komerční aktivity a služby, občanská vybavenost je nepřípustná.
 11. VZ, obchod 1: plán si tu odporuje. Obchod a služby jsou v přípustném, obchodní a komerční aktivity zároveň v podmíněně přípustném. Zvolil jsem opatrnější verdikt.
 12. PD, obchod 0: přípustné je občanské vybavení slučitelné s účelem veřejného prostranství, zástavba budovami je ale nepřípustná.
