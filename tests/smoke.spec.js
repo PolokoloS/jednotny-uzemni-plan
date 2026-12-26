@@ -182,6 +182,21 @@ test('úvod a hledání', async ({ page }) => {
   expect(errors, 'chyby v konzoli').toEqual([]);
 });
 
+// Služba adres vrací k Dobrošovu napřed Dobrošovice, k Babí samé Babice a ke Kladské ulici jiná města. Enter bere první výsledek.
+test('hledání: celé slovo a okolí mapy napřed', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/#mapa=14.00/50.41700/16.16300');
+  const q = page.locator('#q'), prvni = page.locator('#results button').first();
+  for (const [text, vysledek] of [['Babí', 'Babí u Náchoda (Náchod)'], ['Skalice', 'Česká Skalice (Náchod)'], ['Kladská', 'Kladská, Náchod'], ['Dobrošov', 'Dobrošov (Náchod)']]) {
+    await q.fill(text);
+    await expect(prvni).toContainText(vysledek, { timeout: 30000 });
+  }
+  await q.press('Enter');
+  await expect(page).toHaveURL(/#mapa=1\d(\.\d+)?\/50\.40\d*\/16\.(19|20)\d*/, { timeout: 30000 });
+  expect(errors, 'chyby v konzoli').toEqual([]);
+});
+
 // Záložní výkres obce (Jihočeský kraj, služby obcí DMVS_upd): ÚAP kraje neodpovídá nebo v bodě nic nevrátí, karta i mapa ukážou
 // hlavní výkres územního plánu obce podle registru kraje (data/upd_jck.json, scripts/dmvs_jck.py). Srubec: platí úplné znění po změně č. 4,
 // účinné od 3. 1. 2026 (změna č. 5 nabyla účinnosti dřív). Server ÚAP se zablokuje v prohlížeči, služby obcí ne.

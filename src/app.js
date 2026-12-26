@@ -2874,19 +2874,46 @@
     return nameCatsMap || new Map();
   }
   function closeResults() { resEl.hidden = true; qEl.setAttribute('aria-expanded', 'false'); qActive = -1; }
+  // Služba vrací i jen podobné názvy (Dobrošovice k Dobrošovu), nejvýš 15, a neví, kam se mapa dívá. Pořadí proto určí appka:
+  // nejdřív celá hledaná slova, z nich místa z okresu a ulice z obce uprostřed mapy, pak pořadí služby.
+  const slova = s => s.toLowerCase().split(/[^\p{L}\p{N}/.]+/u).filter(Boolean);
+  function poradi(t, text, q, tady) {
+    const nazev = slova(text.replace(/ \([^)]*\)$/, '')), bez = nazev.map(fold), hledane = slova(q);
+    const shoda = hledane.every(w => nazev.includes(w)) ? 0 : hledane.every(w => bez.includes(fold(w))) ? 2 : 4;      // 2 = shoda bez háčků
+    return shoda + (tady && text.endsWith(t === 4 || t === 1 ? ' ' + tady.obec : `(${tady.okres})`) ? 0 : 1);
+  }
+  let stredKey = '', stredP = null;
+  function obecVeStredu() {
+    const c = map.getView().getCenter(), key = c && map.getView().getZoom() >= 10 ? c.map(n => Math.round(n / 1000)).join() : '';
+    if (!key) return Promise.resolve(null);
+    if (key !== stredKey) {
+      stredKey = key;
+      stredP = fetchJSON(CFG.ruian + 'identify?' + pointQuery(c, 60, '&tolerance=0&returnFieldName=true&layers=all:12,15'), 5000).then(processRuian)
+        .then(R => (R.obec && R.okres ? { obec: R.obec.nazev, okres: R.okres.nazev } : null)).catch(() => { stredKey = ''; return null; });
+    }
+    return stredP;
+  }
   async function runSuggest() {
     const q = qEl.value.trim();
     $('#qClear').hidden = !q;
     if (q.length < 2) { closeResults(); return; }
     const seq = ++qSeq;
     const digits = /\d/.test(q);
+    const tady = await Promise.race([obecVeStredu(), new Promise(r => setTimeout(r, 1200, null))]);
+    if (seq !== qSeq) return;
+    // ulice a adresy se hledají i s názvem obce uprostřed mapy, mezi stejnými ulicemi z celé republiky by se jinak ztratily
+    const mistne = tady && !slova(tady.obec).every(w => slova(q).map(fold).includes(fold(w))) ? `${q} ${tady.obec}` : '';
+    const navrhy = (t, text) => fetchJSON(`${CFG.geocode}tables/${t}/suggest?f=json&maxSuggestions=15&text=${encodeURIComponent(text)}`, 9000).then(d => d.suggestions || [], () => []);
     const tables = digits
       ? [[1, 'Adresy', 5], [0, 'Parcely', 5], [12, 'Obce', 3], [4, 'Ulice', 3]]
       : [[12, 'Obce', 5], [11, 'Části obcí', 3], [7, 'Katastrální území', 3], [4, 'Ulice', 4], [1, 'Adresy', 3]];
-    const groups = await Promise.all(tables.map(([t, label, n]) =>
-      fetchJSON(`${CFG.geocode}tables/${t}/suggest?f=json&maxSuggestions=${n}&text=${encodeURIComponent(q)}`, 9000)
-        .then(d => ({ t, label, items: d.suggestions || [] }), () => ({ t, label, items: [] }))));
+    const groups = await Promise.all(tables.map(async ([t, label, n]) => {
+      const [tu, vse] = await Promise.all([mistne && (t === 4 || t === 1) ? navrhy(t, mistne) : [], navrhy(t, q)]);
+      const items = tu.concat(vse.filter(s => !tu.some(x => x.text === s.text))).map(s => ({ ...s, p: poradi(t, s.text, q, tady) }));
+      return { t, label, items: items.sort((a, b) => a.p - b.p).slice(0, n) };
+    }));
     if (seq !== qSeq) return;
+    groups.sort((a, b) => (a.items.length ? a.items[0].p : 9) - (b.items.length ? b.items[0].p : 9));      // Enter bere první výsledek
     qItems = []; let html = '';
     groups.forEach(g => {
       if (!g.items.length) return;
@@ -2908,7 +2935,7 @@
     resEl.hidden = false; qEl.setAttribute('aria-expanded', 'true'); qActive = -1;
   }
   qEl.addEventListener('input', debounce(runSuggest, 220));
-  qEl.addEventListener('focus', () => { if (qEl.value.trim().length >= 2 && resEl.innerHTML) { resEl.hidden = false; } });
+  qEl.addEventListener('focus', () => { obecVeStredu(); if (qEl.value.trim().length >= 2 && resEl.innerHTML) { resEl.hidden = false; } });
   qEl.addEventListener('keydown', e => {
     const btns = [...resEl.querySelectorAll('button[data-i]')];
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {

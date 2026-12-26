@@ -22,7 +22,7 @@ Appka je statický web bez backendu: `index.html` s daty obcí v `obce.json`, hr
 * **Dnes a podle plánu**: letecký snímek a plán vedle sebe s posuvným předělem.
 * **Na mobil**: QR kód s adresou výřezu, karty a režimu, aby si publikum otevřelo totéž v telefonu.
 * **Prohlídka**: sedm kroků pro prezentaci, ovládání šipkami, klikrem (PageUp, PageDown) nebo myší.
-* **Hledání**: adresa, obec, část obce, ulice i parcela („Liberec 1234/9“) přes RÚIAN.
+* **Hledání**: adresa, obec, část obce, ulice i parcela („Liberec 1234/9“) přes RÚIAN. První jsou přesné shody a místa v okolí toho, kam se mapa dívá.
 * **Vrstvy**: letecký snímek a základní mapa ČÚZK, hranice parcel, radon, ochrana přírody, záplavová území.
 * **Sdílení**: adresa stránky v sobě nese výřez mapy, vybrané místo i režim, stačí ji poslat.
 * Světlý i tmavý režim, telefon i počítač.
