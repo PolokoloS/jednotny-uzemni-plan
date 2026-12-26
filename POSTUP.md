@@ -4,6 +4,24 @@ Paměť pro přerušení a komprimaci kontextu. Po pokynu „pokračuj“ přeč
 
 Zadání (29. 10. 2026, přednáška): Fáze 1 pokrytí (všech 14 krajských měst, všechna sídla ORP, co nejvíc obcí), Fáze 2 zážitek na předvedení. Na konci jeden PR `prace` → `main`, odkaz na náhled, merge až na „nasaď“.
 
+## Náchodsko na přednášku (26. 12. 2026, větev `nachodsko`)
+
+Zadání: připravit mapu na prezentaci v Náchodě, hlavně místa, kde lidi bydlí nebo by stavěli. Výkres z PDF pro obce ORP Náchod, které v mapě nemají nic. U pěti největších sousedů (Hronov, Červený Kostelec, Nové Město nad Metují, Česká Skalice, Police nad Metují) navíc regulativy a využití ploch s výběrem typu jako u Náchoda, verdikty přísně. Ověřit části Náchoda. Vždy platné úplné znění. Před nasazením projít vlastní změny, pak testy, commit a nasadit jednou na konci, ověřit na produkci 10 míst a uložit snímky karet do `Documents\jup-nachod-prezentace`.
+
+- [x] Verze plánů: přehled MěÚ Náchod pro obce ORP (`mestonachod.cz`, Územní plány obcí), web Nového Města nad Metují (i pro Provodov-Šonov) a evidence NGÚP. U každé obce úplné znění po poslední účinné změně nebo nový plán, nejnovější jsou Říkov (24. 10. 2026), Provodov-Šonov (6. 10. 2026) a Hronov (nový plán od 2. 10. 2026). Verze a účinnost jsou v `data/vykresy_zdroje.json`.
+- [x] Výkresy z PDF, 18 obcí: Kramolna, Vysokov, Hronov, Velké Poříčí, Červený Kostelec, Česká Skalice, Police nad Metují, Provodov-Šonov, Dolní Radechová, Žďárky, Nový Hrádek, Hořičky, Lhota pod Hořičkami, Žďár nad Metují, Bukovice, Žernov, Říkov a Vestec. Všechny pokrývají celé území obce, odchylka od katastru nejvýš 1,0 m, jen Žďár nad Metují 4,24 m. K tomu čtyři sousedé z ORP Trutnov (`upd.trutnov.cz`): Úpice (0,61 m), Rtyně v Podkrkonoší (1,55 m), Malé Svatoňovice (0,77 m) a Batňovice (0,99 m). Malé Svatoňovice jsou po změně č. 3: změnu č. 4 zastupitelstvo vydalo 14. 12. 2026, datum účinnosti obec ještě nezveřejnila (je v poznámce karty). Havlovice platný plán nemají, nový se pořizuje. V ORP Náchod je teď v mapě 36 z 37 obcí.
+- [x] Náchod a Nové Město nad Metují mají místo bezešvého výkresu kraje vlastní dlaždice hlavního výkresu z PDF města (odchylka 0,64 m a 3,78 m). Důvod: server kraje se načítal pomalu, jeho portál je v odstávce a zkratky ploch byly zblízka nečitelné. Verze plánu je stejná. Kdyby se měl vrátit výkres kraje, stačí obě obce vyřadit z `data/vykresy_zdroje.json` a `data/vykresy.json` a přepočítat pokrytí.
+- [x] Ostřejší dlaždice: všech 24 výkresů Náchodska má dlaždice až do úrovně 17 (`zoom` ve zdrojích), zkratka plochy je čitelná i na úrovni jednoho domu. Dohromady mají výkresy v mapě 174 MB z limitu 500 MB.
+- [x] `scripts/vykresy.py`: `vyrez` a `zakryj` pro víc map na jednom listu a legendu přes mapu (Hronov), měřítko z textu výkresu, opakování při výpadku sítě, menší dlaždice (WebP 65), prázdné dlaždice mimo obec se neukládají, limit 500 MB.
+- [x] Appka: chybějící dlaždice mimo obec (404) je prázdné místo, dřív mapa u hranic obcí psala, že server neodpovídá (`loadPdfTile`, `watchLoad`). Výkres jedné obce se ořezává hranicí na 2 m místo 8 m, ať na kraji nechybí kus pozemku.
+- [x] Vrstva kraje se stahuje jen tam, kde z ní mapa něco kreslí (`regionalShows`). V Náchodě dřív mapa posílala desítky dotazů na pomalý server kraje, i když z něj nic nekreslila, a jeho výpadek by ohlásila přes fungující plán. Teď se tam server kraje nevolá.
+- [x] Vynechané obce, které jsou i v seznamu NGÚP, mapa po zavření NGÚP zase kreslila z kraje: 12 obcí Královéhradeckého kraje bez jiného zdroje ve starší verzi (třeba Třebechovice pod Orebem, Chlumec nad Cidlinou, Kostelec nad Orlicí), i když karta říkala, že plán v mapě není, a města s vlastní službou dvakrát přes sebe (Liberec, Opava, Tábor, Vysoké Mýto a další). Opravené (`ngupOnly`), mapa říká totéž co karta. Rtyně a Malé Svatoňovice mezi nimi dostaly výkres z PDF. Nápověda nad mapou se teď ukáže i u obcí ze seznamu NGÚP.
+- [x] Regulativy a využití pěti měst (`data/regulativy/<kód>.json`, audity v `docs/regulativy/obce/`): Hronov 31 typů, Červený Kostelec 27, Nové Město nad Metují 34, Česká Skalice 26, Police nad Metují 31. U každého typu využití, regulativy a pět verdiktů se stranou textové části. Karta u Hronova odkazuje na schéma lokalit (`schema`), u Nového Města jsou strany bez odkazů, protože web města PDF jen stahuje (`pdfStahne`). Verdikty podle přísných pravidel (Krok 6), sporné jsou v auditech.
+- [x] Náchod, dva verdikty sjednocené s pravidlem o služebních bytech: rodinný dům ve VL a RH je Ne místo Za podmínek. Plán tam bydlení výslovně zakazuje a připouští jen služební byty a byty správců, výjimka je v důvodu.
+- [x] Pokrytí: 4 528 obcí z 6 258 v mapě, výkres z PDF má 63 obcí. README, text O projektu a CLAUDE.md opravené (dřívější čísla byla z doby, kdy ještě bez přihlášení odpovídal NGÚP).
+- [x] Kontrola vlastních změn, smoke testy (šest měst s výběrem typu, Kramolna, dlaždice mimo obec, výkres kraje jen tam, kde se kreslí, verze a dlaždice všech výkresů), PR.
+- [x] Nasazení podle zadání (jednou, na konci), kontrola 10 míst na produkci a snímky karet v `Documents\jup-nachod-prezentace`.
+
 ## Využití ploch u leadů a Náchod (20. 12. 2026, větev `vyuziti-nachod`)
 
 Zadání: „ano a plus tam udělej Náchod“, tedy doplnit využití ploch z textové části (hlavní, přípustné, podmíněně přípustné, nepřípustné, co se smí) i u dalších obcí s regulativy, jako to mají Staré Hodějovice, a Náchod (lead se 2 body z inzerátů, karta tam ukazovala jen výkres kraje). Nasazení až na „nasaď“.
@@ -130,13 +148,14 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
 ## Rozdělané
 
 - PR #8 (větev `zaloha`) nasazený 16. 12. 2026 (merge 66630098), PR #9 (větev `typ-z-popisu`) nasazený 16. 12. 2026 (merge 68abd5e2), PR #10 (větev `jck-zalozni`) nasazený 20. 12. 2026 (merge 663b0771), produkce ověřená.
-- Větev `vyuziti-nachod` (využití ploch u leadů, Náchod): dokončit vytěžení, vložit, testy, PR. Nasadit až na „nasaď“.
+- PR #11 (větev `vyuziti-nachod`) nasazený 26. 12. 2026 (merge 2b3e0391), produkce ověřená (308/2 beze změny).
+- Větev `nachodsko` (Náchodsko na přednášku): po nasazení nic rozdělaného nezbývá.
 
 ## Další kroky
 
-1. Po „nasaď“ nasadit větev `vyuziti-nachod` a ověřit produkci (body leadů, Náchod s výběrem typu).
+1. Suchý Důl přidat, až vyjde nový územní plán (pořizuje se).
 2. Body u ostatních leadů dál nekontrolovat, zadavatel jim nepíše (16. 12. 2026); výjimka Náchod na výslovné zadání 20. 12. 2026.
-3. Případně dál: přepočet seznamu obcí bez ploch v ÚAP, až kraj výpadek opraví (`--bez-dat` v `dmvs_jck.py`), ORP Děčín (T-MAPY, asi 30 obcí), další města z PDF nad rámec limitu 100 MB.
+3. Případně dál: přepočet seznamu obcí bez ploch v ÚAP, až kraj výpadek opraví (`--bez-dat` v `dmvs_jck.py`), ORP Děčín (T-MAPY, asi 30 obcí), další města z PDF (limit 500 MB má rezervu): Klášterec nad Ohří a Duchcov mají zdroje připravené. U Malých Svatoňovic vyměnit výkres za úplné znění po změně č. 4, až bude účinná (je na `upd.trutnov.cz/upd/d/male-svatonovice`).
 
 ## Rozhodnutí
 
@@ -148,10 +167,12 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
 - Koordinační výkresy (Žamberk, Kyjov, Hranice ORP) jen tam, kde hlavní výkres není; karta to říká.
 - Vynechané: Olomoucký kraj (WMTS za zveřejněným heslem, interní proxy portálu), Židlochovice (vrstvy po obcích nejasné), Břeclav, Kuřim, Čebín (zastaralé), Litomyšl ORP (verze neznámá, místo ní krajská mozaika), Malá Vrbka a Nová Lhota (potřebují více vrstev změn).
 
-- Limit 100 MB dlaždic beru jako strop: Klášterec n. O. (vlícovaný, 3,1 MB) vyřazený, protože by součet přetáhl na 102 MB. Pořadí: okresní města, sídla ORP, pak ostatní města podle počtu obyvatel.
+- Limit dlaždic je 500 MB (pokyn vlastníka z 30. 10. 2026, předtím 100 MB, proto zůstal venku Klášterec n. O.). V mapě je teď 174 MB. Pořadí: okresní města, sídla ORP, pak ostatní města podle počtu obyvatel, Náchodsko přednostně kvůli přednášce.
 - Výkres z PDF jen z úplného znění (nebo změny řešící celé území, Rychnov n. K. s poznámkou v kartě). Teplice a Ostrov úplné znění nemají, Železný Brod nesedí na katastr (7,4 m), Zlaté Hory mají na webu jen výkres z roku 2013 bez dvou změn.
 - Přijetí výkresu: odchylka ≤ 5 m v ≥ 4 oknech, ≤ 20 % vyřazených oken a výkres pokrývá ≥ 97 % území obce (IoU masky je jen hrubá kontrola, bledé barvy ji podhodnocují).
-- Žacléř vyřazený: evidence má jen změnu č. 2 starého ÚPM z roku 2013 a nový plán se pořizuje, plán před rokem 2007 bez úpravy skončil koncem roku 2022.
+- Žacléř vyřazený: evidence má jen změnu č. 2 starého ÚPM z roku 2013 a nový plán se pořizuje, úplné znění není. Dřívější důvod (plán před rokem 2007 skončil koncem roku 2022) byl chybný: takové plány platí nejdéle do 31. 12. 2028 (§ 322 odst. 1 zákona č. 283/2021 Sb., metodika MMR, stejně to uvádí MěÚ Náchod).
+- Suchý Důl vynechaný: platí naskenovaný plán z roku 2001 a změna z roku 2008 zvlášť, úplné znění obec nezveřejnila a nový plán se pořizuje. Karta pošle na dokumenty. Sendraž územní plán nemá.
+- Typ plochy u měst jen s výkresem vybírá uživatel. Odečíst ho z barvy obrázku automaticky nezkouším: návrh, rezerva a stav se liší jen šrafou a chyba by u verdiktů byla horší než jedna otázka navíc.
 - Šlapanice s poznámkou v kartě (rozsudky o zrušení části plánu a stavební uzávěra).
 - Hořice: NGÚP má jen hranici řešeného území bez ploch, karta proto bere výkres z PDF.
 
@@ -164,4 +185,6 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
 ## Zjištění
 
 - Pokrytí 29. 10. večer: NGÚP 381, města 12, kraj s typem 1 104, výkres 3 033, PDF 1, nic 1 727 (z 6 258). V mapě 4 531 obcí.
+- Jeseník: certifikát serveru `mapy.jesenik.cz` vypršel 23. 12. 2026, prohlížeč výkres města nenačte, dokud ho město neobnoví. Pokrytí je beze změny, na naší straně není co opravit.
+- Web Nového Města nad Metují posílá PDF jen ke stažení, web MěÚ Náchod je otevře v prohlížeči i na zadané straně.
 - Hradec Králové: nový ÚP od 13. 3. 2026 (`thematic_up/hv2026`). Pardubice: nový ÚP od 1. 8. 2026 (Marushka téma 554), NGÚP ho zatím vede jako projednávaný.

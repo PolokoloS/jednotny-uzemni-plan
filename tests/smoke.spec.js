@@ -56,6 +56,8 @@ const PLACES = [
   { name: 'Slatiňany, plochy ORP Chrudim', hash: 'mapa=17.00/49.92130/15.81370&bod=49.921300,15.813700', title: /Městská zástavba/ },
   { name: 'Ústí nad Orlicí, výkres z PDF', hash: 'mapa=17.00/49.97390/16.39360&bod=49.973900,16.393600', title: /Výkres územního plánu z PDF/ },
   { name: 'Vyškov, výkres z PDF na otočeném listu', hash: 'mapa=17.00/49.27750/16.99900&bod=49.277500,16.999000', title: /Výkres územního plánu z PDF/ },
+  { name: 'Kramolna, výkres z PDF', hash: 'mapa=17.00/50.42070/16.13481&bod=50.420700,16.134814', title: /Výkres územního plánu z PDF/,
+    text: [/úplné znění po změnách č\. 1 a 2 \(účinné od 11\. 6\. 2026\)/, /Parcela /] },
   { name: 'Blatec, obec bez plánu v mapě', hash: 'mapa=16.00/49.52834/17.23857&bod=49.528340,17.238570', title: /jen v dokumentech/ },
   // parcela celá v ploše bydlení (silnice zasahuje jen 0,08 %, pod hranicí půl procenta), data Jihočeského kraje bez poslední změny plánu.
   // Při výpadku vrstev 18 a 19 (od 16. 12. 2026) přijde plocha z vrstvy ploch změn (UAP_01_urban/6, „plochy bydlení- rodinné domy“).
@@ -201,25 +203,91 @@ for (const [jak, odpoved, veta] of [['neodpovídá', route => route.abort(), /Se
   });
 }
 
-// Náchod: plán je jen v bezešvém hlavním výkresu Královéhradeckého kraje (obrázek bez ploch s typem). Karta nabídne výběr typu
-// plochy podle legendy výkresu a pro vybraný typ ukáže „co se tu smí“, využití a regulativy z textové části (data/regulativy/573868.json).
-// Bod z inzerátu na parcele 335/12 v Bražci leží podle výkresu v navržené ploše BI. Server kraje karta nepotřebuje (jen dlaždice mapy).
-test('Náchod, výkres kraje: typ plochy vybraný podle výkresu', async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  await page.goto('/#mapa=17.00/50.398207/16.150555&bod=50.398207,16.150555');
-  const card = page.locator('#card');
-  await expect(card.locator('.tb-title')).toHaveText(/Výkres územního plánu/, { timeout: 90000 });
-  const vyber = card.locator('select[data-act="regpick"]');
-  await expect(vyber).toBeVisible({ timeout: 60000 });
-  await expect(card).toContainText(/Parcela 335\/12/, { timeout: 60000 });
-  await expect(card).not.toContainText('Co se tu smí podle územního plánu');
-  await vyber.selectOption('BI');
-  for (const t of [/Co se tu smí podle územního plánu/, /hlavní využití: bydlení v rodinných domech/, /Využití plochy BI/, /Nepřípustné/,
-    /Regulativy/, /Plocha BI/, /vybrali podle výkresu/, /po změně č\. 4 \(účinné od 15\. 5\. 2024\)/, /Obec pořizuje změnu č\. 5/])
-    await expect(card).toContainText(t, { timeout: 30000 });
-  await expect(card.locator('select[data-act="regpick"]')).toHaveValue('BI');
-  expect(errors, 'chyby v konzoli').toEqual([]);
+// Náchod a pět měst kolem něj: plán je v mapě jen obrázek výkresu vlícovaný z PDF. Karta nabídne výběr typu plochy podle legendy výkresu
+// a pro vybraný typ ukáže „co se tu smí“, využití a regulativy z textové části (data/regulativy/<kód obce>.json). Dlaždice jsou na našem webu,
+// karta potřebuje jen katastr. Náchod: parcela 335/12 v Bražci z inzerátu, podle výkresu v navržené ploše BI, ostatní body jsou v centrech měst.
+const MESTA_S_VYBEREM = [
+  { obec: 'Náchod', hash: 'mapa=17.00/50.398207/16.150555&bod=50.398207,16.150555', typ: 'BI',
+    text: [/Parcela 335\/12/, /úplné znění po změně č\. 4 \(účinné od 15\. 5\. 2024\)/, /hlavní využití: bydlení v rodinných domech/, /Obec pořizuje změnu č\. 5/] },
+  // zastavitelnost a výška se liší podle lokality ze schématu, karta na něj odkáže (schema)
+  { obec: 'Hronov', hash: 'mapa=17.00/50.479684/16.182304&bod=50.479684,16.182304', typ: 'SM',
+    text: [/nový plán účinný od 2\. 10\. 2026/, /Schéma S1 \(PDF\)/] },
+  { obec: 'Červený Kostelec', hash: 'mapa=17.00/50.476263/16.092894&bod=50.476263,16.092894', typ: 'SC',
+    text: [/úplné znění po změně č\. 1 \(účinné od 30\. 12\. 2024\)/] },
+  // web města PDF v prohlížeči neotevře, jen stáhne (pdfStahne): strany jsou bez odkazů
+  { obec: 'Nové Město nad Metují', hash: 'mapa=17.00/50.344565/16.151466&bod=50.344565,16.151466', typ: 'SC', bezOdkazu: true,
+    text: [/úplné znění po změně č\. 6 \(účinné od 12\. 8\. 2024\)/, /hlavní využití: pozemky bytových domů/, /Obec pořizuje změnu č\. 8/, /najdete podle čísel stran/] },
+  { obec: 'Česká Skalice', hash: 'mapa=17.00/50.394669/16.042763&bod=50.394669,16.042763', typ: 'SC',
+    text: [/úplné znění po změnách č\. 1 a 3 \(účinné od 17\. 2\. 2025\)/, /Obec pořizuje změnu č\. 2/] },
+  { obec: 'Police nad Metují', hash: 'mapa=17.00/50.536870/16.233504&bod=50.536870,16.233504', typ: 'SC',
+    text: [/úplné znění po změnách č\. 1 až 5 \(účinné od 16\. 10\. 2025\)/, /Obec pořizuje změny č\. 7 a 8/] }
+];
+for (const m of MESTA_S_VYBEREM) {
+  test(`${m.obec}, výkres z PDF: typ plochy vybraný podle výkresu`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto('/#' + m.hash);
+    const card = page.locator('#card');
+    await expect(card.locator('.tb-title')).toHaveText(/Výkres územního plánu z PDF/, { timeout: 90000 });
+    const vyber = card.locator('select[data-act="regpick"]');
+    await expect(vyber).toBeVisible({ timeout: 60000 });
+    await expect(card).toContainText(/Parcela /, { timeout: 60000 });
+    await expect(card).not.toContainText('Co se tu smí podle územního plánu');
+    await vyber.selectOption(m.typ);
+    for (const t of [/Co se tu smí podle územního plánu/, new RegExp(`Využití plochy ${m.typ}`), /Nepřípustné/, /Regulativy/, new RegExp(`Plocha ${m.typ}`),
+      /vybrali podle výkresu/, ...m.text]) await expect(card).toContainText(t, { timeout: 30000 });
+    await expect(card.locator('select[data-act="regpick"]')).toHaveValue(m.typ);
+    expect(await card.locator('a.pg').count() > 0, 'odkazy na strany textové části').toBe(!m.bezOdkazu);
+    expect(errors, 'chyby v konzoli').toEqual([]);
+  });
+}
+
+// Výkres z PDF má dlaždice jen na území obce, vedle něj web vrátí 404. V Dolní Radechové zasahují Náchod a Kramolna do výřezu jen kouskem
+// a skoro všechny jejich dlaždice chybí: je to prázdné místo, ne výpadek serveru, a mapa o výpadku nemá psát.
+test('výkres z PDF: dlaždice mimo obec nejsou výpadek serveru', async ({ page }) => {
+  let chybi = 0;
+  page.on('response', r => { if (/\/vykresy\/\d+\//.test(r.url()) && r.status() === 404) chybi++; });
+  await page.goto('/#mapa=17.00/50.433000/16.143900');
+  await expect.poll(() => chybi, { timeout: 90000 }).toBeGreaterThan(10);
+  for (let i = 0; i < 8; i++) {
+    await expect(page.locator('#toast')).not.toContainText('Server s výkresem města');
+    await page.waitForTimeout(1000);
+  }
+});
+
+// Výkres kraje se stahuje jen tam, kde z něj mapa něco kreslí. Náchod má vlastní výkres z PDF, výpadek serveru kraje se ho nesmí týkat.
+// Třebechovice pod Orebem mají v datech kraje starší verzi plánu (karta říká, že plán v mapě není), Nahořany mají verzi platnou.
+test('výkres kraje: stahuje se jen tam, kde ho mapa kreslí', async ({ page }) => {
+  let kraj = 0;
+  page.on('request', r => { if (r.url().startsWith('https://up.khk.cz/')) kraj++; });
+  const tvar = page.waitForResponse(r => /RUIAN\/MapServer\/17\/query/.test(r.url()), { timeout: 60000 });
+  const dlazdice = page.waitForResponse(r => /\/vykresy\/573868\/17\//.test(r.url()) && r.status() === 200, { timeout: 60000 });
+  await page.goto('/#mapa=17.00/50.416705/16.162888');
+  await Promise.all([tvar, dlazdice]);
+  const legenda = page.locator('#legendBody');
+  await expect(legenda).toContainText('Výkres z PDF: Náchod', { timeout: 30000 });
+  await page.waitForTimeout(8000);
+  expect(kraj).toBe(0);
+  await expect(legenda).not.toContainText('Královéhradeckého kraje');
+  await page.evaluate(() => { location.hash = '#mapa=16.00/50.2007/15.9925'; });
+  await expect(page.locator('#hint')).toContainText('Tady jednotná data zatím nejsou', { timeout: 30000 });
+  await page.waitForTimeout(5000);
+  expect(kraj).toBe(0);
+  await page.evaluate(() => { location.hash = '#mapa=16.00/50.3478/16.0956'; });
+  await expect(legenda).toContainText('Královéhradeckého kraje', { timeout: 30000 });
+  await expect.poll(() => kraj, { timeout: 30000 }).toBeGreaterThan(0);
+});
+
+// Každý přijatý výkres z PDF má v buildu dlaždice až do nejvyšší úrovně a verzi, kterou uvádí seznam zdrojů.
+test('výkresy z PDF: dlaždice a verze', () => {
+  const cti = f => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8'));
+  const zdroje = new Map(cti('vykresy_zdroje.json').map(z => [z.obec, z])), spatne = [];
+  for (const v of cti('vykresy.json').filter(x => x.prijato)) {
+    const z = zdroje.get(v.obec), [od, po] = v.zoom || [12, 16];
+    if (!z || z.verze !== v.verze) spatne.push(`${v.nazev}: jiná verze než ve zdrojích`);
+    for (let i = od; i <= po; i++) if (!fs.existsSync(path.join(__dirname, '..', 'dist', 'vykresy', String(v.obec), String(i)))) spatne.push(`${v.nazev}: chybí dlaždice z${i}`);
+  }
+  expect(spatne).toEqual([]);
 });
 
 // České Budějovice: plochy z ÚAP kraje, výkres města ze stavu 2022. Když ÚAP neodpoví, karta i mapa ukážou výkres ze služby kraje

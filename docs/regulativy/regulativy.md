@@ -234,13 +234,18 @@ Návrh a odhad pro další obce (obce leadů) je v `docs/regulativy/leady.md`.
 
 ## Krok 6: využití ploch a co se tu smí (20. 12. 2026)
 
-U obcí s vytěženými regulativy karta ukazuje i využití plochy podle textové části a pět verdiktů „Co se tu smí podle územního plánu“, každý s odkazem na stranu. Dřív to měly jen Staré Hodějovice, teď i 11 obcí leadů, Olomouc a Náchod.
+U obcí s vytěženými regulativy karta ukazuje i využití plochy podle textové části a pět verdiktů „Co se tu smí podle územního plánu“, každý s odkazem na stranu. Dřív to měly jen Staré Hodějovice, teď i 11 obcí leadů, Olomouc, Náchod a od 26. 12. 2026 pět měst kolem něj (Hronov, Červený Kostelec, Nové Město nad Metují, Česká Skalice, Police nad Metují).
 
 ### Data
 
 U typu plochy v `data/regulativy/<kód>.json`:
 - `vyuziti`: seznamy `hlavni`, `pripustne`, `podminene` a `nepripustne`, položka je `[text, strana]`. Strana je tištěná, odkaz do PDF přičte `pdfPosun`. Kategorie, kterou plán nestanoví, je prázdný seznam a karta napíše „plán neurčuje“.
 - `smi`: pět položek `[verdikt, důvod, strana]` v pořadí rodinný dům, bytový dům, chata (stavba pro rodinnou rekreaci), obchod a služby, dílna a výroba. Verdikt 2 je Ano, 1 Za podmínek, 0 Ne.
+
+V hlavičce souboru jsou kromě `verze`, `pdf`, `pdfPosun` a `porizuje` volitelně:
+- `vykres`: hlavní výkres s legendou, u obce, kde je plán v mapě jen jako obrázek a typ plochy vybírá uživatel.
+- `schema`: [věta, popis odkazu, adresa], když se hodnoty liší podle lokality ze zvláštního schématu (Hronov).
+- `pdfStahne: true`: web obce PDF neotevře v prohlížeči, jen ho stáhne. Odkaz na stranu by nefungoval, karta proto ukáže jen číslo strany (Nové Město nad Metují).
 
 ### Pravidla verdiktů
 
@@ -249,9 +254,10 @@ U typu plochy v `data/regulativy/<kód>.json`:
 - 0: výslovně nepřípustné, nebo to plán v ploše vůbec neuvádí (důvod pak zní „plán … v ploše neuvádí“).
 - Důvod začíná kategorií z plánu („hlavní využití:“, „přípustné:“, „podmíněně přípustné:“, „nepřípustné:“) a drží se textu plánu.
 - Obecné bydlení bez určení typu domu: rodinný dům 2, bytový dům 1, protože plán bytové domy výslovně neuvádí. Bydlení „v rodinných domech“: bytový dům 0.
-- Služební byt, byt správce nebo majitele: rodinný dům 1, bytový dům 0. Když plán bydlení (v rodinných domech) výslovně zakazuje a služební byt připouští jen jako výjimku, je rodinný dům 0 a výjimka je v důvodu.
+- Služební byt, byt správce nebo majitele: rodinný dům 1, bytový dům 0. Když plán bydlení (v rodinných domech) výslovně zakazuje a služební byt připouští jen jako výjimku, je rodinný dům 0 a výjimka je v důvodu. Podle toho se 26. 12. 2026 sjednotil i Náchod: VL a RH mají rodinný dům 0 (dřív 1).
 - Když hlavní využití samo omezuje (jen nerušící výroba, jen prodej pohonných hmot, jen zemědělská výroba), dostane širší kategorie 1. Od 26. 12. 2026 přísněji: velikostní strop obchodu (nové prodejny do 400 m², maloobchod do 800 m²) i limit velikosti chaty (do 35 m², 1 NP) znamenají 1. Do té doby verdikt 2 neměnily, změnilo se 25 verdiktů v 11 obcích.
 - Běžné omezení, které platí pro celou plochu, verdikt 2 nemění: provozy bez negativních vlivů za hranicí pozemku (Větřní HU), těžký průmysl v ploše lehkého průmyslu, řadové domy v ploše individuálních rodinných domů. Výška a zastavitelnost společná pro všechny stavby v ploše patří do Regulativů, ne do verdiktu.
+- Zahrádkářská osada, kde jsou zahrádkové nebo zahrádkářské chaty hlavní využití, má u chaty 1: jen na zahrádkaření a do velikosti z plánu (Police nad Metují, Nové Město nad Metují, Česká Skalice). Kde plán stavby pro rekreaci nebo nové chaty výslovně zakazuje, je 0 (Náchod, Hronov, Nové Město RZx).
 - Občanské vybavení obecně zahrnuje obchod a služby, veřejné vybavení (školy, zdravotnictví, správa) ne. Řemeslná a drobná výroba, výrobní služby a nerušící výroba patří k dílně a výrobě.
 - Plochy, kde se nestaví (zeleň, les, zemědělské a vodní plochy, doprava): verdikty většinou 0, podle textu plánu.
 - Podmínky konkrétních ploch (Z, P), které využití typu mění, jsou v položkách s označením plochy. Verdikt platí pro typ.
@@ -283,8 +289,13 @@ Typy ze seznamu `bezPodminek` dostaly v `typy` položku s prázdnými regulativy
 | Rouchovany | 591629 | 26 | 7 | 24 | 99 | kapitola F, s. 18 až 30 |
 | Škrdlovice | 596876 | 21 | 7 | 20 | 78 | kapitola I.6.2, s. 21 až 39 |
 | Olomouc | 500496 | 12 | 0 | 15 | 45 | část šest, oddíl I. a II., s. 45 až 62 |
-| Náchod | 573868 | 33 | 11 | 45 | 109 | kapitola 6, s. 78 až 105 (i regulativy) |
+| Náchod | 573868 | 33 | 11 | 43 | 111 | kapitola 6, s. 78 až 105 (i regulativy) |
+| Hronov | 574082 | 31 | 12 | 28 | 115 | kapitola 6, s. 37 až 60 (i regulativy) |
+| Červený Kostelec | 573965 | 27 | 21 | 25 | 89 | kapitola 1f, s. 46 až 71 (i regulativy) |
+| Nové Město nad Metují | 574279 | 34 | 8 | 33 | 129 | kapitola 6.2, s. 44 až 72 (i regulativy) |
+| Česká Skalice | 573990 | 26 | 14 | 35 | 81 | kapitola 6, s. 24 až 57 (i regulativy) |
+| Police nad Metují | 574341 | 31 | 12 | 41 | 102 | kapitola 6, s. 19 až 52 (i regulativy) |
 
-### Náchod
+### Náchod a města kolem něj
 
-Náchod nemá plán v jednotném standardu a zdroj ploch s typem jsme nenašli (bezešvý výkres kraje vrací jen údaje o obci, `nachod.gis.cz` odpovídá „Access Forbidden“, podrobně v `obce/573868_nachod.md`). Soubor `573868.json` proto obsahuje regulativy i využití všech 33 typů z kapitoly 6 a karta nabídne výběr typu plochy podle legendy výkresu (`vykres`). Vybraný typ data plánu nepotvrzují, karta to u verdiktů i regulativů napíše. Stejně by šlo postupovat u jiné obce, která má plán jen jako obrázek výkresu.
+Náchod nemá plán v jednotném standardu a zdroj ploch s typem jsme nenašli (bezešvý výkres kraje vrací jen údaje o obci, `nachod.gis.cz` odpovídá „Access Forbidden“, podrobně v `obce/573868_nachod.md`). Soubor `573868.json` proto obsahuje regulativy i využití všech 33 typů z kapitoly 6 a karta nabídne výběr typu plochy podle legendy výkresu (`vykres`). Vybraný typ data plánu nepotvrzují, karta to u verdiktů i regulativů napíše. Stejně je to u Hronova, Červeného Kostelce, Nového Města nad Metují, České Skalice a Police nad Metují. Všech šest měst má od 26. 12. 2026 v mapě hlavní výkres vlícovaný z PDF v rozlišení, ve kterém jsou zkratky ploch čitelné, takže typ jde odečíst přímo v mapě.

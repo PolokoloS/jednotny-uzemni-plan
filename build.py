@@ -24,7 +24,8 @@ vykresy = [v for v in (json.load(open(vyk_f, encoding='utf-8')) if os.path.exist
 vyk_zdroje = {z['obec']: z for z in json.load(open(os.path.join(ROOT, 'data/vykresy_zdroje.json'), encoding='utf-8'))}
 for v in vykresy:
     z = vyk_zdroje.get(v['obec'], {})
-    links = ([{'label': f'Hlavní výkres v PDF, {c["nazev"]}', 'url': c['pdf']} for c in v['casti']] if v.get('casti')
+    vic_pdf = len({c['pdf'] for c in v.get('casti') or []}) > 1    # výřezy z jednoho listu (Hronov) mají jeden odkaz
+    links = ([{'label': f'Hlavní výkres v PDF, {c["nazev"]}', 'url': c['pdf']} for c in v['casti']] if vic_pdf
              else [{'label': 'Výkresy v ZIPu (hlavní výkres v PDF)' if v.get('zip') else 'Hlavní výkres v PDF', 'url': v['pdf']}])
     if z.get('web'):
         home = z['web'].rstrip('/').count('/') <= 2          # jen titulní stránka webu
@@ -33,7 +34,7 @@ for v in vykresy:
         'kraj': pok_kraj.get(v['obec']), 'obec': v['obec'], 'name': f'výkres z PDF: {v["nazev"]}',
         'from': f'z hlavního výkresu ({v["verze"]}), který jsme vlícovali z PDF obce',
         'obce': 1, 'drawing': True, 'attribution': f'Výkres ÚP © {v["nazev"]}',
-        'pdf': {'url': v['pdf'], 'verze': v['verze'], 'chyba': v['chyba_max_m'], 'oken': v['oken']},
+        'pdf': {'url': v['pdf'], 'verze': v['verze'], 'chyba': v['chyba_max_m'], 'oken': v['oken'], **({'uvod': z['uvod']} if z.get('uvod') else {})},
         'links': links, **({'versionNote': z['poznamka']} if z.get('poznamka') else {}),
         'layers': [{'kind': 'tiles3857', 'url': f'vykresy/{v["obec"]}/{{z}}/{{x}}/{{y}}.webp', 'maxZoom': v['zoom'][1], 'minZoom': 11.6,
                     'extentCrs': 'EPSG:3857', 'extent': v['extent3857']}]
