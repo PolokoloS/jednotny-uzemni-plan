@@ -243,7 +243,7 @@ U typu plochy v `data/regulativy/<kód>.json`:
 - `smi`: pět položek `[verdikt, důvod, strana]` v pořadí rodinný dům, bytový dům, chata (stavba pro rodinnou rekreaci), obchod a služby, dílna a výroba. Verdikt 2 je Ano, 1 Za podmínek, 0 Ne.
 
 V hlavičce souboru jsou kromě `verze`, `pdf`, `pdfPosun` a `porizuje` volitelně:
-- `vykres`: hlavní výkres s legendou, u obce, kde je plán v mapě jen jako obrázek a typ plochy vybírá uživatel.
+- `vykres`: hlavní výkres s legendou. U měst Náchodska jsou z něj přečtené i plochy s typem (`scripts/plochy_vykres.py`), jinde by podle něj typ plochy vybíral uživatel.
 - `schema`: [věta, popis odkazu, adresa], když se hodnoty liší podle lokality ze zvláštního schématu (Hronov).
 - `pdfStahne: true`: web obce PDF neotevře v prohlížeči, jen ho stáhne. Odkaz na stranu by nefungoval, karta proto ukáže jen číslo strany (Nové Město nad Metují).
 
@@ -298,4 +298,4 @@ Typy ze seznamu `bezPodminek` dostaly v `typy` položku s prázdnými regulativy
 
 ### Náchod a města kolem něj
 
-Náchod nemá plán v jednotném standardu a zdroj ploch s typem jsme nenašli (bezešvý výkres kraje vrací jen údaje o obci, `nachod.gis.cz` odpovídá „Access Forbidden“, podrobně v `obce/573868_nachod.md`). Soubor `573868.json` proto obsahuje regulativy i využití všech 33 typů z kapitoly 6 a karta nabídne výběr typu plochy podle legendy výkresu (`vykres`). Vybraný typ data plánu nepotvrzují, karta to u verdiktů i regulativů napíše. Stejně je to u Hronova, Červeného Kostelce, Nového Města nad Metují, České Skalice a Police nad Metují. Všech šest měst má od 26. 12. 2026 v mapě hlavní výkres vlícovaný z PDF v rozlišení, ve kterém jsou zkratky ploch čitelné, takže typ jde odečíst přímo v mapě.
+Náchod nemá plán v jednotném standardu a zdroj ploch s typem jsme nenašli (bezešvý výkres kraje vrací jen údaje o obci, `nachod.gis.cz` odpovídá „Access Forbidden“, podrobně v `obce/573868_nachod.md`). Soubor `573868.json` obsahuje regulativy i využití všech 33 typů z kapitoly 6. Typ plochy čte karta od 26. 12. 2026 z ploch, které z hlavního výkresu v PDF vytáhl `scripts/plochy_vykres.py` (`data/js/573868.json`). Kód plochy je zkratka z legendy, podtypy převádí `kody`. Stejně je to u Hronova, Červeného Kostelce, Nového Města nad Metují, České Skalice a Police nad Metují: každý kód, který je ve výkresu, má v souboru obce podmínky (hlídá smoke test).

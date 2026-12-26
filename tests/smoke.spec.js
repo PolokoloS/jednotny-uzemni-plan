@@ -56,8 +56,10 @@ const PLACES = [
   { name: 'Slatiňany, plochy ORP Chrudim', hash: 'mapa=17.00/49.92130/15.81370&bod=49.921300,15.813700', title: /Městská zástavba/ },
   { name: 'Ústí nad Orlicí, výkres z PDF', hash: 'mapa=17.00/49.97390/16.39360&bod=49.973900,16.393600', title: /Výkres územního plánu z PDF/ },
   { name: 'Vyškov, výkres z PDF na otočeném listu', hash: 'mapa=17.00/49.27750/16.99900&bod=49.277500,16.999000', title: /Výkres územního plánu z PDF/ },
-  { name: 'Kramolna, výkres z PDF', hash: 'mapa=17.00/50.42070/16.13481&bod=50.420700,16.134814', title: /Výkres územního plánu z PDF/,
-    text: [/úplné znění po změnách č\. 1 a 2 \(účinné od 11\. 6\. 2026\)/, /Parcela /] },
+  // obec bez vytěžených regulativů: typ plochy a podíly z výkresu v PDF (data/js/574546.json), co se tu smí podle obecného výkladu typu
+  { name: 'Kramolna, plochy z výkresu v PDF', hash: 'mapa=17.00/50.42102/16.13633&bod=50.421023,16.136334', title: /Rodinné domy/,
+    text: [/Parcela 13\/1/, /Celá parcela leží v jedné ploše/, /Rodinné domy BI\s*100\s%/, /Co se tu typicky smí postavit/, /přečetli z hlavního výkresu/,
+      /úplné znění po změnách č\. 1 a 2 \(účinné od 11\. 6\. 2026\)/] },
   { name: 'Blatec, obec bez plánu v mapě', hash: 'mapa=16.00/49.52834/17.23857&bod=49.528340,17.238570', title: /jen v dokumentech/ },
   // parcela celá v ploše bydlení (silnice zasahuje jen 0,08 %, pod hranicí půl procenta), data Jihočeského kraje bez poslední změny plánu.
   // Při výpadku vrstev 18 a 19 (od 16. 12. 2026) přijde plocha z vrstvy ploch změn (UAP_01_urban/6, „plochy bydlení- rodinné domy“).
@@ -218,67 +220,117 @@ for (const [jak, odpoved, veta] of [['neodpovídá', route => route.abort(), /Se
   });
 }
 
-// Náchod a pět měst kolem něj: plán je v mapě jen obrázek výkresu vlícovaný z PDF. Karta nabídne výběr typu plochy podle legendy výkresu
-// a pro vybraný typ ukáže „co se tu smí“, využití a regulativy z textové části (data/regulativy/<kód obce>.json). Dlaždice jsou na našem webu,
-// karta potřebuje jen katastr. Náchod: parcela 335/12 v Bražci z inzerátu, podle výkresu v navržené ploše BI, ostatní body jsou v centrech měst.
-const MESTA_S_VYBEREM = [
-  { obec: 'Náchod', hash: 'mapa=17.00/50.398207/16.150555&bod=50.398207,16.150555', typ: 'BI',
-    text: [/Parcela 335\/12/, /úplné znění po změně č\. 4 \(účinné od 15\. 5\. 2024\)/, /hlavní využití: bydlení v rodinných domech/, /Obec pořizuje změnu č\. 5/] },
+// Náchod a pět měst kolem něj: plochy s typem přečetl z hlavního výkresu v PDF scripts/plochy_vykres.py (data/js/<kód obce>.json). Karta
+// typ pozná sama, spočítá podíly ploch na pozemku a ukáže „co se tu smí“, využití a regulativy z textové části (data/regulativy). Plochy
+// jsou na našem webu, karta potřebuje jen katastr. Náchod: parcela 335/12 v Bražci z inzerátu, navržená plocha BI.
+const MESTA_S_PLOCHAMI = [
+  { obec: 'Náchod', hash: 'mapa=17.00/50.398207/16.150555&bod=50.398207,16.150555', title: /Rodinné domy/, typ: 'BI', podil: /Rodinné domy BI, návrh\s*100\s%/,
+    text: [/Parcela 335\/12/, /navržená/, /úplné znění po změně č\. 4 \(účinné od 15\. 5\. 2024\)/, /hlavní využití: bydlení v rodinných domech/, /Obec pořizuje změnu č\. 5/] },
   // zastavitelnost a výška se liší podle lokality ze schématu, karta na něj odkáže (schema)
-  { obec: 'Hronov', hash: 'mapa=17.00/50.479684/16.182304&bod=50.479684,16.182304', typ: 'SM',
-    text: [/nový plán účinný od 2\. 10\. 2026/, /Schéma S1 \(PDF\)/] },
-  { obec: 'Červený Kostelec', hash: 'mapa=17.00/50.476263/16.092894&bod=50.476263,16.092894', typ: 'SC',
-    text: [/úplné znění po změně č\. 1 \(účinné od 30\. 12\. 2024\)/] },
+  { obec: 'Hronov', hash: 'mapa=17.00/50.480518/16.184102&bod=50.480518,16.184102', title: /Městská zástavba/, typ: 'SM', podil: /Městská zástavba SM\s*100\s%/,
+    text: [/Parcela 1061/, /nový plán účinný od 2\. 10\. 2026/, /Schéma S1 \(PDF\)/] },
+  { obec: 'Červený Kostelec', hash: 'mapa=17.00/50.476004/16.091934&bod=50.476004,16.091934', title: /Centrum města/, typ: 'SC', podil: /Centrum města SC, návrh\s*100\s%/,
+    text: [/Parcela 129/, /úplné znění po změně č\. 1 \(účinné od 30\. 12\. 2024\)/] },
   // web města PDF v prohlížeči neotevře, jen stáhne (pdfStahne): strany jsou bez odkazů
-  { obec: 'Nové Město nad Metují', hash: 'mapa=17.00/50.344565/16.151466&bod=50.344565,16.151466', typ: 'SC', bezOdkazu: true,
-    text: [/úplné znění po změně č\. 6 \(účinné od 12\. 8\. 2024\)/, /hlavní využití: pozemky bytových domů/, /Obec pořizuje změnu č\. 8/, /najdete podle čísel stran/] },
-  { obec: 'Česká Skalice', hash: 'mapa=17.00/50.394669/16.042763&bod=50.394669,16.042763', typ: 'SC',
-    text: [/úplné znění po změnách č\. 1 a 3 \(účinné od 17\. 2\. 2025\)/, /Obec pořizuje změnu č\. 2/] },
-  { obec: 'Police nad Metují', hash: 'mapa=17.00/50.536870/16.233504&bod=50.536870,16.233504', typ: 'SC',
-    text: [/úplné znění po změnách č\. 1 až 5 \(účinné od 16\. 10\. 2025\)/, /Obec pořizuje změny č\. 7 a 8/] }
+  { obec: 'Nové Město nad Metují', hash: 'mapa=17.00/50.344257/16.153967&bod=50.344257,16.153967', title: /Venkovské bydlení/, typ: 'BV', podil: /Venkovské bydlení BV\s*100\s%/, bezOdkazu: true,
+    text: [/Parcela 153\/2/, /úplné znění po změně č\. 6 \(účinné od 12\. 8\. 2024\)/, /Obec pořizuje změnu č\. 8/, /najdete podle čísel stran/] },
+  { obec: 'Česká Skalice', hash: 'mapa=17.00/50.395776/16.041170&bod=50.395776,16.041170', title: /Centrum města/, typ: 'SC', podil: /Centrum města SC\s*100\s%/,
+    text: [/Parcela 170/, /úplné znění po změnách č\. 1 a 3 \(účinné od 17\. 2\. 2025\)/, /Obec pořizuje změnu č\. 2/] },
+  { obec: 'Police nad Metují', hash: 'mapa=17.00/50.536288/16.235340&bod=50.536288,16.235340', title: /Centrum města/, typ: 'SC', podil: /Centrum města SC\s*100\s%/,
+    text: [/Parcela st\. 22/, /úplné znění po změnách č\. 1 až 5 \(účinné od 16\. 10\. 2025\)/, /Obec pořizuje změny č\. 7 a 8/] }
 ];
-for (const m of MESTA_S_VYBEREM) {
-  test(`${m.obec}, výkres z PDF: typ plochy vybraný podle výkresu`, async ({ page }) => {
+for (const m of MESTA_S_PLOCHAMI) {
+  test(`${m.obec}: typ plochy z výkresu v PDF, podíly a co se tu smí`, async ({ page }) => {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('/#' + m.hash);
     const card = page.locator('#card');
-    await expect(card.locator('.tb-title')).toHaveText(/Výkres územního plánu z PDF/, { timeout: 90000 });
-    const vyber = card.locator('select[data-act="regpick"]');
-    await expect(vyber).toBeVisible({ timeout: 60000 });
-    await expect(card).toContainText(/Parcela /, { timeout: 60000 });
-    await expect(card).not.toContainText('Co se tu smí podle územního plánu');
-    await vyber.selectOption(m.typ);
-    for (const t of [/Co se tu smí podle územního plánu/, new RegExp(`Využití plochy ${m.typ}`), /Nepřípustné/, /Regulativy/, new RegExp(`Plocha ${m.typ}`),
-      /vybrali podle výkresu/, ...m.text]) await expect(card).toContainText(t, { timeout: 30000 });
-    await expect(card.locator('select[data-act="regpick"]')).toHaveValue(m.typ);
+    await expect(card.locator('.tb-title')).toHaveText(m.title, { timeout: 90000 });
+    for (const t of [m.podil, /Celá parcela leží v jedné ploše/, /Co se tu smí podle územního plánu/, new RegExp(`Využití plochy ${m.typ}`), /Nepřípustné/, /Regulativy/, new RegExp(`Plocha ${m.typ}`),
+      /přečetli z hlavního výkresu/, ...m.text]) await expect(card).toContainText(t, { timeout: 60000 });
+    await expect(card.locator('select[data-act="regpick"]')).toHaveCount(0);       // typ už nevybírá uživatel
     expect(await card.locator('a.pg').count() > 0, 'odkazy na strany textové části').toBe(!m.bezOdkazu);
     expect(errors, 'chyby v konzoli').toEqual([]);
   });
 }
 
-// Výkres z PDF má dlaždice jen na území obce, vedle něj web vrátí 404. V Dolní Radechové zasahují Náchod a Kramolna do výřezu jen kouskem
-// a skoro všechny jejich dlaždice chybí: je to prázdné místo, ne výpadek serveru, a mapa o výpadku nemá psát.
+// Část plánu zrušená soudem (Nové Město nad Metují, Krčín): výkres tam plochu nemá a karta řekne proč.
+test('Nové Město nad Metují, plocha zrušená soudem', async ({ page }) => {
+  await page.goto('/#mapa=16.00/50.346615/16.131136&bod=50.346615,16.131136');
+  await expect(page.locator('#card .tb-title')).toHaveText(/Plochu tu zrušil soud/, { timeout: 90000 });
+  await expect(page.locator('#card')).toContainText(/Soud tu zrušil zastavitelné plochy Z\.K6 a Z\.K8/, { timeout: 30000 });
+});
+
+// Režimy přebarví mapu Náchoda jako mapu Liberce. Barvy se čtou z plátna vrstvy ploch: v běžné legendě jsou sytě oranžové plochy BI,
+// v režimu Rodinný dům je nahradí zelená (ano) a šrafa (za podmínek), v režimu Co se tu chystá zešedne všechno kromě navržených ploch.
+test('Náchod: Chci postavit a Co se tu chystá přebarví mapu', async ({ page }) => {
+  // podíl bodů vrstvy ploch, které jsou oranžové, zelené a šedé
+  const podil = barva => page.evaluate(b => {
+    const n = { oranzova: 0, zelena: 0, seda: 0 }; let vse = 0;
+    document.querySelectorAll('#map .up-reg-std canvas').forEach(c => {
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      for (let i = 0; i < d.length; i += 40) {
+        const [R, G, B, A] = [d[i], d[i + 1], d[i + 2], d[i + 3]];
+        if (A < 20) continue;
+        vse++;
+        if (R > 225 && G > 80 && G < 170 && B < 110) n.oranzova++;
+        else if (G > R + 25 && G > B + 8 && R < 140) n.zelena++;
+        if (Math.max(R, G, B) - Math.min(R, G, B) < 22) n.seda++;
+      }
+    });
+    return vse ? n[b] / vse : 0;
+  }, barva);
+  await page.goto('/#mapa=15.40/50.41150/16.17100');
+  await expect.poll(() => podil('oranzova'), { timeout: 90000 }).toBeGreaterThan(0.08);
+  expect(await podil('seda')).toBeLessThan(0.4);
+  await page.locator('#intents [data-intent="0"]').click();
+  await expect.poll(() => podil('oranzova'), { timeout: 15000 }).toBeLessThan(0.02);
+  expect(await podil('zelena')).toBeGreaterThan(0.15);
+  await expect(page.locator('#legendBody')).toContainText('barva odpovídá jeho podmínkám');
+  await page.locator('#planToggle').click();
+  await expect(page.locator('#legendTitle')).toHaveText('Co se tu chystá');
+  await expect.poll(() => podil('seda'), { timeout: 15000 }).toBeGreaterThan(0.6);
+});
+
+// Oddálený pohled: plochy sousedních obcí na sebe navazují. Ořez vrstvy hranicí obce byl dřív posunutý o osminu mapy a u hranic
+// plochy chyběly (z Kramolny a Dolní Radechové zbyl kousek).
+test('Náchodsko: plochy sousedních obcí navazují', async ({ page }) => {
+  await page.goto('/#mapa=13.60/50.42900/16.14300');
+  const plno = () => page.evaluate(() => {
+    let n = 0, m = 0;
+    const cs = [...document.querySelectorAll('#map .up-reg-std canvas')], r = document.querySelector('#map').getBoundingClientRect();
+    // svislý pás uprostřed mapy přes Dolní Radechovou a Kramolnu
+    for (let y = 0.3; y < 0.6; y += 0.01) for (let x = 0.47; x < 0.56; x += 0.01) {
+      m++;
+      n += cs.some(c => { const b = c.getBoundingClientRect(), px = (r.left + r.width * x - b.left) / b.width * c.width, py = (r.top + r.height * y - b.top) / b.height * c.height; return c.getContext('2d').getImageData(px, py, 1, 1).data[3] > 60; });
+    }
+    return n / m;
+  });
+  await expect.poll(plno, { timeout: 90000 }).toBeGreaterThan(0.95);
+});
+
+// Výkres z PDF má dlaždice jen na území obce, vedle něj web vrátí 404. Malé Svatoňovice zasahují do výřezu jen kouskem a většina jejich
+// dlaždic chybí: je to prázdné místo, ne výpadek serveru, a mapa o výpadku nemá psát. (Obce s plochami z výkresu dlaždice zblízka nestahují.)
 test('výkres z PDF: dlaždice mimo obec nejsou výpadek serveru', async ({ page }) => {
   let chybi = 0;
   page.on('response', r => { if (/\/vykresy\/\d+\//.test(r.url()) && r.status() === 404) chybi++; });
-  await page.goto('/#mapa=17.00/50.433000/16.143900');
-  await expect.poll(() => chybi, { timeout: 90000 }).toBeGreaterThan(10);
+  await page.goto('/#mapa=17.00/50.524480/16.062450');
+  await expect.poll(() => chybi, { timeout: 90000 }).toBeGreaterThan(5);
   for (let i = 0; i < 8; i++) {
     await expect(page.locator('#toast')).not.toContainText('Server s výkresem města');
     await page.waitForTimeout(1000);
   }
 });
 
-// Výkres kraje se stahuje jen tam, kde z něj mapa něco kreslí. Náchod má vlastní výkres z PDF, výpadek serveru kraje se ho nesmí týkat.
+// Výkres kraje se stahuje jen tam, kde z něj mapa něco kreslí. Náchod má vlastní plochy z výkresu v PDF, výpadek serveru kraje se ho nesmí týkat.
 // Třebechovice pod Orebem mají v datech kraje starší verzi plánu (karta říká, že plán v mapě není), Nahořany mají verzi platnou.
 test('výkres kraje: stahuje se jen tam, kde ho mapa kreslí', async ({ page }) => {
   let kraj = 0;
   page.on('request', r => { if (r.url().startsWith('https://up.khk.cz/')) kraj++; });
   const tvar = page.waitForResponse(r => /RUIAN\/MapServer\/17\/query/.test(r.url()), { timeout: 60000 });
-  const dlazdice = page.waitForResponse(r => /\/vykresy\/573868\/17\//.test(r.url()) && r.status() === 200, { timeout: 60000 });
+  const plochy = page.waitForResponse(r => /\/js\/573868\.json/.test(r.url()) && r.status() === 200, { timeout: 60000 });
   await page.goto('/#mapa=17.00/50.416705/16.162888');
-  await Promise.all([tvar, dlazdice]);
+  await Promise.all([tvar, plochy]);
   const legenda = page.locator('#legendBody');
   await expect(legenda).toContainText('Výkres z PDF: Náchod', { timeout: 30000 });
   await page.waitForTimeout(8000);
@@ -303,6 +355,29 @@ test('výkresy z PDF: dlaždice a verze', () => {
     for (let i = od; i <= po; i++) if (!fs.existsSync(path.join(__dirname, '..', 'dist', 'vykresy', String(v.obec), String(i)))) spatne.push(`${v.nazev}: chybí dlaždice z${i}`);
   }
   expect(spatne).toEqual([]);
+});
+
+// Plochy přečtené z výkresů (data/js, scripts/plochy_vykres.py): stejná verze plánu jako výkres v mapě, typy z jednotného standardu
+// a u měst s vytěženou textovou částí má každý kód plochy své podmínky, karta tak u žádné plochy nespadne na obecný výklad.
+test('plochy z výkresů PDF: verze, typy a podmínky ke každému kódu', () => {
+  const cti = f => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8'));
+  const typy = new Set(cti('standard_ploch.json').map(x => x.c)), vykresy = new Map(cti('vykresy.json').map(v => [v.obec, v])), spatne = [];
+  let obci = 0;
+  for (const f of fs.readdirSync(path.join(__dirname, '..', 'data', 'js'))) {
+    const d = cti(path.join('js', f)), v = vykresy.get(d.obec);
+    if (!v) continue;                                             // Liberec: jednotný standard od města
+    obci++;
+    if (v.verze !== d.verze) spatne.push(`${v.nazev}: plochy jsou z jiné verze než výkres (${d.verze}), pusťte scripts/plochy_vykres.py`);
+    if (d.f.length !== d.pocet || d.f.length < 100) spatne.push(`${v.nazev}: ${d.f.length} ploch`);
+    const reg = path.join(__dirname, '..', 'data', 'regulativy', f), D = fs.existsSync(reg) ? JSON.parse(fs.readFileSync(reg, 'utf8')) : null;
+    for (const k of new Set(d.f.map(x => `${x.t}|${x.r || x.t}|${x.c}`))) {
+      const [t, r, c] = k.split('|');
+      if (!typy.has(t) || !/^[12]$/.test(c)) spatne.push(`${v.nazev}: ${k}`);
+      if (D && !D.typy[r] && !D.typy[(D.kody || {})[r]]) spatne.push(`${v.nazev}: kód ${r} nemá podmínky v data/regulativy`);
+    }
+  }
+  expect(spatne).toEqual([]);
+  expect(obci).toBeGreaterThanOrEqual(22);
 });
 
 // České Budějovice: plochy z ÚAP kraje, výkres města ze stavu 2022. Když ÚAP neodpoví, karta i mapa ukážou výkres ze služby kraje

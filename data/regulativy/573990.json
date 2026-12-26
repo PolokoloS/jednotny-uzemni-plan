@@ -6,7 +6,7 @@
  "pdfPosun": 1,
  "vykres": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/13_351517155.pdf",
  "porizuje": {"zmeny": [2]},
- "popis": "Ručně vytěženo z textové části úplného znění po změnách č. 1 a 3 (kapitola 6 na s. 24 až 57, související podmínky z kapitol 3 až 5 a 11 až 14), viz docs/regulativy/obce/573990_ceska_skalice.md: podmínky prostorového uspořádání, využití všech 26 typů ploch a z nich verdikty „co se tu smí“. Podmínky jednotlivých zastavitelných ploch a ploch přestavby v tabulkách kapitol 3.2, 3.3 a 5.1 vytěžené nejsou. Plochy s typem v datech nejsou (plán je v mapě jen jako obrázek výkresu z PDF), typ proto vybírá uživatel podle legendy výkresu (vykres). Zkratky v legendě jsou stejné jako v textu, kody jsou proto prázdné.",
+ "popis": "Ručně vytěženo z textové části úplného znění po změnách č. 1 a 3 (kapitola 6 na s. 24 až 57, související podmínky z kapitol 3 až 5 a 11 až 14), viz docs/regulativy/obce/573990_ceska_skalice.md: podmínky prostorového uspořádání, využití všech 26 typů ploch a z nich verdikty „co se tu smí“. Podmínky jednotlivých zastavitelných ploch a ploch přestavby v tabulkách kapitol 3.2, 3.3 a 5.1 vytěžené nejsou. Plochy s typem přečetl z hlavního výkresu scripts/plochy_vykres.py (data/js/573990.json), kód plochy je zkratka z legendy výkresu (vykres). Zkratky v legendě jsou stejné jako v textu, kody jsou proto prázdné.",
  "kody": {},
  "typy": {
   "BH": {"nazev": "Bydlení hromadné",

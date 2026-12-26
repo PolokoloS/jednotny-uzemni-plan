@@ -22,8 +22,12 @@ if os.path.exists(os.path.join(ROOT, 'data/pokryti.json')):
 vykresy = [v for v in (json.load(open(vyk_f, encoding='utf-8')) if os.path.exists(vyk_f) else []) if v.get('prijato')]
 # poznámka ke kartě (třeba části plánu zrušené soudem) a stránka obce s dokumenty jsou v seznamu zdrojů
 vyk_zdroje = {z['obec']: z for z in json.load(open(os.path.join(ROOT, 'data/vykresy_zdroje.json'), encoding='utf-8'))}
+# Zblízka místo obrázku výkresu plochy s typem, které z něj přečetl scripts/plochy_vykres.py (data/js/<kód>.json): karta pozná typ
+# plochy a podíly na pozemku a režimy mapu přebarví jako u Liberce. Obrázek výkresu zůstává pro pohled zdálky.
+PLOCHY_ZOOM = 13.05          # CFG.rasterMinZoom v src/app.js, od tohoto přiblížení fungují režimy
 for v in vykresy:
     z = vyk_zdroje.get(v['obec'], {})
+    plochy = os.path.exists(os.path.join(ROOT, 'data/js', f'{v["obec"]}.json'))
     vic_pdf = len({c['pdf'] for c in v.get('casti') or []}) > 1    # výřezy z jednoho listu (Hronov) mají jeden odkaz
     links = ([{'label': f'Hlavní výkres v PDF, {c["nazev"]}', 'url': c['pdf']} for c in v['casti']] if vic_pdf
              else [{'label': 'Výkresy v ZIPu (hlavní výkres v PDF)' if v.get('zip') else 'Hlavní výkres v PDF', 'url': v['pdf']}])
@@ -33,11 +37,12 @@ for v in vykresy:
     regional.append({
         'kraj': pok_kraj.get(v['obec']), 'obec': v['obec'], 'name': f'výkres z PDF: {v["nazev"]}',
         'from': f'z hlavního výkresu ({v["verze"]}), který jsme vlícovali z PDF obce',
-        'obce': 1, 'drawing': True, 'attribution': f'Výkres ÚP © {v["nazev"]}',
+        'obce': 1, **({'plochy': True} if plochy else {'drawing': True}), 'attribution': f'Výkres ÚP © {v["nazev"]}',
         'pdf': {'url': v['pdf'], 'verze': v['verze'], 'chyba': v['chyba_max_m'], 'oken': v['oken'], **({'uvod': z['uvod']} if z.get('uvod') else {})},
         'links': links, **({'versionNote': z['poznamka']} if z.get('poznamka') else {}),
         'layers': [{'kind': 'tiles3857', 'url': f'vykresy/{v["obec"]}/{{z}}/{{x}}/{{y}}.webp', 'maxZoom': v['zoom'][1], 'minZoom': 11.6,
-                    'extentCrs': 'EPSG:3857', 'extent': v['extent3857']}]
+                    **({'maxViewZoom': PLOCHY_ZOOM} if plochy else {}), 'extentCrs': 'EPSG:3857', 'extent': v['extent3857']}]
+                  + ([{'kind': 'jsLocal', 'url': f'js/{v["obec"]}.json', 'minZoom': PLOCHY_ZOOM, 'extentCrs': 'EPSG:3857', 'extent': v['extent3857']}] if plochy else [])
     })
 
 vmap = {r[0]: r for r in ver['res']}
@@ -170,13 +175,14 @@ upd_f = os.path.join(ROOT, 'data/upd_jck.json')
 if os.path.exists(upd_f):
     shutil.copyfile(upd_f, os.path.join(ROOT, 'dist/upd_jck.json'))
 
-# Plochy v jednotném standardu ze souborů obcí (scripts/js_obec.py), když mapová služba NGÚP není veřejná
+# Plochy s typem ze souborů obcí: jednotný standard od města (scripts/js_obec.py), když mapová služba NGÚP není veřejná,
+# a plochy přečtené z výkresů v PDF (scripts/plochy_vykres.py)
 js_dir, js_out = os.path.join(ROOT, 'data/js'), os.path.join(ROOT, 'dist/js')
 if os.path.exists(js_out):
     shutil.rmtree(js_out)
 if os.path.isdir(js_dir):
     shutil.copytree(js_dir, js_out)
-    print(f'dist/js: {len(os.listdir(js_out))} obcí s plochami v jednotném standardu')
+    print(f'dist/js: {len(os.listdir(js_out))} obcí s plochami s typem ze souboru')
 
 # Dlaždice výkresů z PDF
 vyk_dir, vyk_out = os.path.join(ROOT, 'data/vykresy'), os.path.join(ROOT, 'dist/vykresy')

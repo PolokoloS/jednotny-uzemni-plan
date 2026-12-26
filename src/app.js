@@ -336,7 +336,11 @@
   const modeKey = () => (S.intent !== null ? 'i' + S.intent : (S.plan ? 'plan' : 'n'));
   function upStyle(f, res) {
     const typ = f.get('typ'), navrh = f.get('cash') === 2, fine = res < 1.25;
-    const key = typ + (navrh ? 2 : 1) + modeKey() + theme + (fine ? 'f' : 'c');
+    // verdikt z textové části plánu (jsLocalLoad), když ho pro typ plochy máme: mapa pak ukáže totéž co karta
+    const smi = S.intent !== null && f.get('smi') ? f.get('smi')[S.intent] : '';
+    // oddálený pohled na víc obcí (přes 10 tisíc ploch): stávající plochy bez obrysu, kreslení je pak zhruba dvakrát rychlejší
+    const hrube = res > 8;
+    const key = typ + (navrh ? 2 : 1) + modeKey() + (smi && 's' + smi) + theme + (fine ? 'f' : hrube ? 'h' : 'c');
     let st = styleCache.get(key);
     if (st) return st;
     const P = pal();
@@ -344,17 +348,17 @@
     const w = fine ? 1 : 0.6;
     const dash = navrh ? [6, 4] : undefined;
     if (S.intent !== null) {
-      const v = PLAIN[typ] ? PLAIN[typ].i[S.intent] : 0;
+      const v = smi ? +smi : PLAIN[typ] ? PLAIN[typ].i[S.intent] : 0;
       if (v === 2) st = new ol.style.Style({ fill: new ol.style.Fill({ color: rgba(P.ok, 0.55) }), stroke: new ol.style.Stroke({ color: rgba(darken(P.ok, 0.2), 0.95), width: navrh ? 1.6 : w, lineDash: dash }) });
       else if (v === 1) st = new ol.style.Style({ fill: new ol.style.Fill({ color: hatch(P.maybe, 0.14, P.maybe, 0.85, 1.5) }), stroke: new ol.style.Stroke({ color: rgba(P.maybe, 0.9), width: navrh ? 1.6 : w, lineDash: dash }) });
-      else st = new ol.style.Style({ fill: new ol.style.Fill({ color: rgba(P.no, 0.1) }), stroke: new ol.style.Stroke({ color: rgba(P.no, 0.3), width: 0.5 }) });
+      else st = new ol.style.Style({ fill: new ol.style.Fill({ color: rgba(P.no, 0.1) }), stroke: hrube ? undefined : new ol.style.Stroke({ color: rgba(P.no, 0.3), width: 0.5 }) });
     } else if (S.plan) {
       if (navrh) st = new ol.style.Style({ fill: new ol.style.Fill({ color: hatch(rgb, 0.5, darken(rgb, 0.45), 0.95, 1.5) }), stroke: new ol.style.Stroke({ color: P.sel, width: 2 }) });
-      else st = new ol.style.Style({ fill: new ol.style.Fill({ color: rgba(P.no, 0.16) }), stroke: new ol.style.Stroke({ color: rgba(P.no, 0.35), width: 0.5 }) });
+      else st = new ol.style.Style({ fill: new ol.style.Fill({ color: rgba(P.no, 0.16) }), stroke: hrube ? undefined : new ol.style.Stroke({ color: rgba(P.no, 0.35), width: 0.5 }) });
     } else if (navrh) {
       st = new ol.style.Style({ fill: new ol.style.Fill({ color: hatch(rgb, P.hatchBgA, darken(rgb, 0.18), 0.95, 1.6) }), stroke: new ol.style.Stroke({ color: rgba(darken(rgb, 0.42), 0.95), width: fine ? 1.6 : 1.2, lineDash: dash }) });
     } else {
-      st = new ol.style.Style({ fill: new ol.style.Fill({ color: rgba(rgb, P.fillA) }), stroke: new ol.style.Stroke({ color: P.edge, width: w }) });
+      st = new ol.style.Style({ fill: new ol.style.Fill({ color: rgba(rgb, P.fillA) }), stroke: hrube ? undefined : new ol.style.Stroke({ color: P.edge, width: w }) });
     }
     styleCache.set(key, st);
     return st;
@@ -458,11 +462,14 @@
     return null;
   }
   const ringsBox = rings => { const e = ol.extent.createEmpty(); rings.forEach(r => r.forEach(c => ol.extent.extendCoordinate(e, c))); return e; };
+  // Pixel se počítá z výřezu, který se právě kreslí: vrstva VectorImage (plochy s typem) kreslí do obrázku o čtvrtinu většího, než je
+  // mapa (imageRatio), a coordinateToPixelTransform platí jen pro mapu. Ořez byl proto posunutý a u hranic obce plochy chyběly.
+  // Mapa se neotáčí (enableRotation: false).
   function drawRings(e, ctx, rings) {
-    const tr = e.frameState.coordinateToPixelTransform;
+    const ext = e.frameState.extent, res = e.frameState.viewState.resolution;
     rings.forEach(ring => {
       ring.forEach((c, i) => {
-        const px = ol.render.getRenderPixel(e, [tr[0] * c[0] + tr[2] * c[1] + tr[4], tr[1] * c[0] + tr[3] * c[1] + tr[5]]);
+        const px = ol.render.getRenderPixel(e, [(c[0] - ext[0]) / res, (ext[3] - c[1]) / res]);
         if (i) ctx.lineTo(px[0], px[1]); else ctx.moveTo(px[0], px[1]);
       });
       ctx.closePath();
@@ -619,7 +626,8 @@
       return;
     }
     if (L.kind === 'jsLocal') {
-      // plochy v jednotném standardu ze souboru na našem webu (balíček dat obce, scripts/js_obec.py), načtou se najednou
+      // plochy s typem ze souboru na našem webu (balíček dat obce, scripts/js_obec.py, nebo plochy přečtené z výkresu v PDF,
+      // scripts/plochy_vykres.py), načtou se najednou
       const src = new ol.source.Vector({
         loader(extent, resolution, projection, success, failure) {
           jsLocalLoad(L).then(fs => { src.addFeatures(fs); success(fs); scheduleLegend(); }, () => { src.removeLoadedExtent(extent); failure(); });
@@ -656,7 +664,7 @@
     if (!src) return;
     const Ctor = L.kind.indexOf('tile') === 0 || (L.kind === 'wms' && L.tiled) ? ol.layer.Tile : ol.layer.Image;
     const layer = new Ctor({
-      visible: false, zIndex: 9, minZoom: L.minZoom || REG_MINZOOM, opacity: 0.66, source: src, extent: L.extent3857 || undefined,
+      visible: false, zIndex: 9, minZoom: L.minZoom || REG_MINZOOM, maxZoom: L.maxViewZoom, opacity: 0.66, source: src, extent: L.extent3857 || undefined,
       className: 'ol-layer up-reg up-reg-' + L.key + (L.std ? ' up-reg-std' : '')
     });
     L.layer = layer;
@@ -937,14 +945,43 @@
   // vrstvy s plochami jako vektory (typ plochy, režimy, legenda): služba ArcGIS nebo soubor v jednotném standardu
   const isVec = L => L.kind === 'arcgisVector' || L.kind === 'jsLocal';
   const getJSON = (spec, url, timeout) => (spec.cors ? fetchJSON(url, timeout) : jsonp(url, timeout));
-  // soubor ploch obce: {f: [{t: typ, c: stav (1, 2), i: specifikace, g: kroužky v EPSG:3857}]}
+  // Obec s výkresem z PDF, ze kterého máme i plochy (cfg.plochy): zdálky obrázek výkresu, od CFG.rasterMinZoom plochy s typem
+  const kresliPlochy = c => (c.plochy ? view.getZoom() > CFG.rasterMinZoom : c.layers.some(L => L.std || isVec(L)));
+  const kresliObraz = c => (c.plochy ? !kresliPlochy(c) : c.layers.some(L => !L.std && !isVec(L)));
+  // Soubor ploch obce: {krok, f: [{t: typ standardu, r: kód v plánu (když se liší), c: stav (1, 2), i: označení, g: kroužky v EPSG:3857}],
+  // zruseno: {co, g}}. S `krok` (scripts/plochy_vykres.py) jsou kroužky posuny mezi body v násobcích kroku, jako v hranice.json.
+  const krouzek = (r, k) => {
+    const out = []; let x = 0, y = 0;
+    for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; out.push([x * k, y * k]); }
+    if (out.length) out.push(out[0].slice());
+    return out;
+  };
   function jsLocalLoad(L) {
-    return L.feats || (L.feats = fetchJSON(L.url, 60000).then(d => (d.f || []).map((x, i) => {
-      const f = new ol.Feature(new ol.geom.Polygon(x.g));
-      f.setId(L.key + ':' + i);
-      f.set('typ', classify(x.t, null, 'std')); f.set('raw', x.t); f.set('cash', x.c === 2 ? 2 : 1); f.set('ident', x.i || null); f.set('id_metadata', 0);
-      return f;
-    })).catch(e => { L.feats = null; throw e; }));
+    // obec s vytěženými podmínkami využití (data/regulativy): plocha nese i verdikty plánu pro režim Chci postavit (upStyle)
+    return L.feats || (L.feats = Promise.all([fetchJSON(L.url, 60000), L.cfg.obec ? loadRegData(L.cfg.obec) : null]).then(([d, D]) => {
+      const poly = g => new ol.geom.Polygon(d.krok ? g.map(r => krouzek(r, d.krok)) : g), smi = {};
+      const verdikty = raw => { const G = D && D.typy ? regPlan(D, { raw }) : null; return G && G.smi && G.smi.length === INTENTS.length ? G.smi.map(v => v[0]).join('') : null; };
+      L.zruseno = d.zruseno ? { co: d.zruseno.co, g: d.zruseno.g.map(poly) } : null;
+      return (d.f || []).map((x, i) => {
+        const f = new ol.Feature(poly(x.g)), raw = x.r || x.t;
+        if (!(raw in smi)) smi[raw] = verdikty(raw);
+        f.setId(L.key + ':' + i);
+        f.set('typ', classify(x.t, null, 'std')); f.set('raw', raw); f.set('cash', x.c === 2 ? 2 : 1); f.set('ident', x.i || null); f.set('id_metadata', 0);
+        f.set('smi', smi[raw]);
+        return f;
+      });
+    }).catch(e => { L.feats = null; throw e; }));
+  }
+  // bod ve vlasové mezeře mezi plochami (čára výkresu): nejbližší plocha do `max` jednotek mapy
+  function nejblizsiPlocha(fs, c, max) {
+    let best = null;
+    fs.forEach(f => {
+      const g = f.getGeometry();
+      if (!ol.extent.intersects(ol.extent.buffer([c[0], c[1], c[0], c[1]], max), g.getExtent())) return;
+      const p = g.getClosestPoint(c), d = Math.hypot(p[0] - c[0], p[1] - c[1]);
+      if (d < max) { max = d; best = f; }
+    });
+    return best;
   }
   async function loadRegVector(L, src, extent, resolution) {
     const V = L.vector, names = await namesFor(Object.assign({ url: L.url, cors: L.cors }, V));
@@ -1297,7 +1334,10 @@
       html += `<div class="lg-row wide"><span class="sw" style="background:${rgba(P.ok, 0.6)}"></span><span>Typicky ano</span></div>`;
       html += `<div class="lg-row wide"><span class="sw hatch" style="--hc:${rgba(P.maybe, 0.9)};background-color:${rgba(P.maybe, 0.14)}"></span><span>Záleží na podmínkách územního plánu</span></div>`;
       html += `<div class="lg-row wide"><span class="sw" style="background:${rgba(P.no, 0.14)}"></span><span>Spíš ne</span></div>`;
-      html += `<p class="lg-note">Čárkovaný okraj znamená navrženou plochu. Orientačně podle typu plochy, přesná pravidla jsou v textu územního plánu obce.</p>`;
+      // kde máme podmínky využití z textové části (data/regulativy) i plochy, barví se podle nich
+      const planem = regionalCfgsInView().some(c => c.obec && REGULATIVY.includes(c.obec) && kresliPlochy(c));
+      html += `<p class="lg-note">Čárkovaný okraj znamená navrženou plochu. ${planem ? 'Kde jsme prošli textovou část územního plánu, barva odpovídá jeho podmínkám, jinde je orientační podle typu plochy.'
+        : 'Orientačně podle typu plochy, přesná pravidla jsou v textu územního plánu obce.'}</p>`;
     } else if (S.plan && z >= CFG.rasterMinZoom) {
       title = 'Co se tu chystá';
       if (z >= CFG.vectorMinZoom) html += `<div class="lg-row wide"><span class="sw hatch" style="--hc:#555;background-color:rgba(255,120,40,.35);outline:2px solid ${P.sel};outline-offset:-2px"></span><span>Navržená plocha, barva ukazuje budoucí využití</span></div>`;
@@ -1311,7 +1351,9 @@
         const reps = codes.filter(c => TYPE[c]).slice(0, 3);
         html += `<div class="lg-row wide"><span style="display:flex;gap:2px">${reps.map(c => `<span class="sw" style="width:10px;background:${rgba(TYPE[c].rgb, 0.85)}"></span>`).join('')}</span><span>${esc(label)}</span></div>`;
       });
-      html += `<p class="lg-note">Bílé plochy s křížky jsou navržené změny. Přibližte mapu na úroveň ulic a uvidíte podrobnou legendu.</p>`;
+      // obraz z NGÚP kreslí návrh bílou s křížky, plochy ze souborů a služeb měst šrafou (upStyle)
+      const srafa = NGUP_DOWN || regionalCfgsInView().some(c => c.layers.some(isVec));
+      html += `<p class="lg-note">${srafa ? 'Šrafované plochy jsou navržené, zatím jen v plánu.' : 'Bílé plochy s křížky jsou navržené změny.'} Přibližte mapu na úroveň ulic a uvidíte podrobnou legendu.</p>`;
     } else {
       const ext = view.calculateExtent(map.getSize());
       const counts = {}; let navrh = false;
@@ -1341,10 +1383,9 @@
     });
     const regCfgs = regionalCfgsInView();
     if (regCfgs.length && S.intent === null && !S.plan) {
-      html += `<div class="lg-fam">Plány z dat krajů a měst</div>` + regCfgs.map(c => `<div class="lg-row wide"><span class="sw" style="background:repeating-linear-gradient(90deg,#e0a0a0 0 6px,#f0d060 6px 11px,#a8c8a0 11px 16px)"></span><span>${esc(cap(c.name))}: ${c.layers.every(isVec) ? 'barvy podle jednotné legendy' : 'barvy podle legendy obce'}, ${c.info ? 'po kliknutí ukážeme, co plocha znamená' : c.doc || c.links || c.pdf ? 'legendu najdete po kliknutí' : 'legendu najdete v dokumentech obce'}.</span></div>`).join('');
+      html += `<div class="lg-fam">Plány z dat krajů a měst</div>` + regCfgs.map(c => `<div class="lg-row wide"><span class="sw" style="background:repeating-linear-gradient(90deg,#e0a0a0 0 6px,#f0d060 6px 11px,#a8c8a0 11px 16px)"></span><span>${esc(cap(c.name))}: ${(c.plochy ? kresliPlochy(c) : c.layers.every(isVec)) ? 'barvy podle jednotné legendy' : 'barvy podle legendy obce'}, ${c.info || c.layers.some(L => L.kind === 'jsLocal') ? 'po kliknutí ukážeme, co plocha znamená' : c.doc || c.links || c.pdf ? 'legendu najdete po kliknutí' : 'legendu najdete v dokumentech obce'}.</span></div>`).join('');
     } else if (regCfgs.length) {
-      const std = regCfgs.some(c => c.layers.some(L => L.std || isVec(L)));
-      const grey = regCfgs.some(c => c.layers.some(L => !L.std && !isVec(L)));
+      const std = regCfgs.some(kresliPlochy), grey = regCfgs.some(kresliObraz);
       html += `<p class="lg-note">${std ? 'Plány z dat krajů a měst, které znají typ plochy, jsou přebarvené stejně. ' : ''}${grey ? 'Šedě jsou výkresy, ty se podle režimu přebarvit nedají.' : ''}</p>`;
     }
     $('#legendTitle').textContent = title;
@@ -1385,9 +1426,11 @@
     else if (S.layers.up && (NGUP_DOWN || !coverageInView())) msg = !regionalInView()      // obce z NGÚP mapa bez přihlášení neukáže
       ? 'Tady jednotná data zatím nejsou. Klikněte do mapy a ukážeme, kde najdete územní plán obce.'
       : (S.intent !== null || S.plan)
-        ? (regionalCfgsInView().some(c => c.layers.some(L => L.std || isVec(L))) ? 'Plány s typem plochy jsou přebarvené podle režimu, ostatní plány jsou šedě.' : 'Tady jednotná data nejsou, režim mapu nepřebarví. Šedě je plán obce z dat kraje.')
+        ? (!regionalCfgsInView().some(kresliPlochy) ? (regionalCfgsInView().some(c => c.plochy) ? 'Přibližte si obec a mapa se přebarví podle režimu.' : 'Tady jednotná data nejsou, režim mapu nepřebarví. Šedě je plán obce z dat kraje.')
+          : regionalCfgsInView().some(kresliObraz) ? 'Plány s typem plochy jsou přebarvené podle režimu, ostatní plány jsou šedě.' : 'Mapa je přebarvená podle režimu. Kliknutím na plochu zjistíte víc.')
         : (() => {
           const cs = regionalCfgsInView();
+          if (cs.some(c => c.plochy && kresliPlochy(c))) return 'Klikněte na plochu a uvidíte, co se tu smí postavit.';
           if (cs.some(c => c.std || c.layers.some(L => L.std || (L.vector && L.vector.codes === 'std')))) return 'Plán obce v jednotném standardu z dat kraje. Klikněte na plochu a uvidíte, co se tu smí postavit.';
           const kde = cs.every(c => c.pdf) ? 'Výkres z PDF obce.' : cs.every(c => c.obec) ? 'Plán z dat města.'
             : cs.every(c => !c.obec && !c.only && !c.layers.some(L => L.obce)) ? 'Plán obce z dat kraje.' : 'Plány obcí z dat krajů, ORP a měst.';
@@ -1527,10 +1570,15 @@
   async function identifyRegional(coord, cfg, R, regP, sjtsk) {
     const jl = cfg.layers.find(L => L.kind === 'jsLocal');
     if (jl) {
-      const doc = { title: cfg.name, date: cfg.dataDate || null, dateLabel: 'Data k' };
-      const f = (await jsLocalLoad(jl)).filter(x => x.getGeometry().intersectsCoordinate(coord)).sort((a, b) => b.get('cash') - a.get('cash'))[0];
-      if (!f) return { cfg, hit: null, doc };
-      return { cfg, doc, hit: { inf: { codes: 'std', fields: {} }, raw: f.get('raw'), name: null, typ: f.get('typ'), cash: f.get('cash'), text: null, ident: f.get('ident'),
+      const doc = cfg.pdf ? { title: cfg.pdf.verze } : { title: cfg.name, date: cfg.dataDate || null, dateLabel: 'Data k' };
+      const [fs, D] = await Promise.all([jsLocalLoad(jl), Promise.resolve(regP).catch(() => null)]);
+      // místo, kde soud plochu zrušil a výkres ji proto nemá (Nové Město nad Metují, Krčín)
+      const zrus = jl.zruseno && jl.zruseno.g.some(g => g.intersectsCoordinate(coord)) ? jl.zruseno.co : null;
+      const f = fs.filter(x => x.getGeometry().intersectsCoordinate(coord)).sort((a, b) => b.get('cash') - a.get('cash'))[0] || (cfg.plochy && !zrus ? nejblizsiPlocha(fs, coord, 5) : null);
+      if (!f) return { cfg, hit: null, doc: zrus ? Object.assign({ zruseno: zrus }, doc) : doc };
+      // název plochy z legendy plánu, když ho máme (data/regulativy)
+      const raw = f.get('raw'), T = D && D.typy ? D.typy[raw] || D.typy[(D.kody || {})[raw]] : null;
+      return { cfg, doc, hit: { inf: { codes: 'std', fields: {} }, raw, name: (T && T.nazev) || null, typ: f.get('typ'), cash: f.get('cash'), text: null, ident: f.get('ident'),
         geom: { rings: f.getGeometry().getCoordinates() }, extra: [], doc } };
     }
     const perT = cfg.layers.find(L => L.kind === 'tilesPerObec');
@@ -1845,11 +1893,16 @@
         official = `${esc(r.vykres.label)}. ${r.failed ? 'Server s daty kraje (ÚAP) neodpověděl' : 'Data kraje (ÚAP) tu teď plochu nemají'}, mapa proto ukazuje výkres obce ze služby kraje. `
           + 'Je to jen obrázek, typ plochy ani podíly z něj karta neurčí, plochu přečtěte z výkresu podle legendy.';
       } else if (r.failed) {
-        const kdo = r.cfg.obec ? 'města' : 'kraje';
+        const kdo = r.cfg.plochy ? 'téhle mapy' : r.cfg.obec ? 'města' : 'kraje';
         sw = `<div class="tb-swatch none"><b>!</b></div>`;
         title = r.cfg.drawing ? 'Výkres územního plánu' : `Server ${kdo} neodpovídá`;
         official = `${r.cfg.drawing ? 'Typ plochy' : 'Plochu'} se nepodařilo načíst: server ${kdo} (${esc(r.cfg.attribution || r.cfg.name)}) neodpověděl ani na opakovaný dotaz. Bývá to přetížením nebo odstávkou, zkuste to za chvíli. `
           + '<button class="link-btn" data-act="retry">Zkusit znovu</button>';
+      } else if (r.cfg.plochy) {
+        // plochy z výkresu máme, v tomhle místě ale výkres žádnou nemá
+        sw = `<div class="tb-swatch none"><b>?</b></div>`;
+        title = d.zruseno ? 'Plochu tu zrušil soud' : 'Tady výkres plochu nemá';
+        official = esc(r.cfg.pdf.verze);
       } else {
         sw = `<div class="tb-swatch none"><b>${r.cfg.pdf ? 'PDF' : 'ÚP'}</b></div>`;
         title = r.cfg.pdf ? 'Výkres územního plánu z PDF' : r.cfg.drawing ? 'Výkres územního plánu' : `Plocha v datech ${r.cfg.obec ? 'města' : 'kraje'} nenalezena`;
@@ -1913,7 +1966,14 @@
     // obec s plánem v NGÚP, jehož mapová služba chce přihlášení: plocha je náhradou z dat kraje nebo města
     const ngupOff = NGUP_DOWN && sel.obec && sel.obec[9] === 'n';
     const uvod = ngupOff ? NGUP_OFF + ' Náhradou jsme plochu' : 'Obec zatím nemá plán v jednotných datech. Plochu jsme';
-    if (pl && pl.regional && r.cfg.std) lead = `Plocha je z dat územního plánu v jednotném standardu ${esc(r.cfg.from)}, význam je proto stejný jako v jednotné legendě.`;
+    if (r.cfg.plochy) {
+      // plochy přečtené z hlavního výkresu v PDF (scripts/plochy_vykres.py): typ podle barvy v legendě, poloha podle vlícování na katastr
+      const P = r.cfg.pdf, ch = String(Math.max(1, Math.ceil(P.chyba)));
+      lead = r.hit ? `Plochu a její typ jsme přečetli z hlavního výkresu územního plánu v PDF podle barev jeho legendy. Výkres sedí na katastrální mapu s odchylkou do ${ch} m, ověřeno v ${P.oken} místech po celé obci. U hranic ploch proto rozhoduje výkres obce.`
+        : d.zruseno ? `Soud tu zrušil ${esc(d.zruseno)}. Hlavní výkres je proto vynechává a žádná jiná plocha tu není. Co tu teď platí, řekne stavební úřad.`
+          : 'Mapa ukazuje plochy přečtené z hlavního výkresu územního plánu v PDF. V tomhle místě ve výkresu žádná není.';
+    }
+    else if (pl && pl.regional && r.cfg.std) lead = `Plocha je z dat územního plánu v jednotném standardu ${esc(r.cfg.from)}, význam je proto stejný jako v jednotné legendě.`;
     else if (pl && pl.regional) lead = `${uvod} vzali ${esc(r.cfg.from)} a její význam převedli do jednotné legendy, proto berte výklad jako orientační.`;
     else if (r.hit) lead = `${uvod} našli ${esc(r.cfg.from)}, ale její typ neumíme spolehlivě převést do jednotné legendy.`;
     else if (r.cfg.pdf) {
@@ -1986,8 +2046,8 @@
   // Regulativy plochy: zastavitelnost, výška, zeleň, minimální výměra a další číselné podmínky se stranou textové části.
   // Zdroje: ručně vytěžené plány v data/regulativy/<kód obce>.json (Staré Hodějovice: podle typu plochy a zastavitelné
   // plochy se speciálními plochami SP; obce leadů podle typu; Olomouc: výklad označení z tabulky ploch) a text podmínek plochy
-  // v datech Kraje Vysočina. U typů s vyuziti a smi ukáže karta i „Co se tu smí podle územního plánu“. Plán, který je v místě
-  // jen obrázkem výkresu (Náchod), dostane výběr typu plochy (pickSec). Jinde se sekce neukazuje, karta jen odkáže na textovou část.
+  // v datech Kraje Vysočina. U typů s vyuziti a smi ukáže karta i „Co se tu smí podle územního plánu“. Obec s vytěženým plánem,
+  // který je v místě jen obrázkem výkresu, dostane výběr typu plochy (pickSec). Jinde se sekce neukazuje, karta jen odkáže na textovou část.
   // ---------------------------------------------------------------------------
   const REG_CACHE = new Map();
   function loadRegData(kod) {
@@ -2022,7 +2082,7 @@
     const m = /^([A-ZÁ-Ž]{1,4})_(.+)$/.exec(idt);
     if (m) { typ = known(m[1]); plocha = PLOCHA_ID.test(m[2].trim()) ? m[2].trim() : null; }      // „BR_Z7“ ano, „ZV_ochr“ ne
     else if (known(idt)) typ = known(idt);
-    else if (PLOCHA_ID.test(idt)) plocha = idt;
+    else if (PLOCHA_ID.test(idt) && !idt.includes(', ')) plocha = idt;      // víc označení v jedné ploše (výkres z PDF): nevíme, které platí v bodě
     if (!typ) { const c = /^([A-ZÁ-Ž]{1,4})\s+\S/.exec(fv); if (c) typ = known(c[1]); }
     if (!typ && fv) typ = Object.keys(typy).find(k => typy[k].nazev && normTxt(typy[k].nazev) === normTxt(fv)) || null;
     if (!typ) typ = known(h.raw);
@@ -2112,7 +2172,8 @@
       dalsi, obecne: [], verze, pdf: d.text || null, posun: 0, nostrana: true };
   }
   // Plán je v místě jen obrázek výkresu (bez ploch s typem), obec ale má vytěžené regulativy: typ plochy vybere uživatel
-  // podle legendy výkresu (pickSec, sel.regPick), karta pak ukáže podmínky toho typu z textové části (Náchod).
+  // podle legendy výkresu (pickSec, sel.regPick), karta pak ukáže podmínky toho typu z textové části. Náchod a pět měst kolem něj
+  // to od 26. 12. 2026 nepotřebuje, typ mají z ploch přečtených z výkresu (cfg.plochy). Zůstává pro obce bez ploch.
   function pickData(sel) {
     const D = sel.regData, Z = sel.zones;
     if (!D || !D.typy || D.obec === 500496 || !Z || Z.na !== 'image' || coverageOf(sel) !== 'regional' || sel.regional.hit) return null;
@@ -2321,14 +2382,21 @@
       }
       throw new Error('průnik ploch');
     };
-    const add = (typ, code, name, cash, zoneRings, P) => {
+    // Plochy z výkresu v PDF (cfg.plochy) sedí na katastr na metry: přesah užší než `uzke` je nepřesnost výkresu, ne další plocha
+    // na pozemku. Vynechá se a jeho podíl se rozdělí mezi ostatní (jinak by pozemek u silnice měl „6 % dopravní infrastruktury“).
+    const uzke = jl && cfg.plochy ? Math.min(4, Math.max(1.5, cfg.pdf.chyba)) : 0, zem = Math.cos(sel.ll[1] * Math.PI / 180);
+    const sirka = poly => { let o = 0; poly.forEach(r => r.forEach((p, i) => { const q = r[(i + 1) % r.length]; o += Math.hypot(q[0] - p[0], q[1] - p[1]); })); return o ? 2 * multiArea([poly]) / o * zem : 0; };
+    let mimo = 0;
+    const add = (typ, code, name, cash, zoneRings, P, min) => {
       P = P || P3857;
-      const c = cut(P, zoneRings), share = c.a / P.total;
+      let c = cut(P, zoneRings);
+      if (min) { const g = c.g.filter(poly => sirka(poly) >= min), a = multiArea(g); mimo += (c.a - a) / P.total; c = { a, g }; }
+      const share = c.a / P.total;
       if (share < 0.005) return;                     // přesah pod půl procenta = nepřesnost hranic
       const key = (typ || String(code || name || '?')) + '|' + (cash || 0);
       const prev = rows.get(key);
-      // největší kus plochy na parcele (v S-JTSK) pro dotaz na plochu uvnitř parcely (sjednotPlochu)
-      const old = prev && prev.kus, kus = P === P5514 && !(old && old.a >= c.a) ? { a: c.a, g: c.g } : old || null;
+      // největší kus plochy na parcele (v S-JTSK, u ploch ze souboru v souřadnicích mapy) pro dotaz na plochu uvnitř parcely (sjednotPlochu)
+      const old = prev && prev.kus, kus = (P === P5514 || jl) && !(old && old.a >= c.a) ? { a: c.a, g: c.g, mapa: P === P3857 } : old || null;
       rows.set(key, { typ, code: code == null ? '' : String(code), name, cash, share: (prev ? prev.share : 0) + share, kus });
     };
     if (ngupFeats) {
@@ -2339,9 +2407,14 @@
         add(ft.get('typ'), ft.get('typ'), null, ft.get('cash'), cs);
       });
     }
-    if (jl) (await jsLocalLoad(jl)).forEach(ft => {
-      if (ol.extent.intersects(ft.getGeometry().getExtent(), env)) add(ft.get('typ'), ft.get('raw'), null, ft.get('cash'), ft.getGeometry().getCoordinates());
-    });
+    if (jl) {
+      const fs = (await jsLocalLoad(jl)).filter(ft => ol.extent.intersects(ft.getGeometry().getExtent(), env));
+      const spocti = min => { rows.clear(); mimo = 0; fs.forEach(ft => add(ft.get('typ'), ft.get('raw'), null, ft.get('cash'), ft.getGeometry().getCoordinates(), null, min)); return [...rows.values()].reduce((a, r) => a + r.share, 0); };
+      const sum = spocti(uzke);
+      // úzká parcela (cesta, potok): bez úzkých přesahů by nezbylo skoro nic, počítá se všechno
+      if (uzke && sum < 0.5) spocti(0);
+      else if (uzke && sum) rows.forEach(r => { r.share *= Math.min(1, sum + mimo) / sum; });
+    }
     const envQ = encodeURIComponent(JSON.stringify({ xmin: env5514[0], ymin: env5514[1], xmax: env5514[2], ymax: env5514[3], spatialReference: { wkid: 5514 } }));
     // Zdroj může nést tytéž plochy dvakrát: jednotný standard a obecnou vrstvu kraje (Vysočina, ÚAP JčK vrstva 7 proti 18 a 19)
     // nebo data města a mozaiku kraje (České Budějovice). Vrstvy jedné služby se stejným kódováním se doplňují (návrh a stav),
@@ -2395,7 +2468,7 @@
     if (zErr && !rows.size) throw zErr;
     // záložní vrstva ploch změn (ÚAP JčK): zbytek parcely nemusí být mimo plochy plánu, data kraje teď nemají stávající plochy
     const castecne = !!(rows.size && zG && zG.z.some(z => z.zmeny));
-    sel.zones = { rows: [...rows.values()].sort((a, b) => b.share - a.share), vymera: +R.parcel.vymeraparcely || null, castecne };
+    sel.zones = { rows: [...rows.values()].sort((a, b) => b.share - a.share), vymera: +R.parcel.vymeraparcely || null, castecne, uzke };
   }
   // vnitřní bod mnohoúhelníku (polygon-clipping): střed nejširšího úseku vodorovné přímky uvnitř
   function vnitrniBod(mp) {
@@ -2421,10 +2494,10 @@
   async function sjednotPlochu(sel, token) {
     const r = sel.regional, Z = sel.zones;
     if (!r || !r.hit || !r.cfg || r.zaloha || !Z || !Z.rows || !Z.rows.length || coverageOf(sel) !== 'regional') return;
-    if (Z.rows.some(x => x.typ === r.hit.typ)) return;
+    if (Z.rows.some(x => x.typ === r.hit.typ && (!r.cfg.plochy || x.cash === r.hit.cash))) return;
     const kus = Z.rows[0].kus, pt = kus ? vnitrniBod(kus.g) : null;
     if (!pt) return;
-    const r2 = await identifyRegional(ol.proj.transform(pt, 'EPSG:5514', 'EPSG:3857'), r.cfg, sel.ruian, sel.regData, pt).catch(() => null);
+    const r2 = await (kus.mapa ? identifyRegional(pt, r.cfg, sel.ruian, sel.regData) : identifyRegional(ol.proj.transform(pt, 'EPSG:5514', 'EPSG:3857'), r.cfg, sel.ruian, sel.regData, pt)).catch(() => null);
     if (!r2 || !r2.hit || !Z.rows.some(x => x.typ === r2.hit.typ) || token !== selToken || sel.regional !== r) return;
     sel.regional = r2;
     selSource.getFeatures().filter(f => f.get('kind') === 'outline').forEach(f => selSource.removeFeature(f));
@@ -2450,7 +2523,7 @@
       + (sum < 0.97 ? (Z.castecne
         ? `<p class="note">Zbylých ${pctTxt(Math.max(0, 1 - sum))} parcely data kraje teď nemají: záložní vrstva obsahuje jen plochy změn (zastavitelné plochy a plochy přestavby), stávající plochy ukazuje výkres obce.</p>`
         : `<p class="note">Zbylých ${pctTxt(Math.max(0, 1 - sum))} parcely plán plochou nepokrývá, nebo jde o nepřesnost hranic.</p>`) : '')
-      + `<p class="note">${Z.zaloha ? `Uložený výsledek karty ke dni ${esc(isoCz(sel.regional.zaloha.datum))}. ` : ''}Spočítáno z hranice parcely v katastru a ploch v datech plánu. Přesahy pod půl procenta nepočítáme, bývají to nepřesnosti hranic. Výměra podle katastru${Z.vymera ? ` (${fmtInt(Z.vymera)} m²)` : ''}.</p></section>`;
+      + `<p class="note">${Z.zaloha ? `Uložený výsledek karty ke dni ${esc(isoCz(sel.regional.zaloha.datum))}. ` : ''}Spočítáno z hranice parcely v katastru a ploch ${Z.uzke ? `přečtených z výkresu. Přesahy užší než ${String(+Z.uzke.toFixed(1)).replace('.', ',')} m nepočítáme, tak přesně výkres na katastr sedí` : 'v datech plánu. Přesahy pod půl procenta nepočítáme, bývají to nepřesnosti hranic'}. Výměra podle katastru${Z.vymera ? ` (${fmtInt(Z.vymera)} m²)` : ''}.</p></section>`;
   }
   // zpráva v části Pozemek, když podíly ploch určit nejde
   function zonesNote(sel) {
@@ -2775,6 +2848,14 @@
   });
   map.getViewport().addEventListener('mouseleave', () => { tip.hidden = true; hoverSource.clear(); });
   let hovered = null;
+  // plocha ze souboru obce (jsLocal) pod myší, jen na území té obce
+  function souborAt(coord) {
+    for (const c of REGIONAL) for (const L of c.layers) {
+      if (L.kind !== 'jsLocal' || !L.layer.getVisible() || !shapeOf(c) || !shapeOf(c).geom.intersectsCoordinate(coord)) continue;
+      return L.layer.getSource().getFeaturesAtCoordinate(coord).sort((a, b) => b.get('cash') - a.get('cash'))[0] || null;
+    }
+    return null;
+  }
   function hoverAt(pixel, coord) {
     const z = view.getZoom();
     const el = map.getTargetElement();
@@ -2791,7 +2872,7 @@
       return;
     }
     if (z < CFG.vectorMinZoom || !S.layers.up) { tip.hidden = true; el.style.cursor = ''; if (hovered) { hoverSource.clear(); hovered = null; } return; }
-    const f = pickNewest(upSource.getFeaturesAtCoordinate(coord).filter(x => !SUP_ALL.has(x.get('id_metadata'))));
+    const f = pickNewest(upSource.getFeaturesAtCoordinate(coord).filter(x => !SUP_ALL.has(x.get('id_metadata')))) || souborAt(coord);
     el.style.cursor = f ? 'pointer' : '';
     if (f !== hovered) {
       hovered = f; hoverSource.clear();

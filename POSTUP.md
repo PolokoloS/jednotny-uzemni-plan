@@ -4,6 +4,23 @@ Paměť pro přerušení a komprimaci kontextu. Po pokynu „pokračuj“ přeč
 
 Zadání (29. 10. 2026, přednáška): Fáze 1 pokrytí (všech 14 krajských měst, všechna sídla ORP, co nejvíc obcí), Fáze 2 zážitek na předvedení. Na konci jeden PR `prace` → `main`, odkaz na náhled, merge až na „nasaď“.
 
+## Náchodsko jako Liberec (26. 12. 2026, větev `nachodsko-plochy`)
+
+Zadání: Náchod a okolí musí fungovat naplno jako Liberec. Karta pozná typ plochy sama (dřív ho vybíral uživatel podle legendy), ukáže podíly ploch na pozemku a tlačítka Chci postavit a Co se tu chystá přebarví mapu (dřív výkres jen zešedl).
+
+- [x] `scripts/plochy_vykres.py`: plochy s typem a stavem z hlavních výkresů v PDF, 22 obcí (Náchod, Hronov, Červený Kostelec, Nové Město nad Metují, Česká Skalice, Police nad Metují a 16 okolních obcí), 14 786 ploch, z toho 1 595 navržených. Dvacet výkresů má plochy uložené vektorově, Vysokov a Žernov jen jako obrázek s přesnými barvami. Zdroje, verze a vlícování jsou stejné jako u dlaždic. Soubory v `data/js/` mají dohromady 6,1 MB, po síti 2,3 MB, mapa stahuje jen obce ve výřezu.
+- [x] Kontrola dat: z 11 067 zkratek typů vytištěných ve výkresech leží 98 % v ploše stejného typu nebo těsně u ní, zbytek jsou popisky drobných ploch vytištěné dál od nich a podtypy krajiny. Z 629 označení ploch změn v devíti obcích leží v navržené ploše 583, ostatní jsou vytištěná vedle své plochy nebo patří úzkým silnicím a územním rezervám. Uvnitř obcí nezůstala žádná díra. Porovnání s výkresem okem na desítkách míst ve všech obcích.
+- [x] Nové Město nad Metují: plochy Z.K6 a Z.K8, které zrušil soud, ve výkresu nejsou, karta to v tom místě řekne.
+- [x] Appka: zdálky obrázek výkresu, od přiblížení 13,05 plochy v barvách jednotné legendy. Chci postavit barví v šesti městech podle verdiktů z textové části (stejně jako karta), jinde podle typu plochy. Podíly na pozemku bez úzkých přesahů, tak přesně výkres na katastr sedí. Najetí myší ukáže typ plochy i u ploch ze souboru (Liberec, Náchodsko).
+- [x] Oprava staré chyby: ořez vrstev s plochami hranicí obce byl posunutý, u hranic obce plochy chyběly (týkalo se i Liberce, Zlína a ORP Chrudim), viz Úskalí v `CLAUDE.md`.
+- [x] Smoke testy: šest měst s typem plochy bez výběru, plocha zrušená soudem, přebarvení mapy v režimech, navazující plochy sousedních obcí, data ploch (verze, typy, podmínky ke každému kódu).
+- [x] Smoke testy proti živým službám: lokálně prošlo všech 46 na první pokus, žádný cizí server přitom nevypadl. Kvůli změně nebylo co opravovat.
+- [x] Kontrola pěti míst na lokálním sestavení. Karta pozná typ bez vybírání a ukáže podíly: Masarykovo náměstí (st. 14) SM 97 % a OV 2,7 %, Bražec 335/12 BI návrh 100 %, centrum Hronova (128/1) SM 100 %, Kramolna (st. 127) BI 100 %, Liberec (236/1) SC 100 % a (1933/1) BU návrh 87 % a ZU 13 %. Obě tlačítka mapu přebarví zblízka i v pohledu na celou obec a po vypnutí se barvy vrátí.
+- [x] Nezávislá kontrola typů: u 11 pozemků z první sady snímků byl typ odečtený z výkresu ručně, karta poznala u všech stejný.
+- [ ] PR, nasazení (jen jedno), kontrola pěti míst na produkci a nové snímky v `Documents\jup-nachod-prezentace`.
+
+Zbývá: 18 nejmenších obcí ORP Náchod (Bezděkov nad Metují, Borová, Brzice, Červená Hora, Česká Čermná, Česká Metuje, Horní Radechová, Litoboř, Machov, Mezilečí, Slatina nad Úpou, Stárkov, Studnice, Velká Jesenice, Velké Petrovice, Velký Třebešov, Vysoká Srbská, Zábrodí) má v mapě jen obrázek výkresu z dat kraje. Jejich PDF jsou na `mestonachod.cz`, postup je stejný: `vykresy.py`, pak `plochy_vykres.py`.
+
 ## Náchodsko na přednášku (26. 12. 2026, větev `nachodsko`)
 
 Zadání: připravit mapu na prezentaci v Náchodě, hlavně místa, kde lidi bydlí nebo by stavěli. Výkres z PDF pro obce ORP Náchod, které v mapě nemají nic. U pěti největších sousedů (Hronov, Červený Kostelec, Nové Město nad Metují, Česká Skalice, Police nad Metují) navíc regulativy a využití ploch s výběrem typu jako u Náchoda, verdikty přísně. Ověřit části Náchoda. Vždy platné úplné znění. Před nasazením projít vlastní změny, pak testy, commit a nasadit jednou na konci, ověřit na produkci 10 míst a uložit snímky karet do `Documents\jup-nachod-prezentace`.
@@ -173,7 +190,7 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
 - Přijetí výkresu: odchylka ≤ 5 m v ≥ 4 oknech, ≤ 20 % vyřazených oken a výkres pokrývá ≥ 97 % území obce (IoU masky je jen hrubá kontrola, bledé barvy ji podhodnocují).
 - Žacléř vyřazený: evidence má jen změnu č. 2 starého ÚPM z roku 2013 a nový plán se pořizuje, úplné znění není. Dřívější důvod (plán před rokem 2007 skončil koncem roku 2022) byl chybný: takové plány platí nejdéle do 31. 12. 2028 (§ 322 odst. 1 zákona č. 283/2021 Sb., metodika MMR, stejně to uvádí MěÚ Náchod).
 - Suchý Důl vynechaný: platí naskenovaný plán z roku 2001 a změna z roku 2008 zvlášť, úplné znění obec nezveřejnila a nový plán se pořizuje. Karta pošle na dokumenty. Sendraž územní plán nemá.
-- Typ plochy u měst jen s výkresem vybírá uživatel. Odečíst ho z barvy obrázku automaticky nezkouším: návrh, rezerva a stav se liší jen šrafou a chyba by u verdiktů byla horší než jedna otázka navíc.
+- Typ plochy u měst Náchodska čte karta z ploch ve výkresu v PDF (26. 12. 2026). Dřívější rozhodnutí, že ho vybere uživatel, platilo pro odečet z barvy obrázku. Výkresy ale plochy obsahují přímo jako mnohoúhelníky v barvě legendy a návrh jde poznat z mřížky, výsledek jsme ověřili proti vytištěným zkratkám a označením. Územní rezervy a koridory v datech nejsou, plocha pod nimi má svůj současný typ.
 - Šlapanice s poznámkou v kartě (rozsudky o zrušení části plánu a stavební uzávěra).
 - Hořice: NGÚP má jen hranici řešeného území bez ploch, karta proto bere výkres z PDF.
 
