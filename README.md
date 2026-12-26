@@ -4,7 +4,7 @@
 
 Pokrytí (26. 12. 2026): územní plán přímo v mapě má **4 528 obcí z 6 258, žije v nich 88 % obyvatel**. Mapa ho bere z dat krajů, ORP a měst, u 63 obcí je to hlavní výkres vlícovaný z PDF. Jednotná data státu (NGÚP, 385 obcí) jsou od listopadu 2026 přístupná jen po přihlášení, 295 z těch obcí mapa ukazuje z jiných zdrojů a 90 jich zatím v mapě plán nemá. U 1 730 obcí bez plánu v mapě karta řekne, jestli obec platný územní plán má, a pošle na jeho dokumenty. V mapě jsou všechna krajská města, všechna okresní města kromě Teplic a 198 z 206 sídel ORP (chybí Teplice, Kadaň, Ostrov, Turnov, Zábřeh, Bučovice, Kostelec nad Orlicí a Železný Brod, viz Omezení). Přehled po obcích je v `docs/pokryti.md`.
 
-Appka je statický web bez backendu: `index.html` s daty obcí v `obce.json`, hranicemi obcí pro mapu pokrytí v `hranice.json` a dlaždicemi výkresů z PDF ve `vykresy/`. Plány se tahají živě ze serverů státu, krajů a měst. Živě: https://venerable-custard-504746.netlify.app
+Appka je statický web bez backendu: `index.html` s daty obcí v `obce.json`, hranicemi obcí pro mapu pokrytí v `hranice.json` dlaždicemi výkresů z PDF ve `vykresy/` a plochami obcí v `js/`. Plány se tahají živě ze serverů státu, krajů a měst. Živě: https://venerable-custard-504746.netlify.app
 
 ## Jak to spustit
 
@@ -17,6 +17,7 @@ Appka je statický web bez backendu: `index.html` s daty obcí v `obce.json`, hr
 * **Co se tu chystá**: zvýrazní navržené plochy, tedy co obec teprve plánuje.
 * **Karta místa**: plocha, výklad, co se tu smí, upozornění z ÚP, parcela z katastru, ochrana přírody, BPEJ, záplavové území, radonový index, odkazy na textovou část ÚP obce a Nahlížení do katastru.
 * **Obce bez jednotných dat**: výkres z dat kraje, ORP nebo města. Kde zdroj u plochy uvádí typ nebo název, karta ho převede do jednotné legendy a ukáže orientační výklad (Vysočina, ORP Chrudim, Šumperk, Zábřeh, Hranice, Olomouc, Plzeň, Zlín a další). Na Vysočině přidá i přesné znění podmínek plochy.
+* **Náchodsko z výkresů v PDF**: Náchod, Hronov, Červený Kostelec, Nové Město nad Metují, Česká Skalice, Police nad Metují a 16 okolních obcí mají plochy s typem přečtené z hlavního výkresu. Fungují tam proto stejně jako Liberec: karta pozná typ plochy, spočítá podíly na pozemku a obě tlačítka nahoře přebarví mapu.
 * **Obce bez plánu v mapě**: karta podle evidence Národního geoportálu řekne, jestli obec má platný územní plán, od kdy platí, kolik má změn, a dá odkaz na dokumenty a web obce.
 * **Mapa pokrytí**: obce obarvené podle toho, odkud mapa zná jejich plán (jednotný standard, kraj, město nebo ORP, výkres z PDF, jen dokumenty, bez plánu v evidenci), s počty v legendě. Odkaz `#pokryti=1`.
 * **Dnes a podle plánu**: letecký snímek a plán vedle sebe s posuvným předělem.
@@ -48,7 +49,7 @@ Appka je statický web bez backendu: `index.html` s daty obcí v `obce.json`, hr
 | Zlínský kraj | Mozaika hlavních výkresů obcí v JÚAP Zlínského kraje (`juapzk.geostore.cz`), Zlín (ArcGIS Online), Vsetín, Valašské Meziříčí, Uherské Hradiště, Uherský Brod (T-MAPY) |
 | Moravskoslezský kraj | Mozaika hlavních výkresů (`gis2.msk.cz`) |
 | Plzeň, Olomouc, Zlín, České Budějovice | Vlastní data měst (výkres, u Plzně, Olomouce a Zlína i plochy s typem) |
-| Výkres z PDF | Hlavní výkres úplného znění v PDF z webu obce, vlícovaný proti katastrální mapě (`scripts/vykresy.py`): 63 měst a obcí, mezi nimi okresní města Znojmo, Břeclav, Vyškov, Blansko, Rychnov nad Kněžnou, Semily a Náchod, a 23 měst a obcí kolem Náchoda |
+| Výkres z PDF | Hlavní výkres úplného znění v PDF z webu obce, vlícovaný proti katastrální mapě (`scripts/vykresy.py`): 63 měst a obcí, mezi nimi okresní města Znojmo, Břeclav, Vyškov, Blansko, Rychnov nad Kněžnou, Semily a Náchod, a 23 měst a obcí kolem Náchoda. U 22 z nich na Náchodsku i plochy s typem přečtené z výkresu (`scripts/plochy_vykres.py`, `data/js/`) |
 | Parcely, adresy, obce, ochrana přírody, BPEJ, hledání | RÚIAN, ČÚZK (`ags.cuzk.cz`) |
 | Hranice a čísla parcel | Katastrální mapa WMS, ČÚZK |
 | Počty obyvatel obcí | ČSÚ, stav k 1. 1. 2026 |
@@ -66,6 +67,7 @@ Appka je statický web bez backendu: `index.html` s daty obcí v `obce.json`, hr
 * Krajská, ORP a městská data jsou popsaná v `data/regionalni_mozaiky.json`: ArcGIS dlaždice a exporty, WMS (Marushka, T-MAPY, HYDROSOFT, GEPRO), dotazy na plochu přes ArcGIS, GetFeatureInfo nebo WFS, výkresy po obcích. Každá vrstva se ořízne hranicí kraje nebo obce a vynechá obce, které mají lepší nebo aktuálnější data. Hranice bere z RÚIAN.
 * `scripts/pokryti.py` u každé obce ověří dotazem na bod v její hlavní části, který zdroj ji opravdu ukáže, a uloží to do `data/pokryti.json` a `docs/pokryti.md`. `scripts/stav_up.py` stáhne z evidence NGÚP stav územního plánu každé obce. `build.py` z obojího složí `dist/obce.json`, podle kterého appka vybírá zdroj pro kartu a kreslí mapu pokrytí.
 * `scripts/vykresy.py` vlícuje hlavní výkres z PDF: maska barevných ploch výkresu se přiloží na hranici obce z RÚIAN (měřítko, posun a případně otočení listu), u GeoPDF poslouží i georeference uložená v souboru. Pak se v oknech po celé obci změří posun čar výkresu proti katastrální mapě ČÚZK a dopočte se afinní transformace; okna s falešnou shodou se vyřadí. Výkres se do mapy dá jen s odchylkou do 5 m a jen když pokrývá celé území obce. Umí i PDF v ZIPu, výkresy v měřítku 1 : 10 000 a výkres rozdělený do víc PDF po katastrálních územích. Dlaždice z12 až z16 ve WebP (na Náchodsku až z17, zkratky ploch jsou pak čitelné i zblízka) jsou v `data/vykresy/`, dohromady 174 MB, limit je 500 MB.
+* `scripts/plochy_vykres.py` přečte z hlavního výkresu v PDF samotné plochy: většina výkresů je má uložené jako vyplněné mnohoúhelníky v barvě typu, dva jsou jen obrázek s přesnými barvami legendy. Typ určí legenda, stav bílá mřížka návrhu, polohu transformace z `vykresy.py`. Výsledek je soubor ploch obce v `data/js/`, který appka kreslí a počítá z něj podíly. Zdálky zůstává obrázek výkresu.
 * Kódy ploch z krajských dat (starší standard MINIS a krajské varianty) převádí na typy podle vyhlášky č. 157/2024 Sb. nejdřív podle názvu plochy, pak podle zkratky. Výklad je proto orientační.
 * Mapa startuje až po události `load`, aby pomalé servery krajů nezdržovaly načtení stránky.
 
@@ -78,7 +80,7 @@ Appka je statický web bez backendu: `index.html` s daty obcí v `obce.json`, hr
 * Portál územních plánů Královéhradeckého kraje je od října 2026 v odstávce kvůli bezpečnostní chybě. Jeho mapové služby zatím odpovídají, mapa je používá jen u obcí, kde je verze aktuální.
 * Evidence NGÚP se proti obcím zpožďuje: obce plány doplňují postupně a nové změny se tam objevují se zpožděním.
 * Krajská data kraje samy označují jako informativní. Některá mohou být starší než poslední změna plánu obce. Data Zlína odpovídají stavu po změně 4C, výkres Českých Budějovic je snímek z roku 2022.
-* Výklad „co se tu smí postavit“ je orientační podle typu plochy. Přesné podmínky stanoví textová část územního plánu obce. U obcí s vytěženou textovou částí (Staré Hodějovice, obce leadů, Olomouc, Náchod, Hronov, Červený Kostelec, Nové Město nad Metují, Česká Skalice, Police nad Metují) ukazuje karta verdikty podle podmínek využití plochy v plánu, se stranou textové části. Kde je plán jen obrázek výkresu (Náchod a pět měst kolem něj), vybere typ plochy uživatel podle legendy.
+* Výklad „co se tu smí postavit“ je orientační podle typu plochy. Přesné podmínky stanoví textová část územního plánu obce. U obcí s vytěženou textovou částí (Staré Hodějovice, obce leadů, Olomouc, Náchod, Hronov, Červený Kostelec, Nové Město nad Metují, Česká Skalice, Police nad Metují) ukazuje karta verdikty podle podmínek využití plochy v plánu, se stranou textové části. Typ plochy v těch šesti městech Náchodska je přečtený z výkresu v PDF, u hranic ploch proto rozhoduje výkres obce. 18 nejmenších obcí ORP Náchod má v mapě jen obrázek výkresu z dat kraje.
 * Neoficiální nástroj nad otevřenými daty státu, nenahrazuje územně plánovací informaci ani vyjádření stavebního úřadu.
 
 ## Úpravy

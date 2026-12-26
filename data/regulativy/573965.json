@@ -5,7 +5,7 @@
  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/10_69722165021.pdf",
  "pdfPosun": 0,
  "vykres": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/10_4312216534.pdf",
- "popis": "Ručně vytěženo z textové části úplného znění po změně č. 1 (kapitola 1f na s. 46 až 71, související podmínky z kapitol 1c, 1d, 1e, 1g a 2c), viz docs/regulativy/obce/573965_cerveny_kostelec.md: podmínky prostorového uspořádání, využití všech 27 typů ploch a z nich verdikty „co se tu smí“. Plochy s typem v datech nejsou (plán je v mapě jen jako obrázek výkresu z PDF), typ proto vybírá uživatel podle legendy výkresu (vykres). Zkratky v legendě jsou stejné jako v textu, kody jsou proto prázdné.",
+ "popis": "Ručně vytěženo z textové části úplného znění po změně č. 1 (kapitola 1f na s. 46 až 71, související podmínky z kapitol 1c, 1d, 1e, 1g a 2c), viz docs/regulativy/obce/573965_cerveny_kostelec.md: podmínky prostorového uspořádání, využití všech 27 typů ploch a z nich verdikty „co se tu smí“. Plochy s typem přečetl z hlavního výkresu scripts/plochy_vykres.py (data/js/573965.json), kód plochy je zkratka z legendy výkresu (vykres). Zkratky v legendě jsou stejné jako v textu, kody jsou proto prázdné.",
  "kody": {},
  "typy": {
   "BH": {"nazev": "Plochy bydlení – hromadné",

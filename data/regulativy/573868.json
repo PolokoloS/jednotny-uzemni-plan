@@ -6,7 +6,7 @@
  "pdfPosun": 0,
  "vykres": "https://mestonachod.cz/mesto/uzemni-plan/up-uplne-zneni-zmena-c-4/hlavn%C3%AD_vykres.pdf",
  "porizuje": {"zmeny": [5]},
- "popis": "Ručně vytěženo z textové části úplného znění po změně č. 4 (kapitola 6 na s. 78 až 105, obecná pravidla na s. 79), viz docs/regulativy/obce/573868_nachod.md: podmínky prostorového uspořádání, hlavní, přípustné, podmíněně přípustné a nepřípustné využití všech 33 typů ploch a z nich verdikty „co se tu smí“. Podmínky jednotlivých zastavitelných ploch, ploch přestavby a koridorů jsou v tabulkách kapitoly 3 (s. 23 až 63) a vytěžené nejsou. Plochy s typem v datech nejsou (plán je v mapě jen jako obrázek výkresu), typ proto vybírá uživatel podle legendy výkresu (vykres). kody převádí podtypy z legendy (DS1 až DS4, NSp, NSk, NSv) na typ.",
+ "popis": "Ručně vytěženo z textové části úplného znění po změně č. 4 (kapitola 6 na s. 78 až 105, obecná pravidla na s. 79), viz docs/regulativy/obce/573868_nachod.md: podmínky prostorového uspořádání, hlavní, přípustné, podmíněně přípustné a nepřípustné využití všech 33 typů ploch a z nich verdikty „co se tu smí“. Podmínky jednotlivých zastavitelných ploch, ploch přestavby a koridorů jsou v tabulkách kapitoly 3 (s. 23 až 63) a vytěžené nejsou. Plochy s typem přečetl z hlavního výkresu scripts/plochy_vykres.py (data/js/573868.json), kód plochy je zkratka z legendy výkresu (vykres). kody převádí podtypy z legendy (DS1 až DS4, NSp, NSk, NSv) na typ.",
  "kody": {"DS1": "DS", "DS2": "DS", "DS3": "DS", "DS4": "DS", "NSp": "NS", "NSk": "NS", "NSv": "NS"},
  "typy": {
   "BI": {"nazev": "Plochy bydlení – v rodinných domech – městské a příměstské",

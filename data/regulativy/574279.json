@@ -7,7 +7,7 @@
  "pdfStahne": true,
  "vykres": "https://www.novemestonm.cz/modules/file_storage/download.php?file=793b0cb9%7C3328",
  "porizuje": {"zmeny": [8]},
- "popis": "Ručně vytěženo z textové části úplného znění po změně č. 6 (karty typů v kapitole 6.2 na s. 44 až 72, pojmy a zásady z kapitoly 6.1 na s. 37 až 43, související podmínky z kapitol 2 až 5 a 10 až 14), viz docs/regulativy/obce/574279_nove_mesto_nad_metuji.md: podmínky prostorového uspořádání, využití všech 34 typů ploch a z nich verdikty „co se tu smí“. Plochy s typem v datech nejsou (plán je v mapě jen jako obrázek výkresu z PDF), typ proto vybírá uživatel podle legendy výkresu (vykres). Zkratky v legendě jsou stejné jako v textu, kody jsou proto prázdné. Web města PDF neotevře, jen stáhne (pdfStahne), karta proto u stran nemá odkazy.",
+ "popis": "Ručně vytěženo z textové části úplného znění po změně č. 6 (karty typů v kapitole 6.2 na s. 44 až 72, pojmy a zásady z kapitoly 6.1 na s. 37 až 43, související podmínky z kapitol 2 až 5 a 10 až 14), viz docs/regulativy/obce/574279_nove_mesto_nad_metuji.md: podmínky prostorového uspořádání, využití všech 34 typů ploch a z nich verdikty „co se tu smí“. Plochy s typem přečetl z hlavního výkresu scripts/plochy_vykres.py (data/js/574279.json), kód plochy je zkratka z legendy výkresu (vykres). Zkratky v legendě jsou stejné jako v textu, kody jsou proto prázdné. Web města PDF neotevře, jen stáhne (pdfStahne), karta proto u stran nemá odkazy.",
  "kody": {},
  "typy": {
   "BH": {"nazev": "Plochy bydlení – v bytových domech",

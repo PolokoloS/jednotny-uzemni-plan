@@ -6,8 +6,8 @@
  "pdfPosun": 2,
  "vykres": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/24_7534132657.pdf",
  "porizuje": {"zmeny": [7, 8]},
- "popis": "Ručně vytěženo z textové části úplného znění po změnách č. 1 až 5 (kapitola 6 na s. 19 až 52, související podmínky z kapitol 3 až 5 a 11), viz docs/regulativy/obce/574341_police_nad_metuji.md: podmínky prostorového uspořádání, využití všech 31 typů ploch a z nich verdikty „co se tu smí“. Plochy s typem v datech nejsou (plán je v mapě jen jako obrázek výkresu z PDF), typ proto vybírá uživatel podle legendy výkresu (vykres). Zkratky v legendě jsou stejné jako v textu, kody jsou proto prázdné (v legendě chybí jen OH, ve výkresu popsaný je).",
- "kody": {},
+ "popis": "Ručně vytěženo z textové části úplného znění po změnách č. 1 až 5 (kapitola 6 na s. 19 až 52, související podmínky z kapitol 3 až 5 a 11), viz docs/regulativy/obce/574341_police_nad_metuji.md: podmínky prostorového uspořádání, využití všech 31 typů ploch a z nich verdikty „co se tu smí“. Plochy s typem přečetl z hlavního výkresu scripts/plochy_vykres.py (data/js/574341.json), kód plochy je zkratka z legendy výkresu (vykres). Zkratky v legendě jsou stejné jako v textu, kody převádí jen NZs (popisek ve výkresu, který v legendě ani v textu není) na NZ. V legendě chybí i OH, ve výkresu popsaný je.",
+ "kody": {"NZs": "NZ"},
  "typy": {
   "BH": {"nazev": "Plochy bydlení v bytových domech",
    "zastavitelnost": ["zástavba nebytového charakteru o zastavěné ploše do 500 m²", "22"],
