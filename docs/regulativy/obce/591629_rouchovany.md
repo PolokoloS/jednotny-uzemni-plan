@@ -62,3 +62,43 @@ Typy bez číselných podmínek (`bezPodminek`): OV, OM a OS (s. 21, výšková 
 - **Etapizace** se týká ploch Z1.2 a Z1.3. Data čísla ploch nenesou, proto ji karta ukáže u všech návrhových ploch SV.
 - **Změna č. 1** se pořizuje (zahájena 30. 9. 2026). Po nabytí účinnosti bude potřeba hodnoty převzít z nové dokumentace.
 - Územní studie Rouchovany – lokalita Za Plachovýma (2021), Územní studie krajiny ORP Třebíč a studie k rozšíření JE Dukovany nejsou součástí ÚP a nevytěžovaly se.
+
+## Využití ploch a co se smí (20. 12. 2026)
+
+Klíče `vyuziti` a `smi` u typů v `data/regulativy/591629.json` (hlavní, přípustné, podmíněně přípustné a nepřípustné využití se stranou; verdikty pro rodinný dům, bytový dům, chatu, obchod a služby, dílnu a výrobu: 0 ne, 1 za podmínek, 2 ano).
+
+### Zdroj
+
+- Výroková část ÚP Rouchovany (původní znění, účinné od 29. 12. 2018), textová část PDF 20 až 32 = tištěné s. 18 až 30. Odůvodnění za výrokem (od s. 33) nepoužito.
+- Kapitola F: úvodní definice kategorií bod (52) na s. 18, typy F.1 až F.26 na s. 19 až 29, obecné podmínky F.2 na s. 29 a 30 (do typů nepromítnuté, jen v `poznamky`).
+- Mimo kapitolu F použito jen u RI: koncepce rekreace E.6, bod (50) b) na s. 18 (rozšiřování a intenzifikace ploch RI se nepřipouští) a struktura rekreační v C.3 na s. 12, na kterou F.3 odkazuje.
+- Strany typů: BH a SV s. 19; RI, RH, OV s. 20; OM, OS, OH s. 21; DS, DZ, TI s. 22; TO, VT, VD s. 23; VZ, VX s. 24; VS s. 24 a 25; PV, ZV s. 25; ZS s. 25 a 26; W s. 26; NZ s. 26 a 27; NZp s. 27; NL s. 27 a 28; NP s. 28; NS s. 28 a 29.
+- Všech 26 zadaných kódů je v textu pod stejným kódem, nic nechybí. Žádný typ nemá podmíněně přípustné využití kromě SV.
+
+### Zásady, které platí pro více typů
+
+- Bydlení správce nebo majitele, služební byty a byty pro správu zařízení (RH, VD, VX, VZ, VS, OV, OS): rodinný dům 1 (služební bydlení je podle pravidel verdiktů za podmínek), bytový dům 0 (plán ho neuvádí a služební bydlení ho neopravňuje).
+- Kde plán vyjmenovává jen některé služby (sport, hromadná rekreace, veřejná vybavenost, výrobní a nevýrobní služby bez obchodu), je obchod a služby 1 s poznámkou, co chybí; postup jako u OV ve vzoru 545074.
+- U typů s nepřípustným „vše nesouvisející“ je u neuvedených staveb důvod ve tvaru „plán … v ploše neuvádí“.
+
+### Sporné verdikty
+
+1. **RI chata 1 (ne 2).** Rekreační chaty jsou hlavní využití, ale E.6 (s. 18) nepřipouští intenzifikaci ploch RI a C.3 (s. 12) počítá s novostavbou jen náhradou za zbořenou stavbu, takže novou chatu na volném pozemku plán fakticky nepřipouští.
+2. **BH obchod a služby 1.** Přípustné je jen občanské vybavení veřejné infrastruktury (zdravotní a sociální služby, školství, kultura, správa), komerční obchod plán neuvádí; obhajitelná je i 0.
+3. **BH chata 0.** E.6 (s. 18) obecně připouští stavby pro rekreaci i v BH, ale F.1 uvádí jen sportovně-rekreační stavby, samostatnou chatu ne.
+4. **OM rodinný dům 1 a bytový dům 1.** Bydlení je v hlavním využití jen jako nájemní a sociální v rámci komerční vybavenosti; bytové domy plán výslovně neuvádí.
+5. **RH obchod a služby 1.** Hlavní využití jsou stavby pro hromadnou rekreaci a cestovní ruch (ubytování, služby), jiný obchod plán neuvádí.
+6. **PV obchod a služby 1.** Přípustné jsou jen přístavby a přestavby stávajících objektů občanského vybavení, nová stavba obchodu ne.
+7. **DS obchod a služby 0.** Čerpací stanice pohonných hmot je přípustná jako stavba pro provoz komunikací (dopravní stavba), ne jako obchod; obhajitelná je i 1.
+8. **VD, VZ, VS obchod a služby 1.** Výrobní a nevýrobní služby jsou hlavní nebo přípustné využití bez omezení, obchod plán neuvádí.
+9. **VZ dílna a výroba 2.** Přidružená výroba, výrobní služby a opravny zemědělských strojů jsou přípustné bez dalšího omezení.
+10. **VT dílna a výroba 2.** Hlavní využití je těžký průmysl a energetika (v praxi areál JE Dukovany), přípustné jsou i výrobní služby.
+11. **VX dílna a výroba 1.** Hlavní využití je rybářství, pastevectví a myslivost; výroba jen jako související zpracování produktů živočišné výroby.
+
+### Poznámky k vytěžení
+
+- Všech 26 kódů je v kapitole F definováno pod stejným kódem (F.1 až F.26 na s. 19 až 29). Nadpis TO v textu zní Plochy pro stavby a zařízení pro nakládání s odpady, název ze souboru obce je zachovaný.
+- RI: koncepce rekreace v kapitole E.6 (s. 18) nepřipouští rozšiřování a intenzifikaci ploch RI a struktura rekreační v C.3 (s. 12), na kterou F.3 odkazuje, počítá s novostavbami chat jen náhradou za zbořené; proto je chata za podmínek a omezení je i v nepřípustném.
+- Kapitola E.6 (s. 18) obecně připouští stavby a zařízení pro rekreaci také v plochách SV, BH, OV, OS, OM a PV. Podmínky typů v kapitole F to rozvádějí jen jako sportovně-rekreační zařízení, relaxaci nebo hromadnou rekreaci; samostatnou chatu neuvádí žádný z těchto typů, u SV jen přestavby stávajících staveb na rodinnou rekreaci.
+- Bod (52) f) na s. 18: dosavadní způsob využití, který neodpovídá plánu, je možný, pokud nenarušuje koncepci rozvoje území, neznemožňuje navržené využití a neomezuje veřejné zájmy.
+- Obecné podmínky F.2 (s. 29 a 30) zpřísňují využití ploch v koridorech dopravní a technické infrastruktury, v ÚSES, do 50 m od okraje lesa a v zájmových územích obrany státu; do jednotlivých typů promítnuté nejsou.

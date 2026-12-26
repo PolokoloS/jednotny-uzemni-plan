@@ -1,31 +1,38 @@
 // Kontrola, že se aplikace načte bez chyb a karta místa funguje u každého typu zdroje.
 // Hodnoty jsou z živých dat. Když se plán obce změní, upravte očekávaný text.
 const { test, expect } = require('@playwright/test');
+const fs = require('fs'), path = require('path');
 
 // ÚAP Jihočeského kraje: vrstvy, ze kterých karta bere plochu (jednotný standard, návrh, stav), a záložní vrstva ploch změn
 const JCK = 'https://gis.kraj-jihocesky.cz/gis/rest/services/UP/UAP_ORP/MapServer';
 const JCK_ZMENY = 'https://gis.kraj-jihocesky.cz/gis/rest/services/UP/UAP_01_urban/MapServer/6';
+const UK = 'https://ags.kr-ustecky.cz/arcgis/rest/services/UAP/uap_projekt/MapServer/4';
 
 const PLACES = [
   // NGÚP od listopadu 2026 bez přihlášení neodpovídá, ukázka jednotného standardu je proto z dat kraje
+  // server Ústeckého kraje z GitHubu občas neodpovídá (26. 12. 2026): karta pak má ukázat uložený výsledek (zaloha: true)
   { name: 'Louny, jednotný standard v datech kraje', hash: 'mapa=16.30/50.35320/13.78455&bod=50.353199,13.784554', title: /Rodinné domy/,
+    zdroj: { nazev: 'ÚAP Ústeckého kraje', vrstvy: [UK], zaloha: true },
     text: [/Parcela zasahuje do 2 ploch/, /Park PZ, návrh/] },
   { name: 'Jihlava, data Kraje Vysočina', hash: 'mapa=15.40/49.39610/15.59110&bod=49.396100,15.591100', title: /Centrum města/ },
   // regulativy z textu podmínek plochy v datech Kraje Vysočina (bez čísla strany)
   { name: 'Okříšky, krajský jednotný standard', hash: 'mapa=15.30/49.24530/15.76970&bod=49.245300,15.769700', title: /Venkovské bydlení/,
     text: [/Regulativy/, /koeficient zastavění/, /maximálně 0,6/, /1-2 nadzemní podlaží/, /stranu textové části kraj neuvádí/] },
   // regulativy obce leadu z textové části (data/regulativy/587711.json), typ z jednotného standardu kraje, podmínky ploch Z jen u návrhové plochy,
-  // věta o rozpracované změně č. 9 s odkazem na evidenci NGÚP
+  // věta o rozpracované změně č. 9 s odkazem na evidenci NGÚP, co se smí a využití plochy podle textové části
   { name: 'Polná, regulativy se stranami', hash: 'mapa=17.00/49.49426/15.71741&bod=49.494264,15.717412', title: /Rodinné domy/,
     text: [/Regulativy/, /Plocha BI/, /nejvýš 30 % u nových pozemků/, /nejvýš 2 nadzemní podlaží a podkroví/, /Z\.4-hr/, /po změně č\. 7/,
-      /Obec pořizuje změnu č\. 9 územního plánu, podmínky se můžou změnit/, /Podklady v evidenci NGÚP/] },
+      /Obec pořizuje změnu č\. 9 územního plánu, podmínky se můžou změnit/, /Podklady v evidenci NGÚP/,
+      /Co se tu smí podle územního plánu/, /Využití plochy BI/, /bytové domy jen v kompaktním městském území/] },
   // jednotný standard v ÚAP Jihočeského kraje (vrstva 7), typ jen v názvu plochy („BV - bydlení venkovské“), regulativy z data/regulativy/508501.json
   { name: 'Lužnice, regulativy z vrstvy 7 Jihočeského kraje', hash: 'mapa=17.00/49.06354/14.75130&bod=49.063543,14.751298', title: /Venkovské bydlení/,
     text: [/Regulativy/, /Plocha BV/, /v zastavitelných plochách Z\.1 až Z\.11 nejvýš 35 %/, /nejméně 1 000 m²/, /Z\.5 a Z\.7 jen pro jeden rodinný dům/,
-      /Obec pořizuje změnu č\. 4/, /Zpráva o uplatňování se zadáním změny/] },
+      /Obec pořizuje změnu č\. 4/, /Zpráva o uplatňování se zadáním změny/,
+      /Co se tu smí podle územního plánu/, /Využití plochy BV/, /obchod a služby do 250 m² hrubé podlažní plochy/] },
   // tamtéž, kód plánu v LABEL „s-PLOCHY_SV_n“ převádí `kody` v data/regulativy/551341.json; návrhová plocha ukáže i podmínku zastavitelných ploch
   { name: 'Litochovice, regulativy návrhové plochy', hash: 'mapa=17.00/49.16085/13.93995&bod=49.160850,13.939950', title: /Vesnická zástavba/,
-    text: [/Regulativy/, /Plocha SV/, /v zastavitelných plochách nejvýš 40 %/, /veřejné prostranství nejméně 1 000 m²/, /po změně č\. 2/, /Obec pořizuje změnu č\. 3/] },
+    text: [/Regulativy/, /Plocha SV/, /v zastavitelných plochách nejvýš 40 %/, /veřejné prostranství nejméně 1 000 m²/, /po změně č\. 2/, /Obec pořizuje změnu č\. 3/,
+      /Co se tu smí podle územního plánu/, /drobná nerušící výroba/] },
   // stejný typ v hlavičce i v Plochách na pozemku: Brtnice BR „Bydlení v rodinných domech“ (dřív v plochách BX), Škrdlovice SV podle legendy
   // plánu („Plochy smíšené obytné – venkovské“, data kraje mají v názvu jen „PLOCHY SMÍŠENÉ OBYTNÉ“)
   { name: 'Brtnice, rodinné domy v hlavičce i v plochách', hash: 'mapa=17.00/49.30810/15.66715&bod=49.308099,15.667152', title: /Rodinné domy/,
@@ -39,7 +46,9 @@ const PLACES = [
   { name: 'Písek, ÚAP Jihočeského kraje', hash: 'mapa=15.40/49.30900/14.14700&bod=49.309000,14.147000', title: /Občanské vybavení/,
     text: [/Parcela st\. 143\/2/, /Celá parcela leží v jedné ploše/, /Občanské vybavení OU\s*100\s%/] },
   { name: 'Plzeň, data města', hash: 'mapa=15.20/49.74750/13.37760&bod=49.747500,13.377600', title: /Městská obytná/ },
-  { name: 'Olomouc, data města', hash: 'mapa=15.20/49.59380/17.25090&bod=49.593800,17.250900', title: /Veřejné prostranství/ },
+  // využití plochy podle typu z předpony kódu plochy (PU.xx), data/regulativy/500496.json
+  { name: 'Olomouc, data města', hash: 'mapa=15.20/49.59380/17.25090&bod=49.593800,17.250900', title: /Veřejné prostranství/,
+    text: [/Co se tu smí podle územního plánu/, /Využití plochy PU/, /jen pozemky tržišť/] },
   { name: 'Zlín, vektory města', hash: 'mapa=15.20/49.22650/17.66670&bod=49.226500,17.666700', title: /Veřejné prostranství/ },
   { name: 'Brno, výkres města', hash: 'mapa=15.00/49.19510/16.60800&bod=49.195100,16.608000', title: /Výkres územního plánu/ },
   { name: 'Praha, Metropolitní plán', hash: 'mapa=15.00/50.08750/14.42050&bod=50.087500,14.420500', title: /Výkres územního plánu/ },
@@ -58,7 +67,8 @@ const PLACES = [
       // platná verze z registru územních plánů kraje (data/upd_jck.json), data kraje jsou ke starší verzi
       /Platný plán/, /Územní plán Staré Hodějovice, úplné znění po změně č\. 1, účinné od 4\. 10\. 2022/, /Podle registru kraje platí změna účinná od 4\. 10\. 2022/,
       // co se tu smí podle podmínek využití plochy BR v textové části (data/regulativy/545074.json, vyuziti a smi)
-      /Co se tu smí podle územního plánu/, /hlavní využití: rodinné domy individuální a dvojdomy/, /Využití plochy BR/, /Nepřípustné/, /bytové domy a řadové rodinné domy/,
+      /Co se tu smí podle územního plánu/, /Rodinný dům\s*Ano\s*hlavní využití: rodinné domy individuální a dvojdomy/, /Bytový dům\s*Ne/, /Chata\s*Ne/,
+      /Obchod, služby\s*Za podmínek/, /Dílna, výroba\s*Za podmínek/, /Využití plochy BR/, /Nepřípustné/, /bytové domy a řadové rodinné domy/,
       // regulativy z textové části úplného znění: plocha Z7 ve speciální ploše SP 03
       /Regulativy/, /zastavitelná plocha Z7/, /speciální plocha SP 03/, /do 35 %, nejvýš 350 m²/, /nejvýš 10,5 m/, /veřejnou kanalizaci/, /přední polovině pozemku/] },
   // parcela ve třech plochách (ORP České Budějovice), podíly z ploch kraje: při výpadku vrstev 18 a 19 z vrstvy ploch změn
@@ -89,7 +99,8 @@ async function plochyVBode(request, p) {
 
 for (const p of PLACES) {
   test(p.name, async ({ page, request }) => {
-    if (p.zdroj && await plochyVBode(request, p) === 0) {
+    const ploch = p.zdroj ? await plochyVBode(request, p) : undefined;     // null = zdroj neodpovídá ani přímo testu
+    if (ploch === 0) {
       const msg = `Výpadek zdroje: ${p.zdroj.nazev} v místě testu nevrací žádnou plochu, test se přeskočil.`;
       console.log(`${p.name}: ${msg}`);
       test.skip(true, msg);
@@ -99,8 +110,13 @@ for (const p of PLACES) {
     await page.goto('/#' + p.hash);
     await expect(page.locator('#card .tb-title')).toHaveText(p.title, { timeout: 90000 });
     for (const t of p.text || []) await expect(page.locator('#card')).toContainText(t, { timeout: 60000 });
-    // živá data, ne uložený výsledek karty (data/zaloha_karet.json), který by výpadek zdroje zakryl
-    await expect(page.locator('#card .zaloha-strip')).toHaveCount(0);
+    // živá data, ne uložený výsledek karty (data/zaloha_karet.json), který by výpadek zdroje zakryl;
+    // u míst se zaloha: true smí být uložený výsledek vidět, jen když zdroj opravdu neodpovídá
+    const pruh = page.locator('#card .zaloha-strip');
+    if (ploch === null && p.zdroj.zaloha && await pruh.count()) {
+      await expect(pruh).toContainText('Zdroj kraje je teď nedostupný');
+      console.log(`${p.name}: Výpadek zdroje: ${p.zdroj.nazev} neodpovídá, karta ukázala uložený výsledek.`);
+    } else await expect(pruh).toHaveCount(0);
     expect(errors, 'chyby v konzoli').toEqual([]);
   });
 }
@@ -124,10 +140,26 @@ for (const [jak, odpoved] of [['neodpovídá', route => route.abort()], ['vrací
     for (const t of [/Parcela 308\/2/, /BR_Z7/, /Celá parcela leží v jedné ploše/, /Rodinné domy B, návrh\s*100\s%/, /Uložený výsledek karty ke dni 14\. 12\. 2026/,
       /účinnost- 18\.12\.2020/, /Údaje ke dni\s*14\. 12\. 2026, uložený výsledek karty/,
       // typ BR, plocha Z7 a speciální plocha SP 03 s regulativy z data/regulativy/545074.json
-      /Plocha BR/, /zastavitelná plocha Z7/, /speciální plocha SP 03/, /do 35 %, nejvýš 350 m²/, /nejvýš 10,5 m/]) await expect(card).toContainText(t, { timeout: 30000 });
+      /Rodinný dům\s*Ano/, /Obchod, služby\s*Za podmínek/, /Plocha BR/, /zastavitelná plocha Z7/, /speciální plocha SP 03/, /do 35 %, nejvýš 350 m²/, /nejvýš 10,5 m/]) await expect(card).toContainText(t, { timeout: 30000 });
     expect(errors, 'chyby v konzoli').toEqual([]);
   });
 }
+
+// Přísné verdikty (docs/regulativy/regulativy.md, Krok 6): „Ano“ jen tam, kde důvod nemá limit ani podmínku. Bez prohlížeče, čte data.
+test('verdikty Ano bez limitu a podmínky v důvodu', () => {
+  const dir = path.join(__dirname, '..', 'data', 'regulativy'), spatne = [];
+  const limit = /\d\s?m²|\bNP\b|\bpodlaž|podmíněn|pokud|\bjen (do|v|ve|při|když|stávající|místní|lokální|slučiteln|podmíněně)/i;
+  let ano = 0;
+  for (const f of fs.readdirSync(dir)) {
+    const D = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    for (const [k, t] of Object.entries(D.typy || {})) for (const [v, why] of t.smi || []) {
+      if (v === 2) ano++;
+      if (v === 2 && limit.test(why)) spatne.push(`${f} ${k}: ${why}`);
+    }
+  }
+  expect(spatne).toEqual([]);
+  expect(ano).toBeGreaterThan(80);
+});
 
 test('mapa pokrytí', async ({ page }) => {
   const errors = [];
@@ -168,6 +200,27 @@ for (const [jak, odpoved, veta] of [['neodpovídá', route => route.abort(), /Se
     expect(errors, 'chyby v konzoli').toEqual([]);
   });
 }
+
+// Náchod: plán je jen v bezešvém hlavním výkresu Královéhradeckého kraje (obrázek bez ploch s typem). Karta nabídne výběr typu
+// plochy podle legendy výkresu a pro vybraný typ ukáže „co se tu smí“, využití a regulativy z textové části (data/regulativy/573868.json).
+// Bod z inzerátu na parcele 335/12 v Bražci leží podle výkresu v navržené ploše BI. Server kraje karta nepotřebuje (jen dlaždice mapy).
+test('Náchod, výkres kraje: typ plochy vybraný podle výkresu', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/#mapa=17.00/50.398207/16.150555&bod=50.398207,16.150555');
+  const card = page.locator('#card');
+  await expect(card.locator('.tb-title')).toHaveText(/Výkres územního plánu/, { timeout: 90000 });
+  const vyber = card.locator('select[data-act="regpick"]');
+  await expect(vyber).toBeVisible({ timeout: 60000 });
+  await expect(card).toContainText(/Parcela 335\/12/, { timeout: 60000 });
+  await expect(card).not.toContainText('Co se tu smí podle územního plánu');
+  await vyber.selectOption('BI');
+  for (const t of [/Co se tu smí podle územního plánu/, /hlavní využití: bydlení v rodinných domech/, /Využití plochy BI/, /Nepřípustné/,
+    /Regulativy/, /Plocha BI/, /vybrali podle výkresu/, /po změně č\. 4 \(účinné od 15\. 5\. 2024\)/, /Obec pořizuje změnu č\. 5/])
+    await expect(card).toContainText(t, { timeout: 30000 });
+  await expect(card.locator('select[data-act="regpick"]')).toHaveValue('BI');
+  expect(errors, 'chyby v konzoli').toEqual([]);
+});
 
 // České Budějovice: plochy z ÚAP kraje, výkres města ze stavu 2022. Když ÚAP neodpoví, karta i mapa ukážou výkres ze služby kraje
 // po změně č. 120 (vrstva 1782) a podíly ploch neurčuje (netvrdí, že plán pod parcelou žádnou plochu nevymezuje).

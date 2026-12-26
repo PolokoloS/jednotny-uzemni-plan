@@ -1940,8 +1940,9 @@
   // ---------------------------------------------------------------------------
   // Regulativy plochy: zastavitelnost, výška, zeleň, minimální výměra a další číselné podmínky se stranou textové části.
   // Zdroje: ručně vytěžené plány v data/regulativy/<kód obce>.json (Staré Hodějovice: podle typu plochy a zastavitelné
-  // plochy se speciálními plochami SP; Olomouc: výklad označení z tabulky ploch) a text podmínek plochy v datech Kraje Vysočina.
-  // Jinde se sekce neukazuje, karta jen odkáže na textovou část.
+  // plochy se speciálními plochami SP; obce leadů podle typu; Olomouc: výklad označení z tabulky ploch) a text podmínek plochy
+  // v datech Kraje Vysočina. U typů s vyuziti a smi ukáže karta i „Co se tu smí podle územního plánu“. Plán, který je v místě
+  // jen obrázkem výkresu (Náchod), dostane výběr typu plochy (pickSec). Jinde se sekce neukazuje, karta jen odkáže na textovou část.
   // ---------------------------------------------------------------------------
   const REG_CACHE = new Map();
   function loadRegData(kod) {
@@ -2010,6 +2011,7 @@
     const zast = !zs ? null : /^\d+([.,]\d+)?\s*%?$/.test(zs) ? `nejvýš ${pctOf(zs)} stavebního pozemku (součet zastavěných ploch staveb, bez zpevněných ploch)` : D.zastKody[zs] ? `${zs}: ${D.zastKody[zs]}` : zs;
     const zel = !zl ? null : /^\d+([.,]\d+)?\s*%?$/.test(zl) ? `nejméně ${pctOf(zl)} stavebního pozemku` : D.zelenKody[zl] ? `${zl}: ${D.zelenKody[zl]}` : zl;
     const pril = D.priloha[kod];
+    const typ = kod.split('.')[0], T = (D.typy || {})[typ] || {};      // typ plochy je předpona kódu (SU.01-003), využití podle něj
     const dalsi = [];
     if (st) dalsi.push([`struktura zástavby ${D.strukturaKody[st] ? `${st}: ${D.strukturaKody[st]}` : st}`, S.struktura]);
     const zp = v('zpřesnění_podmínek_využití'); if (zp) dalsi.push([`zpřesnění podmínek využití: ${zp}`, null]);
@@ -2017,7 +2019,8 @@
     return { plocha: `${kod}${v('kód_návrhové_plochy') ? `, návrhová plocha ${v('kód_návrhové_plochy')}` : ''}`,
       rows: [['Zastavitelnost', zast && [zast, S.zastavitelnost]], ['Výška', vyska && [vyska, S.vyska]], ['Zeleň', zel && [zel, S.zelen]], ['Min. výměra pozemku', null]],
       dalsi, obecne: [], verze: D.verze, pdf: D.pdf, posun: D.pdfPosun || 0,
-      tabulka: pril ? [`Hodnoty pro plochu ${kod} jsou v Příloze č. 1 (Tabulka ploch) na s. ${pril}.`, pril + (D.prilohaPosun || 0)] : null };
+      tabulka: pril ? [`Hodnoty pro plochu ${kod} jsou v Příloze č. 1 (Tabulka ploch) na s. ${pril}.`, pril + (D.prilohaPosun || 0)] : null,
+      kod: typ, nazev: T.nazev || null, vyuziti: T.vyuziti || null, smi: T.smi || null };
   }
   // Kraj Vysočina: podmínky prostorového uspořádání z textu podmínek plochy (stranu textové části data kraje nenesou)
   const REG_ABBR = /\b(ul|č|max|min|tzv|resp|např|cca|apod|odst|písm|vč|tj|kap|obr|tab|Sb|ing|arch|st|p)\.$/i;
@@ -2063,7 +2066,20 @@
     return { plocha: null, rows: [['Zastavitelnost', zast && [zast]], ['Výška', vys && [vys]], ['Zeleň', zel && [zel]], ['Min. výměra pozemku', vym && [vym]]],
       dalsi, obecne: [], verze, pdf: d.text || null, posun: 0, nostrana: true };
   }
+  // Plán je v místě jen obrázek výkresu (bez ploch s typem), obec ale má vytěžené regulativy: typ plochy vybere uživatel
+  // podle legendy výkresu (pickSec, sel.regPick), karta pak ukáže podmínky toho typu z textové části (Náchod).
+  function pickData(sel) {
+    const D = sel.regData, Z = sel.zones;
+    if (!D || !D.typy || D.obec === 500496 || !Z || Z.na !== 'image' || coverageOf(sel) !== 'regional' || sel.regional.hit) return null;
+    return Object.keys(D.typy).length ? D : null;
+  }
   function regulativy(sel) {
+    const P = pickData(sel);
+    if (P) {
+      const g = sel.regPick && P.typy[sel.regPick] ? regPlan(P, { raw: sel.regPick }) : null;
+      if (g) { g.rucne = true; if (P.porizuje) g.porizuje = P.porizuje; }
+      return g;
+    }
     const r = sel.regional, h = r && r.hit;
     if (!h || coverageOf(sel) !== 'regional') return null;
     const D = sel.regData;
@@ -2096,6 +2112,7 @@
       + (G.dalsi.length ? `<dt>Další podmínky</dt><dd><ul class="reg-dalsi">${G.dalsi.map(([t, p]) => `<li>${esc(t)}${page(p, G.posun)}</li>`).join('')}</ul></dd>` : '');
     return `<section class="sec reg"><h3>Regulativy</h3>`
       + (G.plocha ? `<p class="reg-plocha">Plocha ${esc(G.plocha)}</p>` : '')
+      + (G.rucne ? `<p class="note">Typ plochy jste vybrali podle výkresu, data plánu ho nepotvrzují.</p>` : '')
       + (G.porizuje ? zmenaNote(G.porizuje, sel) : '')
       + `<dl class="kv reg">${rows}</dl>`
       + (G.obecne.length ? `<details class="reg-obecne"><summary>Obecné podmínky v celé obci</summary><ul class="reg-dalsi">${G.obecne.map(([t, p]) => `<li>${esc(t)}${page(p, G.posun)}</li>`).join('')}</ul></details>` : '')
@@ -2134,7 +2151,17 @@
     });
     return `<section class="sec can-plan"><h3>Co se tu smí podle územního plánu</h3><ul class="can plan">${rows.join('')}</ul>`
       + `<h4 class="vy-h">Využití plochy ${esc(G.kod)}${G.nazev ? ` (${esc(G.nazev.replace(/^Plochy /, '').toLowerCase())})` : ''}</h4>${vyuzitiHtml(G)}`
-      + `<p class="note">Verdikty vycházejí z podmínek využití plochy v textové části územního plánu (${esc(G.verze)}), ne z obecného výkladu typu plochy. Výšku, zastavitelnost a podmínky konkrétní plochy ukazují Regulativy.</p></section>`;
+      + `<p class="note">${G.rucne ? `Typ plochy ${esc(G.kod)} jste vybrali sami podle výkresu, data plánu ho nepotvrzují. ` : ''}Verdikty vycházejí z podmínek využití plochy v textové části územního plánu (${esc(G.verze)}), ne z obecného výkladu typu plochy. Výšku, zastavitelnost a podmínky konkrétní plochy ukazují Regulativy.</p></section>`;
+  }
+  // výběr typu plochy u plánu, který je v místě jen obrázkem výkresu (pickData)
+  function pickSec(sel) {
+    const D = pickData(sel);
+    if (!D) return '';
+    const opts = Object.keys(D.typy).map(k => `<option value="${esc(k)}"${sel.regPick === k ? ' selected' : ''}>${esc(k)}${D.typy[k].nazev ? ': ' + esc(D.typy[k].nazev.replace(/^Plochy /, '')) : ''}</option>`).join('');
+    const vyk = safeUrl(D.vykres || '') ? ` <a href="${esc(D.vykres)}" target="_blank" rel="noopener">Hlavní výkres s legendou (PDF)</a>` : '';
+    return `<section class="sec reg-pick"><h3>Typ plochy podle výkresu</h3>`
+      + `<p>Z obrázku výkresu typ plochy nepoznáme. Najděte pozemek ve výkresu, podle barvy a zkratky v legendě vyberte typ plochy a ukážeme, co pro něj stanoví textová část územního plánu.${vyk}</p>`
+      + `<label class="pick"><span>Typ plochy</span><select data-act="regpick"><option value="">Vyberte typ plochy</option>${opts}</select></label></section>`;
   }
   function canSec(sel) {
     const G = regulativy(sel);
@@ -2578,8 +2605,15 @@
     const tail = (cov === false || cov === 'error') ? '' : sourceSec(sel);
     const zal = cov === 'regional' && sel.regional.zaloha, kdo = zal && (sel.regional.cfg.obec || sel.regional.cfg.kraj === 19) ? 'města' : 'kraje';
     const zalStrip = zal ? `<div class="zaloha-strip"><span>Zdroj ${kdo} je teď nedostupný, údaje jsou ke dni ${esc(isoCz(zal.datum))}.</span><button class="link-btn" data-act="retry">Zkusit znovu</button></div>` : '';
-    $('#card').innerHTML = strip + titleBlock(sel) + zalStrip + zonesSec(sel) + lead + meaningSec(sel) + canSec(sel) + regSec(sel) + mid + flagsSec(sel) + parcelSec(sel) + natureSec(sel) + floodSec(sel) + radonSec(sel) + tail;
+    $('#card').innerHTML = strip + titleBlock(sel) + zalStrip + zonesSec(sel) + lead + pickSec(sel) + meaningSec(sel) + canSec(sel) + regSec(sel) + mid + flagsSec(sel) + parcelSec(sel) + natureSec(sel) + floodSec(sel) + radonSec(sel) + tail;
   }
+  $('#card').addEventListener('change', e => {
+    const s = e.target.closest('select[data-act="regpick"]');
+    if (!s || !S.sel) return;
+    S.sel.regPick = s.value || null;
+    renderCard();
+    const n = $('#card select[data-act="regpick"]'); if (n) n.focus();
+  });
   $('#card').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const act = b.dataset.act;
