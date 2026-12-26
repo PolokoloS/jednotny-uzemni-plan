@@ -21,8 +21,8 @@
     "podminene": [["stavby a zařízení nerušící výroby, pokud provozem nenarušují užívání okolních staveb a zařízení nebo nesnižují kvalitu prostředí v souvisejícím území, včetně estetické", "39"], ["stavby pro obchod s jednotlivou prodejní plochou nad 250 m² do 400 m², jen s plochami pro obchod nejméně ve 2 podlažích včetně podlaží přístupného přímo z terénu a s nezbytným parkováním integrovaným v objektu", "39"], ["plocha Z.sm2: parkovací dům a krytá parkovací stání pro potřeby lokality a případně širšího centra", "19"]],
     "nepripustne": [["stavby a zařízení pro výrobu a skladování", "39"], ["čerpací stanice pohonných hmot", "39"], ["řadové garáže (kromě stávajících jako dosavadního využití)", "39"], ["stavby, zařízení a činnosti v rozporu s hlavním, přípustným, příp. podmíněně přípustným využitím", "39"], ["další stavby, zařízení a činnosti, které provozem narušují užívání okolních staveb a zařízení, snižují kvalitu okolního prostředí, zvyšují dopravní zátěž nad míru danou požadovaným charakterem dopravy nebo vykazují estetickou závadnost", "39"], ["plochy Z.sm1 a Z.sm3: monofunkční stavby pro bydlení; u staveb pro bydlení musí nejméně 20 % podlahové plochy objektu zůstat pro občanské vybavení", "19"]]},
    "smi": [
-    [2, "přípustné: stavby a zařízení pro bydlení", "38"],
-    [1, "přípustné: stavby a zařízení pro bydlení, typ domu plán neurčuje", "38"],
+    [2, "přípustné: stavby a zařízení pro bydlení (kromě ploch Z.sm1 a Z.sm3, kde nesmí být stavba pouze pro bydlení)", "38, 19"],
+    [1, "přípustné: stavby a zařízení pro bydlení, typ domu plán neurčuje; v plochách Z.sm1 a Z.sm3 nesmí být stavba pouze pro bydlení", "38, 19"],
     [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí", "38"],
     [1, "přípustné: občanské vybavení, maloobchod jen s prodejní plochou do 250 m²; nad 250 do 400 m² podmíněně", "38–39"],
     [1, "přípustné: nerušící výrobní služby; nerušící výroba jen podmíněně, jiná výroba nepřípustná", "38–39"]]},
