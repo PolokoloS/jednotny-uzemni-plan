@@ -17,7 +17,12 @@ Zadání: Náchod a okolí musí fungovat naplno jako Liberec. Karta pozná typ 
 - [x] Smoke testy proti živým službám: lokálně prošlo všech 46 na první pokus, žádný cizí server přitom nevypadl. Kvůli změně nebylo co opravovat.
 - [x] Kontrola pěti míst na lokálním sestavení. Karta pozná typ bez vybírání a ukáže podíly: Masarykovo náměstí (st. 14) SM 97 % a OV 2,7 %, Bražec 335/12 BI návrh 100 %, centrum Hronova (128/1) SM 100 %, Kramolna (st. 127) BI 100 %, Liberec (236/1) SC 100 % a (1933/1) BU návrh 87 % a ZU 13 %. Obě tlačítka mapu přebarví zblízka i v pohledu na celou obec a po vypnutí se barvy vrátí.
 - [x] Nezávislá kontrola typů: u 11 pozemků z první sady snímků byl typ odečtený z výkresu ručně, karta poznala u všech stejný.
-- [ ] PR, nasazení (jen jedno), kontrola pěti míst na produkci a nové snímky v `Documents\jup-nachod-prezentace`.
+- [x] Oprava ořezu mimo Náchodsko: porovnání předchozí produkce s novou verzí na 13 místech. Kde mapa kreslí plochy (okraj Zlína, ORP Chrudim, okraj Liberce, Opava, Chomutov, Louny), je jich stejně nebo víc, nikde míň. Kde kreslí obrázek výkresu (třeba Plzeň, Brno, Tábor, Jihlava), je mapa beze změny.
+- [x] Telefon (simulace, procesor 4× zpomalený, lokální sestavení): karta i obě tlačítka fungují, mapa se přebarví do 2 s.
+- [x] PR #13 (https://github.com/PolokoloS/jednotny-uzemni-plan/pull/13), CI prošlo, všech 46 testů napoprvé. Výpadek cizího serveru: z GitHubu neodpověděly ÚAP Ústeckého kraje, karta v Lounech ukázala uložený výsledek, s tím test počítá.
+- [x] Nasazení (jedno, merge `ccc04e66`, 26. 12. 2026). Úvodní stránka a všech 42 souborů s plochami a regulativy je na produkci stejných jako v lokálním sestavení. CI na `main` prošlo, 46 testů.
+- [x] Kontrola stejných pěti míst na produkci: typy, podíly i verdikty stejné jako lokálně, obě tlačítka mapu přebarví zblízka i v pohledu na celou obec, karta se otevře do 4 s, konzole bez chyb. Nenačte se jen `mapy.gov.cz` (NGÚP za přihlášením), mapa s tím počítá.
+- [x] Nové snímky z produkce v `Documents\jup-nachod-prezentace`: 14 míst (mapa a celá karta) a dva snímky přebarvené mapy Náchoda. Verdikty se proti první sadě nezměnily, Kramolna, Vysokov a Velké Poříčí mají nově orientační podle typu plochy.
 
 Zbývá: 18 nejmenších obcí ORP Náchod (Bezděkov nad Metují, Borová, Brzice, Červená Hora, Česká Čermná, Česká Metuje, Horní Radechová, Litoboř, Machov, Mezilečí, Slatina nad Úpou, Stárkov, Studnice, Velká Jesenice, Velké Petrovice, Velký Třebešov, Vysoká Srbská, Zábrodí) má v mapě jen obrázek výkresu z dat kraje. Jejich PDF jsou na `mestonachod.cz`, postup je stejný: `vykresy.py`, pak `plochy_vykres.py`.
 
@@ -167,7 +172,7 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
 
 - PR #8 (větev `zaloha`) nasazený 16. 12. 2026 (merge 66630098), PR #9 (větev `typ-z-popisu`) nasazený 16. 12. 2026 (merge 68abd5e2), PR #10 (větev `jck-zalozni`) nasazený 20. 12. 2026 (merge 663b0771), produkce ověřená.
 - PR #11 (větev `vyuziti-nachod`) nasazený 26. 12. 2026 (merge 2b3e0391), produkce ověřená (308/2 beze změny).
-- Větev `nachodsko` (Náchodsko na přednášku): po nasazení nic rozdělaného nezbývá.
+- PR #12 (větev `nachodsko`) nasazený 26. 12. 2026 (merge 155eec1b), PR #13 (větev `nachodsko-plochy`) nasazený 26. 12. 2026 (merge ccc04e66), produkce ověřená. Nic rozdělaného nezbývá.
 
 ## Další kroky
 
