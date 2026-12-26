@@ -331,14 +331,15 @@ def main():
             continue
         if zdroj[k]:
             continue
+        if args.kraj and o['kraj'] not in args.kraj and k in prev:
+            # ostatní kraje beze změny, i města s vlastním zdrojem: chvilkový výpadek jejich serveru by je z mapy vyřadil
+            zdroj[k] = (prev[k][5], prev[k][6]) if prev[k][5] in ('m', 'k', 'v') else None
+            continue
         if k in city:
             jobs.append((k, city[k], 'm'))
             continue
         for c in regional:
             if not c.get('obec') and c.get('kraj') == o['kraj']:
-                if args.kraj and o['kraj'] not in args.kraj and k in prev:
-                    zdroj[k] = (prev[k][5], prev[k][6]) if prev[k][5] in ('k', 'v') else None
-                    break
                 jobs.append((k, c, 'kraj'))
     print(f'Ověřuji {len(jobs)} dvojic obec a zdroj v datech krajů a měst', flush=True)
     done, hits = 0, {}

@@ -6,7 +6,7 @@
  "pdfPosun": 0,
  "vykres": "https://mestonachod.cz/mesto/uzemni-plan/up-uplne-zneni-zmena-c-4/hlavn%C3%AD_vykres.pdf",
  "porizuje": {"zmeny": [5]},
- "popis": "Ručně vytěženo z textové části úplného znění po změně č. 4 (kapitola 6 na s. 78 až 105, obecná pravidla na s. 79), viz docs/regulativy/obce/573868_nachod.md: podmínky prostorového uspořádání, hlavní, přípustné, podmíněně přípustné a nepřípustné využití všech 33 typů ploch a z nich verdikty „co se tu smí“. Podmínky jednotlivých zastavitelných ploch, ploch přestavby a koridorů jsou v tabulkách kapitoly 3 (s. 23 až 63) a vytěžené nejsou. Plochy s typem v datech nejsou (kraj má plán jen v bezešvém hlavním výkresu), typ proto vybírá uživatel podle legendy výkresu (vykres). kody převádí podtypy z legendy (DS1 až DS4, NSp, NSk, NSv) na typ.",
+ "popis": "Ručně vytěženo z textové části úplného znění po změně č. 4 (kapitola 6 na s. 78 až 105, obecná pravidla na s. 79), viz docs/regulativy/obce/573868_nachod.md: podmínky prostorového uspořádání, hlavní, přípustné, podmíněně přípustné a nepřípustné využití všech 33 typů ploch a z nich verdikty „co se tu smí“. Podmínky jednotlivých zastavitelných ploch, ploch přestavby a koridorů jsou v tabulkách kapitoly 3 (s. 23 až 63) a vytěžené nejsou. Plochy s typem v datech nejsou (plán je v mapě jen jako obrázek výkresu), typ proto vybírá uživatel podle legendy výkresu (vykres). kody převádí podtypy z legendy (DS1 až DS4, NSp, NSk, NSv) na typ.",
  "kody": {"DS1": "DS", "DS2": "DS", "DS3": "DS", "DS4": "DS", "NSp": "NS", "NSk": "NS", "NSv": "NS"},
  "typy": {
   "BI": {"nazev": "Plochy bydlení – v rodinných domech – městské a příměstské",
@@ -225,7 +225,7 @@
     "podminene": [["stavby a zařízení pro zpracování produktů zemědělské výroby, když negativní účinky této výroby neovlivní okolí", "90"], ["bydlení s přímou funkční vazbou na provoz areálů (služební byty, byty majitelů a správců, přechodné zaměstnanecké ubytování)", "90"], ["zařízení veřejné infrastruktury částečně související s výrobními provozy (rehabilitační, zdravotnická, kulturní či vzdělávací zařízení pro zaměstnance a druhotně i pro veřejnost)", "90"], ["stavby a zařízení obchodu a služeb, pokud jejich provoz nebude vyžadovat omezení hlavního využití", "90"], ["smíšené stavby pro bydlení a občanské vybavení bez vazby na hlavní využití, při vymístění výrobně skladovací funkce jako celku, v souvislé zástavbě města a v návaznosti na plochy SM či BH", "90"], ["záchytná parkoviště nákladních automobilů mimo souvislou zástavbu města, bez návaznosti na plochy BI, BV, BH či SM", "90"], ["stavby a zařízení pro výrobu energie, kromě bioplynové stanice", "90"], ["čerpací stanice pohonných hmot tam, kde zařízení (včetně zóny havarijního plánování) nebude v kontaktu s obytnou zástavbou", "90"], ["stavby a zařízení související s železničním provozem (nádražní, provozní a správní budovy, zastávky, nástupiště, nákladové stavby a prostory, depa apod.) a služby pro cestující, vše s přímou vazbou na železniční trať nebo vlečku", "90"]],
     "nepripustne": [["bydlení bez přímé vazby na provoz areálů nebo jiné, než uvádí podmíněně přípustné využití", "90"], ["velkoplošná maloobchodní zařízení", "90"], ["stavby a zařízení pro rekreaci", "90"], ["stavby a zařízení zemědělské živočišné výroby, bioplynové stanice", "90"], ["nové výrobní a skladovací aktivity s vysokými nároky na dopravu v plochách VL bez přímé vazby na železnici a silnice I. a II. třídy", "90"], ["další zařízení, stavby a činnosti, jejichž užívání by vyžadovalo omezení hlavního využití", "90"]]},
    "smi": [
-    [1, "podmíněně přípustné: jen bydlení s přímou vazbou na provoz areálu (služební byty, správci)", "90"],
+    [0, "nepřípustné: bydlení bez přímé vazby na provoz areálu; podmíněně jen služební byty a byty majitelů a správců", "90"],
     [1, "podmíněně přípustné: smíšené stavby pro bydlení a vybavení jen po vymístění výroby, u ploch SM či BH", "90"],
     [0, "nepřípustné: stavby a zařízení pro rekreaci", "90"],
     [1, "podmíněně přípustné: obchod a služby, když neomezí výrobu; velkoplošný maloobchod nepřípustný", "90"],
@@ -276,7 +276,7 @@
     "podminene": [["stavby pro bydlení majitelů nebo správců areálu, služební byty, resp. bydlení s přímou funkční a prostorovou vazbou na provoz areálu", "93"], ["stavby a zařízení obchodu a služeb, pokud plní doplňkovou funkci k hlavní funkci a zvyšují komfort jejího užívání", "93"]],
     "nepripustne": [["stavby a zařízení pro výrobu", "93"], ["stavby a zařízení pro trvalé bydlení", "93"], ["čerpací stanice pohonných hmot", "93"], ["stavby, zařízení a činnosti nesouvisející s hlavním využitím a stavby a činnosti, jejichž užívání by vyžadovalo omezení hlavního využití", "93"]]},
    "smi": [
-    [1, "podmíněně přípustné: jen bydlení majitelů a správců areálu, služební byty", "93"],
+    [0, "nepřípustné: stavby a zařízení pro trvalé bydlení; podmíněně jen bydlení majitelů a správců areálu a služební byty", "93"],
     [0, "nepřípustné: stavby a zařízení pro trvalé bydlení", "93"],
     [0, "plán stavby pro rodinnou rekreaci v ploše neuvádí, plocha je pro hromadnou rekreaci", "92"],
     [1, "přípustné: ubytování a stravování; jiný obchod a služby jen jako doplněk rekreace", "93"],

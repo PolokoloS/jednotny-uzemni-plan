@@ -392,7 +392,7 @@
   const shapeOf = cfg => KRAJ_RINGS[shapeKey(cfg)];
   REGIONAL.forEach(cfg => {
     cfg.layers.forEach((L, i) => {
-      L.key = cfg.kraj + '-' + i; L.cfg = cfg; L.holes = new Set();
+      L.key = cfg.kraj + '-' + i; L.cfg = cfg; L.holes = new Set(); L.ngupOnly = new Set();
       L.extent3857 = L.extent ? ol.proj.transformExtent(L.extent, L.extentCrs || 'EPSG:5514', 'EPSG:3857') : null;
     });
     cfg.extent3857 = cfg.layers.reduce((e, L) => (L.extent3857 ? (e ? ol.extent.extend(e, L.extent3857) : L.extent3857.slice()) : e), null);
@@ -401,6 +401,18 @@
   const xyzUrl = url => (url.includes('{zz}')
     ? { tileUrlFunction: tc => url.replace('{zz}', String(tc[0]).padStart(2, '0')).replace('{x}', tc[1]).replace('{y}', tc[2]) }
     : { url });
+  // Výkres z PDF má na našem webu dlaždice jen na území obce, vedle něj web vrátí 404. To je prázdné místo, ne výpadek serveru.
+  const EMPTY_TILE = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  function loadPdfTile(tile, url) {
+    const img = tile.getImage();
+    fetch(url).then(async r => {
+      if (r.status === 404) { img.src = EMPTY_TILE; return; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const u = URL.createObjectURL(await r.blob());
+      img.addEventListener('load', () => URL.revokeObjectURL(u), { once: true });
+      img.src = u;
+    }).catch(() => { img.src = url; });                       // otevřené z disku nebo výpadek sítě: běžná cesta i s novými pokusy
+  }
   function regionalSource(L) {
     if (L.kind === 'tiles5514') {
       return new ol.source.XYZ({
@@ -408,7 +420,9 @@
         tileGrid: new ol.tilegrid.TileGrid({ origin: L.origin, resolutions: L.resolutions, tileSize: L.tileSize || 256, extent: L.extent })
       });
     }
-    if (L.kind === 'tiles3857') return new ol.source.XYZ({ url: L.url, maxZoom: L.maxZoom || 19, transition: dur(150) });
+    if (L.kind === 'tiles3857') {
+      return new ol.source.XYZ({ url: L.url, maxZoom: L.maxZoom || 19, transition: dur(150), ...(/^vykresy\//.test(L.url) ? { tileLoadFunction: loadPdfTile } : {}) });
+    }
     if (L.kind === 'tilecache') {
       // TileCache z OpenLayers 2 (Naše mapy): dlaždice od levého dolního rohu `extent`, x a y v cestě po trojicích číslic
       const pad = n => String(n).padStart(9, '0').replace(/^(\d{3})(\d{3})(\d{3})$/, '$1/$2/$3');
@@ -463,29 +477,57 @@
     if (!K) { ctx.rect(0, 0, 0, 0); ctx.clip(); ensureRegional(L.cfg); return; }
     const vx = e.frameState.extent;
     drawRings(e, ctx, K.rings);
-    L.holes.forEach(kod => { if (NGUP_DOWN && COVMAP.has(kod)) return; const o = OBEC_RINGS.get(kod); if (o && o.rings.length && ol.extent.intersects(o.box, vx)) drawRings(e, ctx, o.rings); });
+    L.holes.forEach(kod => { if (NGUP_DOWN && L.ngupOnly.has(kod)) return; const o = OBEC_RINGS.get(kod); if (o && o.rings.length && ol.extent.intersects(o.box, vx)) drawRings(e, ctx, o.rings); });
     ctx.clip('evenodd');
   }
-  async function fetchObecRings(codes) {
-    const need = codes.filter(k => !OBEC_RINGS.has(k));
+  // Kreslí vrstva kraje ve výřezu vůbec něco? Když celý výřez leží v obcích s vlastním výkresem (Náchodsko), nezapne se:
+  // server kraje by mapu jen brzdil a jeho výpadek by mapa hlásila i tam, kde plán nechybí.
+  // Zkouší se to na malém plátně stejným ořezem jako při kreslení. Proužky na hranicích se nepočítají, hranice děr jsou zjednodušené
+  // na 8 m a hranice kraje na 40 m. Obce jen z NGÚP se za díru nepočítají: bez přihlášení se kreslí z dat kraje.
+  const probeCtx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  function regionalShows(L, ext) {
+    const K = shapeOf(L.cfg), key = ext.join();
+    if (L.shows && L.shows.key === key && L.shows.holes === L.holes) return L.shows.on;
+    const holes = [...L.holes].filter(k => !L.ngupOnly.has(k)).map(k => OBEC_RINGS.get(k)).filter(o => o && o.rings.length && ol.extent.intersects(o.box, ext));
+    if (!K || !holes.length || !(ol.extent.getArea(ext) > 0)) return true;
+    const w = 160, h = 100, sx = w / ol.extent.getWidth(ext), sy = h / ol.extent.getHeight(ext), g = probeCtx;
+    const path = rings => { g.beginPath(); rings.forEach(r => { r.forEach((c, i) => g[i ? 'lineTo' : 'moveTo']((c[0] - ext[0]) * sx, (ext[3] - c[1]) * sy)); g.closePath(); }); };
+    const edge = m => { g.lineWidth = Math.max(1, m * sx); g.stroke(); };
+    g.canvas.width = w; g.canvas.height = h;                // nastavení rozměru plátno smaže
+    g.lineJoin = 'round';
+    path(K.rings); g.fill('evenodd');
+    g.globalCompositeOperation = 'destination-out';
+    edge(L.cfg.obec || L.cfg.only ? 24 : 144);
+    holes.forEach(o => { path(o.rings); g.fill('evenodd'); edge(24); });
+    const px = g.getImageData(0, 0, w, h).data;
+    let on = false;
+    for (let i = 3; i < px.length && !on; i += 4) on = px[i] > 127;
+    L.shows = { key, holes: L.holes, on };
+    return on;
+  }
+  // presne: hranice na 2 m (ořez výkresu jedné obce, ať na kraji nechybí kus pozemku), jinak na 8 m (díry a dlouhé seznamy obcí)
+  async function fetchObecRings(codes, presne) {
+    const need = codes.filter(k => !OBEC_RINGS.has(k) || (presne && !OBEC_RINGS.get(k).presne));
     for (let i = 0; i < need.length; i += 40) {
       const chunk = need.slice(i, i + 40);
-      const d = await fetchJSON(`${CFG.ruian}12/query?where=${encodeURIComponent('kod IN (' + chunk.join(',') + ')')}&outFields=kod&returnGeometry=true&outSR=3857&maxAllowableOffset=12&geometryPrecision=0&f=json`, 30000);
+      const d = await fetchJSON(`${CFG.ruian}12/query?where=${encodeURIComponent('kod IN (' + chunk.join(',') + ')')}&outFields=kod&returnGeometry=true&outSR=3857&maxAllowableOffset=${presne ? 3 : 12}&geometryPrecision=0&f=json`, 30000);
       const got = new Set();
       (d.features || []).forEach(f => {
         const k = +f.attributes.kod, rings = (f.geometry && f.geometry.rings) || [];
         const prev = OBEC_RINGS.get(k), all = prev && got.has(k) ? prev.rings.concat(rings) : rings;
-        got.add(k); OBEC_RINGS.set(k, { rings: all, box: ringsBox(all) });
+        got.add(k);
+        if (prev && prev.presne && !presne) return;          // přesná hranice mezitím dorazila, hrubší ji nepřepíše
+        OBEC_RINGS.set(k, { rings: all, box: ringsBox(all), presne });
       });
-      chunk.forEach(k => { if (!got.has(k)) OBEC_RINGS.set(k, { rings: [], box: ol.extent.createEmpty() }); });
+      chunk.forEach(k => { if (!got.has(k)) OBEC_RINGS.set(k, { rings: [], box: ol.extent.createEmpty(), presne }); });
     }
   }
   async function updateHoles(cfg) {
-    if (cfg.obec) { cfg.layers.forEach(L => { L.holes = new Set(COVMAP.has(cfg.obec) ? [cfg.obec] : []); }); return; }
+    if (cfg.obec) { cfg.layers.forEach(L => { L.holes = new Set(COVMAP.has(cfg.obec) ? [cfg.obec] : []); L.ngupOnly = L.holes; }); return; }
     // obce s jednotnými daty a města s vlastními daty se z krajské vrstvy vynechají
     // vynechají se i obce s neaktuální verzí v krajských datech (`skip`) a obce, které kreslí výkresy po obcích téhož kraje
-    const ngup = COV.filter(o => (OKR[o[2]] || [])[1] === cfg.kraj).map(o => o[0])
-      .concat(REGIONAL.filter(c => c.obec && c.kraj === cfg.kraj && c.layers.length).map(c => c.obec))
+    const ngup = COV.filter(o => (OKR[o[2]] || [])[1] === cfg.kraj).map(o => o[0]);
+    const lepsi = REGIONAL.filter(c => c.obec && c.kraj === cfg.kraj && c.layers.length).map(c => c.obec)
       .concat(cfg.skip || [])
       .concat(REGIONAL.filter(c => c !== cfg && c.kraj === cfg.kraj && !c.obec).flatMap(c => c.layers.filter(L => L.obce).flatMap(L => Object.keys(L.obce).map(Number))))
       .concat(cfg.only ? [] : REGIONAL.filter(c => c !== cfg && c.kraj === cfg.kraj && c.only).flatMap(c => c.only));
@@ -496,12 +538,15 @@
         L.coverCodes = (d.features || []).map(f => +f.attributes[L.cover.field]).filter(Boolean);
       } catch (_) { L.coverCodes = []; }
     }
-    const all = new Set(ngup);
+    const all = new Set(ngup.concat(lepsi));
     cfg.layers.forEach(L => (L.coverCodes || []).forEach(k => all.add(k)));
     await fetchObecRings([...all]);
     cfg.layers.forEach((L, i) => {
-      const h = new Set(ngup);
+      const h = new Set(lepsi);
       cfg.layers.slice(i + 1).forEach(U => (U.coverCodes || []).forEach(k => h.add(k)));
+      // jen kvůli NGÚP: když jeho služba chce přihlášení, obec se nakreslí z dat kraje (ne ale starší verze ze `skip` ani přes výkres města)
+      L.ngupOnly = new Set(ngup.filter(k => !h.has(k)));
+      ngup.forEach(k => h.add(k));
       L.holes = h;
     });
   }
@@ -512,7 +557,7 @@
     (async () => {
       let rings;
       if (cfg.obec) {
-        await fetchObecRings([cfg.obec]);
+        await fetchObecRings([cfg.obec], true);
         rings = (OBEC_RINGS.get(cfg.obec) || {}).rings || [];
       } else if (cfg.only) {
         await fetchObecRings(cfg.only);
@@ -533,11 +578,11 @@
   // mapa to řekne (jinak by uživatel jen koukal na prázdné místo)
   const loadState = new Map();
   function watchLoad(src, cfg) {
-    const st = { err: 0, ok: 0, t: 0, warned: 0, waiting: false };
+    const st = { err: 0, ok: 0, t: 0, okAt: 0, warned: 0, waiting: false };
     loadState.set(src, st);
     const warn = () => {
       const now = Date.now();
-      if (now - st.warned < 60000) return;
+      if (now - st.warned < 60000 || !regionalCfgsInView().includes(cfg)) return;      // jen když v aktuálním výřezu výkres chybí
       st.warned = now;
       toast(`Server s výkresem ${cfg.obec ? 'města' : 'kraje'} neodpovídá ani na opakované dotazy (${cfg.name}). Zkuste to za chvíli, ostatní data mapa ukazuje dál.`, 7000);
     };
@@ -550,17 +595,17 @@
         return;
       }
       const now = Date.now();
-      if (now - st.t > 20000) { st.err = 0; st.ok = 0; st.t = now; }
+      if (now - st.t > 20000) { st.err = 0; st.t = now; }
       st.err++;
-      if (st.err >= 4 && st.ok === 0) warn();
+      if (st.err >= 4 && now - st.okAt > 20000) warn();
     };
-    const good = e => { st.ok++; if (!(e && e.tile)) src.__retry = 0; };
+    const good = e => { st.ok++; st.okAt = Date.now(); if (!(e && e.tile)) src.__retry = 0; };
     // server, který neodpoví vůbec (požadavky visí): když do 20 s nedorazí ani jedna dlaždice, říct to
     const start = () => {
       if (st.waiting) return;
       st.waiting = true;
       const okAt = st.ok;
-      setTimeout(() => { st.waiting = false; if (st.ok === okAt && regionalCfgsInView().includes(cfg)) warn(); }, 20000);
+      setTimeout(() => { st.waiting = false; if (st.ok === okAt) warn(); }, 20000);
     };
     ['tileloaderror', 'imageloaderror'].forEach(ev => src.on(ev, bad));
     ['tileloadend', 'imageloadend'].forEach(ev => src.on(ev, good));
@@ -764,10 +809,10 @@
       if (per.length) return per.some(L => L.layer && L.layer.getLayers().getArray().some(l => { const e = l.getExtent(); return !e || ol.extent.intersects(ext, e); }));
       const K = shapeOf(c);
       if (!K) { ensureRegional(c); return false; }
-      return ol.extent.intersects(ext, K.box) && K.geom.intersectsExtent(ext);
+      return ol.extent.intersects(ext, K.box) && K.geom.intersectsExtent(ext) && c.layers.some(L => regionalShows(L, ext));
     });
   }
-  // vrstvy krajů a měst stahovat jen tam, kde výřez opravdu zasahuje do jejich území
+  // vrstvy krajů a měst stahovat jen tam, kde výřez opravdu zasahuje do jejich území a něco v něm kreslí
   // (obdélník kraje přesahuje do sousedních krajů a zbytečné dlaždice by brzdily mapu i hlásily cizí výpadky)
   function updateRegionalVisibility() {
     const ext = view.calculateExtent(map.getSize());
@@ -777,7 +822,7 @@
       let on = S.layers.regional && (!cfg.extent3857 || ol.extent.intersects(ext, cfg.extent3857));
       if (on) {
         const K = shapeOf(cfg);
-        if (!K) { ensureRegional(cfg); on = false; } else on = ol.extent.intersects(ext, K.box) && K.geom.intersectsExtent(ext);
+        if (!K) { ensureRegional(cfg); on = false; } else on = ol.extent.intersects(ext, K.box) && K.geom.intersectsExtent(ext) && regionalShows(L, ext);
       }
       if (L.layer.getVisible() !== on) L.layer.setVisible(on);
     }));
@@ -1337,7 +1382,7 @@
     else if (so && (so[9] === 'd' || so[9] === 'x') && z >= CFG.rasterMinZoom - 0.4)
       msg = so[9] === 'x' ? `Obec ${so[10]} nemá územní plán v evidenci, v mapě proto žádný není.` : `Plán obce ${so[10]} v mapě zatím nemáme. Karta ukáže, kde ho najdete.`;
     else if (z < CFG.rasterMinZoom - 0.4) msg = NGUP_DOWN ? 'Přibližte si obec nebo ji vyhledejte. Odkud mapa zná plán které obce, ukáže mapa pokrytí.' : 'Modré čtverečky jsou obce s jednotnými daty. Přibližte si obec nebo ji vyhledejte.';
-    else if (S.layers.up && !coverageInView()) msg = !regionalInView()
+    else if (S.layers.up && (NGUP_DOWN || !coverageInView())) msg = !regionalInView()      // obce z NGÚP mapa bez přihlášení neukáže
       ? 'Tady jednotná data zatím nejsou. Klikněte do mapy a ukážeme, kde najdete územní plán obce.'
       : (S.intent !== null || S.plan)
         ? (regionalCfgsInView().some(c => c.layers.some(L => L.std || isVec(L))) ? 'Plány s typem plochy jsou přebarvené podle režimu, ostatní plány jsou šedě.' : 'Tady jednotná data nejsou, režim mapu nepřebarví. Šedě je plán obce z dat kraje.')
@@ -1874,7 +1919,7 @@
     else if (r.cfg.pdf) {
       // výkres z PDF obce (scripts/vykresy.py): vlícovaný proti katastru, přesnost změřená v oknech po celé obci
       const P = r.cfg.pdf, ch = String(Math.max(1, Math.ceil(P.chyba))).replace('.', ',');
-      lead = `Obec nemá mapovou službu s územním plánem, hlavní výkres jsme proto vlícovali z PDF obce: ${esc(P.verze)}. Proti katastrální mapě sedí s odchylkou do ${ch} m, ověřeno v ${P.oken} místech po celé obci. Barvy a zkratky čtěte podle legendy na výkresu.`;
+      lead = `${esc(P.uvod || 'Obec nemá mapovou službu s územním plánem, hlavní výkres jsme proto vlícovali z PDF obce')}: ${esc(P.verze)}. Proti katastrální mapě sedí s odchylkou do ${ch} m, ověřeno v ${P.oken} místech po celé obci. Barvy a zkratky čtěte podle legendy na výkresu.`;
     }
     else if (r.cfg.drawing && !r.vykres) {
       // obec může mít zveřejněný jen koordinační výkres (plochy i limity, závazný je ale hlavní výkres)
@@ -1997,7 +2042,7 @@
       ...sp.map(x => (x.dalsi || []).map(([t, p]) => [`${x.kod}: ${t}`, p])));
     return { plocha: [typ + (T.nazev ? ` (${T.nazev.replace(/^Plochy /, '').toLowerCase()})` : ''), lab && (P && P.nazev ? `${lab} (${P.nazev})` : lab), ...sp.map(x => `speciální plocha ${x.kod}`)].filter(Boolean).join(', '),
       rows: [['Zastavitelnost', pick('zastavitelnost')], ['Výška', pick('vyska')], ['Zeleň', pick('zelen')], ['Min. výměra pozemku', pick('vymera')]],
-      dalsi, obecne: D.obecne || [], verze: D.verze, pdf: D.pdf, posun: D.pdfPosun || 0,
+      dalsi, obecne: D.obecne || [], schema: D.schema || null, verze: D.verze, pdf: D.pdf, posun: D.pdfPosun || 0, stahne: !!D.pdfStahne,
       kod: typ, nazev: T.nazev || null, vyuziti: T.vyuziti || null, smi: T.smi || null };
   }
   // Olomouc: hodnoty z tabulky ploch (atributy služby města), výklad a strany z textové části
@@ -2102,22 +2147,18 @@
   function regSec(sel) {
     const G = regulativy(sel);
     if (!G) return '';
-    const page = (p, posun) => {
-      if (!p) return '';
-      const n = parseInt(String(p), 10);
-      return G.pdf && isFinite(n) ? ` <a class="pg" href="${esc(G.pdf)}#page=${n + posun}" target="_blank" rel="noopener">s. ${esc(p)}</a>` : ` <span class="pg">s. ${esc(p)}</span>`;
-    };
-    const val = x => (x ? `${esc(x[0])}${page(x[1], G.posun)}` : '<span class="muted">neurčuje</span>');
+    const val = x => (x ? `${esc(x[0])}${pgLink(G, x[1])}` : '<span class="muted">neurčuje</span>');
     const rows = G.rows.map(([k, x]) => `<dt>${k}</dt><dd>${val(x)}</dd>`).join('')
-      + (G.dalsi.length ? `<dt>Další podmínky</dt><dd><ul class="reg-dalsi">${G.dalsi.map(([t, p]) => `<li>${esc(t)}${page(p, G.posun)}</li>`).join('')}</ul></dd>` : '');
+      + (G.dalsi.length ? `<dt>Další podmínky</dt><dd><ul class="reg-dalsi">${G.dalsi.map(([t, p]) => `<li>${esc(t)}${pgLink(G, p)}</li>`).join('')}</ul></dd>` : '');
     return `<section class="sec reg"><h3>Regulativy</h3>`
       + (G.plocha ? `<p class="reg-plocha">Plocha ${esc(G.plocha)}</p>` : '')
       + (G.rucne ? `<p class="note">Typ plochy jste vybrali podle výkresu, data plánu ho nepotvrzují.</p>` : '')
       + (G.porizuje ? zmenaNote(G.porizuje, sel) : '')
       + `<dl class="kv reg">${rows}</dl>`
-      + (G.obecne.length ? `<details class="reg-obecne"><summary>Obecné podmínky v celé obci</summary><ul class="reg-dalsi">${G.obecne.map(([t, p]) => `<li>${esc(t)}${page(p, G.posun)}</li>`).join('')}</ul></details>` : '')
+      + (G.schema && G.rows.some(([, x]) => x) ? `<p class="note">${esc(G.schema[0])}: <a href="${esc(G.schema[2])}" target="_blank" rel="noopener">${esc(G.schema[1])}</a>.</p>` : '')      // lokality, podle kterých se hodnoty liší (Hronov)
+      + (G.obecne.length ? `<details class="reg-obecne"><summary>Obecné podmínky v celé obci</summary><ul class="reg-dalsi">${G.obecne.map(([t, p]) => `<li>${esc(t)}${pgLink(G, p)}</li>`).join('')}</ul></details>` : '')
       + (G.tabulka ? `<p class="note">${esc(G.tabulka[0])}${G.pdf ? ` <a href="${esc(G.pdf)}#page=${G.tabulka[1]}" target="_blank" rel="noopener">Otevřít</a>` : ''}</p>` : '')
-      + `<p class="note">${esc(G.verze)}.${G.nostrana ? ' Text podmínek plochy je z dat Kraje Vysočina, stranu textové části kraj neuvádí. Obecná pravidla pro celou obec v něm nejsou, „neurčuje“ se proto týká jen podmínek této plochy.' : ''}${G.pdf ? ` <a href="${esc(G.pdf)}" target="_blank" rel="noopener">Textová část (PDF)</a>` : ''}</p>`
+      + `<p class="note">${esc(G.verze)}.${G.nostrana ? ' Text podmínek plochy je z dat Kraje Vysočina, stranu textové části kraj neuvádí. Obecná pravidla pro celou obec v něm nejsou, „neurčuje“ se proto týká jen podmínek této plochy.' : ''}${G.pdf ? ` <a href="${esc(G.pdf)}" target="_blank" rel="noopener">Textová část (PDF)</a>` : ''}${G.stahne ? ' Server města PDF neotevře, jen ho stáhne. Údaje v něm najdete podle čísel stran.' : ''}</p>`
       + `<p class="note">Závazné je znění územního plánu, tady je jen výtah z něj.</p></section>`;
   }
   // bez regulativů: jen odkaz na textovou část (PDF z dat kraje nebo města, jinak dokumenty obce v NGÚP)
@@ -2127,11 +2168,11 @@
     const t = d.text || updTextUrl(sel.upd), u = t || ngupDocsUrl(R);
     return ` <a href="${esc(u)}" target="_blank" rel="noopener">${t ? 'Textová část (PDF)' : 'Textová část v dokumentech obce'}</a>`;
   }
-  // odkaz na stranu textové části (G z regulativy())
+  // odkaz na stranu textové části (G z regulativy()); server, který PDF jen stahuje (pdfStahne), na stranu neskočí, tam je jen číslo
   const pgLink = (G, p) => {
     if (!p) return '';
     const n = parseInt(String(p), 10);
-    return G.pdf && isFinite(n) ? ` <a class="pg" href="${esc(G.pdf)}#page=${n + (G.posun || 0)}" target="_blank" rel="noopener">s. ${esc(p)}</a>` : ` <span class="pg">s. ${esc(p)}</span>`;
+    return G.pdf && !G.stahne && isFinite(n) ? ` <a class="pg" href="${esc(G.pdf)}#page=${n + (G.posun || 0)}" target="_blank" rel="noopener">s. ${esc(p)}</a>` : ` <span class="pg">s. ${esc(p)}</span>`;
   };
   // Hlavní, přípustné, podmíněně přípustné a nepřípustné využití plochy podle textové části (data/regulativy, typy[kód].vyuziti)
   const VYUZITI = [['hlavni', 'Hlavní využití'], ['pripustne', 'Přípustné'], ['podminene', 'Podmíněně přípustné'], ['nepripustne', 'Nepřípustné']];
@@ -2833,19 +2874,46 @@
     return nameCatsMap || new Map();
   }
   function closeResults() { resEl.hidden = true; qEl.setAttribute('aria-expanded', 'false'); qActive = -1; }
+  // Služba vrací i jen podobné názvy (Dobrošovice k Dobrošovu), nejvýš 15, a neví, kam se mapa dívá. Pořadí proto určí appka:
+  // nejdřív celá hledaná slova, z nich místa z okresu a ulice z obce uprostřed mapy, pak pořadí služby.
+  const slova = s => s.toLowerCase().split(/[^\p{L}\p{N}/.]+/u).filter(Boolean);
+  function poradi(t, text, q, tady) {
+    const nazev = slova(text.replace(/ \([^)]*\)$/, '')), bez = nazev.map(fold), hledane = slova(q);
+    const shoda = hledane.every(w => nazev.includes(w)) ? 0 : hledane.every(w => bez.includes(fold(w))) ? 2 : 4;      // 2 = shoda bez háčků
+    return shoda + (tady && text.endsWith(t === 4 || t === 1 ? ' ' + tady.obec : `(${tady.okres})`) ? 0 : 1);
+  }
+  let stredKey = '', stredP = null;
+  function obecVeStredu() {
+    const c = map.getView().getCenter(), key = c && map.getView().getZoom() >= 10 ? c.map(n => Math.round(n / 1000)).join() : '';
+    if (!key) return Promise.resolve(null);
+    if (key !== stredKey) {
+      stredKey = key;
+      stredP = fetchJSON(CFG.ruian + 'identify?' + pointQuery(c, 60, '&tolerance=0&returnFieldName=true&layers=all:12,15'), 5000).then(processRuian)
+        .then(R => (R.obec && R.okres ? { obec: R.obec.nazev, okres: R.okres.nazev } : null)).catch(() => { stredKey = ''; return null; });
+    }
+    return stredP;
+  }
   async function runSuggest() {
     const q = qEl.value.trim();
     $('#qClear').hidden = !q;
     if (q.length < 2) { closeResults(); return; }
     const seq = ++qSeq;
     const digits = /\d/.test(q);
+    const tady = await Promise.race([obecVeStredu(), new Promise(r => setTimeout(r, 1200, null))]);
+    if (seq !== qSeq) return;
+    // ulice a adresy se hledají i s názvem obce uprostřed mapy, mezi stejnými ulicemi z celé republiky by se jinak ztratily
+    const mistne = tady && !slova(tady.obec).every(w => slova(q).map(fold).includes(fold(w))) ? `${q} ${tady.obec}` : '';
+    const navrhy = (t, text) => fetchJSON(`${CFG.geocode}tables/${t}/suggest?f=json&maxSuggestions=15&text=${encodeURIComponent(text)}`, 9000).then(d => d.suggestions || [], () => []);
     const tables = digits
       ? [[1, 'Adresy', 5], [0, 'Parcely', 5], [12, 'Obce', 3], [4, 'Ulice', 3]]
       : [[12, 'Obce', 5], [11, 'Části obcí', 3], [7, 'Katastrální území', 3], [4, 'Ulice', 4], [1, 'Adresy', 3]];
-    const groups = await Promise.all(tables.map(([t, label, n]) =>
-      fetchJSON(`${CFG.geocode}tables/${t}/suggest?f=json&maxSuggestions=${n}&text=${encodeURIComponent(q)}`, 9000)
-        .then(d => ({ t, label, items: d.suggestions || [] }), () => ({ t, label, items: [] }))));
+    const groups = await Promise.all(tables.map(async ([t, label, n]) => {
+      const [tu, vse] = await Promise.all([mistne && (t === 4 || t === 1) ? navrhy(t, mistne) : [], navrhy(t, q)]);
+      const items = tu.concat(vse.filter(s => !tu.some(x => x.text === s.text))).map(s => ({ ...s, p: poradi(t, s.text, q, tady) }));
+      return { t, label, items: items.sort((a, b) => a.p - b.p).slice(0, n) };
+    }));
     if (seq !== qSeq) return;
+    groups.sort((a, b) => (a.items.length ? a.items[0].p : 9) - (b.items.length ? b.items[0].p : 9));      // Enter bere první výsledek
     qItems = []; let html = '';
     groups.forEach(g => {
       if (!g.items.length) return;
@@ -2867,7 +2935,7 @@
     resEl.hidden = false; qEl.setAttribute('aria-expanded', 'true'); qActive = -1;
   }
   qEl.addEventListener('input', debounce(runSuggest, 220));
-  qEl.addEventListener('focus', () => { if (qEl.value.trim().length >= 2 && resEl.innerHTML) { resEl.hidden = false; } });
+  qEl.addEventListener('focus', () => { obecVeStredu(); if (qEl.value.trim().length >= 2 && resEl.innerHTML) { resEl.hidden = false; } });
   qEl.addEventListener('keydown', e => {
     const btns = [...resEl.querySelectorAll('button[data-i]')];
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {

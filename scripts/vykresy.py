@@ -9,14 +9,16 @@ Postup pro každou obec z data/vykresy_zdroje.json:
  4. zpřesnění proti katastrální mapě ČÚZK: v oknech po celé obci fázová korelace tenkých čar výkresu a čar katastru,
     z posunů afinní transformace, zbytkové odchylky = přesnost,
  5. když je přesnost do 5 m (MAX_CHYBA) a výkres pokrývá skoro celé území obce, dlaždice Web Mercator z12–z16
-    ve WebP oříznuté hranicí obce do data/vykresy/<kód obce>/{z}/{x}/{y}.webp, jinak obec vynechá.
+    ve WebP oříznuté hranicí obce do data/vykresy/<kód obce>/{z}/{x}/{y}.webp, jinak obec vynechá. S polem "zoom": 17
+    ve zdrojích přidá i z17 z dvakrát jemnějšího rastru (drobné zkratky ploch jsou pak čitelné, dlaždic je asi čtyřikrát víc).
     Výkresy v měřítku 1:10 000 se pro zpřesnění a dlaždice rastrují jemněji (až 200 dpi). PDF může být i v ZIPu.
 Výsledek a přesnost zapíše do data/vykresy.json. build.py dlaždice zkopíruje do dist a přidá zdroj do mapy.
 
-Spuštění: python scripts/vykresy.py [--obec 579891] [--limit-mb 100]
+Spuštění: python scripts/vykresy.py [--obec 579891] [--limit-mb 500]
 Potřebuje: pymupdf, numpy, opencv-python-headless, pillow, pyproj.
 """
-import argparse, io, json, math, os, re, shutil, sys, tempfile, time, urllib.parse, urllib.request, zipfile, zlib
+import argparse, functools, io, json, math, os, re, shutil, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, zipfile, zlib
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import cv2
@@ -34,15 +36,25 @@ T_MERC_JTSK = Transformer.from_crs('EPSG:3857', KROVAK, always_xy=True)
 T_JTSK_MERC = Transformer.from_crs(KROVAK, 'EPSG:3857', always_xy=True)
 DPI = 100
 MAX_CHYBA = 5.0          # m, větší odchylka proti katastru = výkres do mapy nedáme
-ZOOMS = range(12, 17)
+ZOOM_OD, ZOOM_DO = 12, 16   # největší zoom jde u obce zvednout polem "zoom" ve zdrojích
+WEBP = {'quality': 65, 'method': 4}   # kvalita 65: o desetinu menší a zkratky ploch dál čitelné (method 6 ušetří jen 1 %, je pomalá)
+MIN_POKRYTI_DLAZDICE = 0.002          # dlaždice, kam obec zasahuje jen tenkým proužkem, se neukládá
 R = 20037508.342789244
 Image.MAX_IMAGE_PIXELS = None
 
 
 def get(url, raw=False, timeout=120):
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (vykresy; Jednotny uzemni plan)'})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        b = r.read()
+    for i in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                b = r.read()
+            break
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+            # výpadek sítě nebo serveru zkusit znovu, chybějící soubor (4xx) ne
+            if i == 2 or (isinstance(e, urllib.error.HTTPError) and e.code < 500):
+                raise
+            time.sleep(10 * (i + 1))
     return b if raw else json.loads(b.decode('utf-8'))
 
 
@@ -62,12 +74,12 @@ def stahni(z, kod):
     return f
 
 
-def rastr(pdf, page_no=0, dpi=DPI):
+def rastr(pdf, page_no=0, dpi=DPI, strop=120e6):
     """Vrátí (RGB pole, metrů papíru na pixel). Velké rastry v PDF dekóduje proudově a rovnou zmenšuje."""
     doc = fitz.open(pdf)
     p = doc[page_no]
     # obří list (sken uložený jako stránka v pixelech): rastr nejvýš kolem 120 Mpx, ať se vejde do paměti
-    dpi = min(dpi, math.sqrt(120e6 / (p.rect.width / 72 * p.rect.height / 72)))
+    dpi = min(dpi, math.sqrt(strop / (p.rect.width / 72 * p.rect.height / 72)))
     try:
         pix = p.get_pixmap(matrix=fitz.Matrix(dpi / 72, dpi / 72), alpha=False)
         a = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, pix.n)[..., :3].copy()
@@ -193,6 +205,21 @@ def hrube(img, m_papir, poly, otoceni=None, meritko=None):
             r = zkus(best[1], rot)
             if r and r[0] > best[0]:
                 best = r
+    if otoceni is not None or best[2] != 0:
+        # měřítko a otočení doladit střídavě: mřížka po 10 % a 2° umí správnou dvojici minout
+        # (Hronov: list natočený k severu a mírně zmenšený)
+        for _ in range(4):
+            prev = best
+            for k in np.arange(0.97, 1.0301, 0.005):
+                r = zkus(best[1] * k, best[2])
+                if r and r[0] > best[0]:
+                    best = r
+            for d in np.arange(-3, 3.01, 0.5):
+                r = zkus(best[1], float(best[2] + d))
+                if r and r[0] > best[0]:
+                    best = r
+            if best is prev:
+                break
     iou, mer, rot, ix, iy, off, sc = best
     # afinní transformace pixel plného rastru (u, v) -> S-JTSK (x, y)
     c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
@@ -246,6 +273,7 @@ def geopdf(pdf, page_no, m_papir):
 # ---------------------------------------------------------------------------
 # 4: zpřesnění proti katastrální mapě
 # ---------------------------------------------------------------------------
+@functools.lru_cache(maxsize=256)                    # stejná okna čte každý krok zpřesnění i kontrolní měření
 def km_okno(x0, y0, x1, y1, n):
     u = (f'{KM}?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=KN&STYLES=&CRS=EPSG:5514&BBOX={x0},{y0},{x1},{y1}'
          f'&WIDTH={n}&HEIGHT={n}&FORMAT=image/png&TRANSPARENT=TRUE')
@@ -271,25 +299,31 @@ def posuny(img, Aff, poly, px_m):
     # katastr ČÚZK kreslí jen do měřítka kolem 1:5 000, okno proto nejvýš 1,3 m na pixel (hrubší výkres se zvětší)
     half = n * min(px_m, 1.3) / 2
     nx = max(2, min(6, int((x1 - x0) / (4 * half)) + 2)); ny = max(2, min(5, int((y1 - y0) / (4 * half)) + 2))
+    while True:
+        stredy = [(x0 + fx * (x1 - x0), y0 + fy * (y1 - y0)) for fx in np.linspace(0.1, 0.9, nx) for fy in np.linspace(0.12, 0.88, ny)]
+        stredy = [(float(cx), float(cy)) for cx, cy in stredy if uvnitr(poly, cx, cy)]
+        if len(stredy) >= 8 or nx >= 7:
+            break
+        nx += 1; ny += 1                             # malé nebo úzké území: hustší síť, ať je oken dost
+
+    def okno(c):
+        try:
+            return km_okno(c[0] - half, c[1] - half, c[0] + half, c[1] + half, n)
+        except Exception:
+            return None
+    with ThreadPoolExecutor(4) as ex:                # server ČÚZK odpovídá pomalu, okna se proto stahují po čtyřech
+        okna = list(ex.map(okno, stredy))
     out = []
-    for fx in np.linspace(0.1, 0.9, nx):
-        for fy in np.linspace(0.12, 0.88, ny):
-            cx, cy = x0 + fx * (x1 - x0), y0 + fy * (y1 - y0)
-            if not uvnitr(poly, cx, cy):
-                continue
-            g = (np.arange(n) + 0.5) * (2 * half / n)
-            XX, YY = np.meshgrid(cx - half + g, cy + half - g)
-            U = (Ainv[0, 0] * XX + Ainv[0, 1] * YY + Ainv[0, 2]).astype(np.float32)
-            V = (Ainv[1, 0] * XX + Ainv[1, 1] * YY + Ainv[1, 2]).astype(np.float32)
-            L = cary(cv2.remap(img, U, V, cv2.INTER_LINEAR, borderValue=(255, 255, 255)))
-            try:
-                K = km_okno(cx - half, cy - half, cx + half, cy + half, n)
-            except Exception:
-                continue
-            if K.mean() < 0.004:
-                continue
-            (dx, dy), resp = cv2.phaseCorrelate(K, L, cv2.createHanningWindow((n, n), cv2.CV_32F))
-            out.append((cx, cy, dx * 2 * half / n, -dy * 2 * half / n, resp))
+    for (cx, cy), K in zip(stredy, okna):
+        if K is None or K.mean() < 0.004:
+            continue
+        g = (np.arange(n) + 0.5) * (2 * half / n)
+        XX, YY = np.meshgrid(cx - half + g, cy + half - g)
+        U = (Ainv[0, 0] * XX + Ainv[0, 1] * YY + Ainv[0, 2]).astype(np.float32)
+        V = (Ainv[1, 0] * XX + Ainv[1, 1] * YY + Ainv[1, 2]).astype(np.float32)
+        L = cary(cv2.remap(img, U, V, cv2.INTER_LINEAR, borderValue=(255, 255, 255)))
+        (dx, dy), resp = cv2.phaseCorrelate(K, L, cv2.createHanningWindow((n, n), cv2.CV_32F))
+        out.append((cx, cy, dx * 2 * half / n, -dy * 2 * half / n, resp))
     return out
 
 
@@ -345,7 +379,7 @@ def pokryti(img, Aff, poly, F=4):
 # ---------------------------------------------------------------------------
 # 5: dlaždice Web Mercator ve WebP, oříznuté hranicí obce
 # ---------------------------------------------------------------------------
-def dlazdice(img, Aff, poly, kod, out_dir):
+def dlazdice(img, Aff, poly, out_dir, zoom_do=ZOOM_DO):
     Ainv = np.linalg.inv(np.vstack([Aff, [0, 0, 1]]))[:2]
     px_m = math.hypot(Aff[0, 0], Aff[1, 0])
     # pyramida: pro hrubší zoomy předem zmenšený obraz, ať při vzorkování nevzniká moaré
@@ -357,7 +391,7 @@ def dlazdice(img, Aff, poly, kod, out_dir):
     mx0, my0, mx1, my1 = allm[:, 0].min(), allm[:, 1].min(), allm[:, 0].max(), allm[:, 1].max()
     n_t, size = 0, 0
     lat = math.degrees(math.atan(math.sinh((my0 + my1) / 2 / 6378137)))
-    for z in ZOOMS:
+    for z in range(ZOOM_OD, zoom_do + 1):
         span = 2 * R / 2 ** z
         ground = span / 256 * math.cos(math.radians(lat))
         L = max(0, min(len(pyr) - 1, int(math.floor(math.log2(max(1.0, ground / px_m))))))
@@ -378,7 +412,7 @@ def dlazdice(img, Aff, poly, kod, out_dir):
                     cv2.fillPoly(a, [np.stack([(q[:, 0] - bx) / span * 256, (by - q[:, 1]) / span * 256], 1).round().astype(np.int32)], 255)
                 inside = (U >= 0) & (V >= 0) & (U < src.shape[1] - 1) & (V < src.shape[0] - 1)
                 a[~inside] = 0
-                if not a.any():
+                if (a > 0).mean() < MIN_POKRYTI_DLAZDICE:
                     continue
                 rgb = cv2.remap(src, U, V, cv2.INTER_LINEAR, borderValue=(255, 255, 255))
                 d = os.path.join(out_dir, str(z), str(tx)); os.makedirs(d, exist_ok=True)
@@ -386,9 +420,34 @@ def dlazdice(img, Aff, poly, kod, out_dir):
                 tile = Image.fromarray(np.dstack([rgb, a]))
                 if os.path.exists(fn):           # dlaždici už začal list sousední části obce
                     tile = Image.alpha_composite(Image.open(fn).convert('RGBA'), tile)
-                tile.save(fn, 'WEBP', quality=72, method=4)
+                tile.save(fn, 'WEBP', **WEBP)
                 n_t += 1; size += os.path.getsize(fn)
     return n_t, size, [mx0, my0, mx1, my1]
+
+
+def vyrizni(img, src):
+    """Jen mapové pole listu (`vyrez` = [x0, y0, x1, y1] v podílech stránky), když se legenda nebo razítko dotýká mapy.
+    `zakryj` = obdélníky ve stejných podílech, které se vybílí (legenda zasahuje do obdélníku mapy, Hronov)."""
+    h, w = img.shape[:2]
+    if src.get('zakryj'):
+        img = img.copy()
+        for x0, y0, x1, y1 in src['zakryj']:
+            img[int(y0 * h):int(y1 * h), int(x0 * w):int(x1 * w)] = 255
+    v = src.get('vyrez')
+    if not v:
+        return img
+    return np.ascontiguousarray(img[int(v[1] * h):int(v[3] * h), int(v[0] * w):int(v[2] * w)])
+
+
+def jemneji(src, cache, v, krat):
+    """Rastr téhož listu `krat` jemnější než ten, na kterém běželo vlícování, a transformace přepočítaná na jeho pixely."""
+    img, m = rastr(stahni(src, cache), src.get('strana', 0), 0.0254 / v['m_papir'] * krat, 240e6)
+    h, w = img.shape[:2]
+    k, vx = m / v['m_papir'], src.get('vyrez') or [0, 0]
+    # výřez začíná na celém pixelu a transformace počítá se středy pixelů, posun proto není jen v poměru rastrů
+    posun = [(int(o * n) + 0.5) * k - 0.5 - p for o, n, p in zip(vx, (w, h), v['pocatek'])]
+    Aff = np.c_[v['Aff'][:, :2] * k, v['Aff'][:, 2] + v['Aff'][:, :2] @ np.array(posun)]
+    return vyrizni(img, src), Aff
 
 
 def vlicuj(src, cache, poly):
@@ -396,9 +455,14 @@ def vlicuj(src, cache, poly):
     pdf = stahni(src, cache)
     strana = src.get('strana', 0)
     img, m_papir = rastr(pdf, strana)
+    H0, W0 = img.shape[:2]
+    img = vyrizni(img, src)
     Aff, iou, mer, rot = hrube(img, m_papir, poly, src.get('otoceni'), src.get('meritko'))
     print(f'   hrubě: IoU {iou:.3f}, měřítko 1:{mer:.0f}, otočení {rot}°', flush=True)
     geo = geopdf(pdf, strana, m_papir) if iou < 0.9 else None
+    if geo is not None and src.get('vyrez'):
+        # GeoPDF počítá s celou stránkou, výřez posouvá počátek pixelů
+        geo[:, 2] += geo[:, :2] @ np.array([int(src['vyrez'][0] * W0), int(src['vyrez'][1] * H0)], float)
     if geo is not None:
         # hrubé přiložení na hranici nesedí, výkres má ale vlastní georeferenci (GeoPDF)
         Aff = geo
@@ -409,7 +473,10 @@ def vlicuj(src, cache, poly):
         # výkres v drobném měřítku (1:10 000): jemnější rastr, ať čáry pro katastr i dlaždice z16 mají kolem 1,3 m na pixel
         # (velikost rastru hlídá strop v rastr())
         img, m_hi = rastr(pdf, strana, DPI * min(4.0, mer / 5000))
+        H0, W0 = img.shape[:2]
+        img = vyrizni(img, src)
         Aff[:, :2] *= m_hi / m_papir
+        m_papir = m_hi
         print(f'   jemnější rastr {img.shape[1]} × {img.shape[0]} px', flush=True)
     px_m = math.hypot(Aff[0, 0], Aff[1, 0])
     Aff, res, n_ok, hist, n_out = zpresni(img, Aff, poly, px_m)
@@ -422,13 +489,57 @@ def vlicuj(src, cache, poly):
     kryti = pokryti(img, Aff, poly)
     print(f'   výkres pokrývá {kryti:.1%} území', flush=True)
     ok = mx <= MAX_CHYBA and len(res) >= 4 and n_out <= 0.2 * (len(res) + n_out) and (iou >= 0.85 or kryti >= 0.97)
-    return {'img': img, 'Aff': Aff, 'poly': poly, 'iou': iou, 'mer': mer, 'rot': rot, 'res': res, 'n_out': n_out, 'kryti': kryti, 'ok': ok}
+    vx = src.get('vyrez') or [0, 0]
+    return {'img': img, 'Aff': Aff, 'poly': poly, 'iou': iou, 'mer': mer, 'rot': rot, 'res': res, 'n_out': n_out, 'kryti': kryti, 'ok': ok,
+            'm_papir': m_papir, 'pocatek': (int(vx[0] * W0), int(vx[1] * H0))}
+
+
+def meritka_z_textu(pdf, strana=0):
+    """Měřítka napsaná na listu (1 : 5 000), nejčastější první."""
+    try:
+        t = fitz.open(pdf)[strana].get_text()
+    except Exception:
+        return []
+    m = [int(re.sub(r'\D', '', x)) for x in re.findall(r'1\s?:\s?(\d{1,2}[ .\u00a0]?\d{3})(?!\d)', t)]
+    m = [x for x in m if 1000 <= x <= 25000]
+    return sorted(set(m), key=lambda x: -m.count(x))
+
+
+def vlicuj_pokusy(src, cache, poly):
+    """Vlícování; když nevyjde a měřítko není zadané, ještě s měřítkem napsaným na listu, případně 1:5 000 a 1:10 000
+    (maska výkresu s legendou nebo okolím obce umí hrubé hledání měřítka svést)."""
+    try:
+        v, err = vlicuj(src, cache, poly), None
+    except RuntimeError as e:
+        v, err = None, e
+    if (v and v['ok']) or src.get('meritko'):
+        if v is None:
+            raise err
+        return v
+    zkusit = meritka_z_textu(stahni(src, cache), src.get('strana', 0))[:2]
+    zkusit += [m for m in (5000, 10000) if m not in zkusit]
+    for m in zkusit[:3]:
+        if v and abs(v['mer'] / m - 1) < 0.03:
+            continue                                 # tohle měřítko už první pokus našel
+        print(f'   znovu s měřítkem 1:{m}', flush=True)
+        try:
+            w = vlicuj(dict(src, meritko=m), cache, poly)
+        except RuntimeError as e:
+            print(f'   {e}', flush=True)
+            continue
+        if w['ok']:
+            return w
+        if v is None or max(w['res']) < max(v['res']):
+            v = w
+    if v is None:
+        raise err
+    return v
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--obec', type=int, action='append')
-    ap.add_argument('--limit-mb', type=float, default=100)
+    ap.add_argument('--limit-mb', type=float, default=500)
     args = ap.parse_args()
     zdroje = json.load(open(os.path.join(ROOT, 'data', 'vykresy_zdroje.json'), encoding='utf-8'))
     meta_f = os.path.join(ROOT, 'data', 'vykresy.json')
@@ -447,17 +558,21 @@ def main():
             if os.path.exists(out_dir):
                 shutil.rmtree(out_dir)
             # obec s výkresem rozděleným do víc PDF (casti): každý list se vlícuje na svá katastrální území
-            casti = z.get('casti') or [z]
+            casti, zoom_do = z.get('casti') or [z], z.get('zoom', ZOOM_DO)
             vys, ext = [], None
             for i, c in enumerate(casti):
                 if len(casti) > 1:
                     print(f'   list: {c.get("nazev", i + 1)}', flush=True)
                 poly = ku_polygon(c['ku']) if c.get('ku') else obec_polygon(kod)
-                v = vlicuj(c, kod if len(casti) == 1 else f'{kod}_{i}', poly)
+                cache = kod if len(casti) == 1 else f'{kod}_{i}'
+                v = vlicuj_pokusy(c, cache, poly)
                 vys.append(v)
                 if not v['ok']:
                     break
-                _, _, e = dlazdice(v.pop('img'), v['Aff'], v['poly'], kod, out_dir)
+                img, Aff = v.pop('img'), v['Aff']
+                if zoom_do > ZOOM_DO:
+                    img, Aff = jemneji(c, cache, v, 2 ** (zoom_do - ZOOM_DO))
+                _, _, e = dlazdice(img, Aff, v['poly'], out_dir, zoom_do)
                 ext = e if ext is None else [min(ext[0], e[0]), min(ext[1], e[1]), max(ext[2], e[2]), max(ext[3], e[3])]
             ok = len(vys) == len(casti) and all(v['ok'] for v in vys)
             res = [r for v in vys for r in v['res']]
@@ -474,7 +589,7 @@ def main():
             if ok:
                 files = [os.path.join(r, f) for r, _, fs in os.walk(out_dir) for f in fs]
                 size = sum(os.path.getsize(f) for f in files)
-                rec.update({'dlazdic': len(files), 'kb': round(size / 1024), 'extent3857': [round(x) for x in ext], 'zoom': [min(ZOOMS), max(ZOOMS)]})
+                rec.update({'dlazdic': len(files), 'kb': round(size / 1024), 'extent3857': [round(x) for x in ext], 'zoom': [ZOOM_OD, zoom_do]})
                 print(f'   dlaždice: {len(files)}, {size / 1048576:.1f} MB, {time.time() - t:.0f} s', flush=True)
             else:
                 if os.path.exists(out_dir):

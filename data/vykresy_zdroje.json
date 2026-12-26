@@ -329,41 +329,264 @@
   "nazev": "Červený Kostelec",
   "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/10_4312216534.pdf",
   "verze": "Územní plán Červený Kostelec, úplné znění po změně č. 1 (účinné od 30. 12. 2024)",
-  "web": "https://www.mestonachod.cz/urad/vystavba/up-obci/"
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=10",
+  "zoom": 17
  },
  {
   "obec": 574082,
   "nazev": "Hronov",
-  "pdf": "https://admin-storage.munipolis.com/632/custom_pages/9942d2d1-06c1-46d2-8fc8-c1267099f1f6.pdf",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/17_604910230.pdf",
   "verze": "Územní plán Hronov, nový plán účinný od 2. 10. 2026",
-  "web": "https://www.mestohronov.cz/"
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=17",
+  "casti": [
+   {
+    "nazev": "hlavní území",
+    "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/17_604910230.pdf",
+    "ku": [
+     648370,
+     648396,
+     648400,
+     648418,
+     648434
+    ],
+    "zakryj": [
+     [
+      0.835,
+      0,
+      1,
+      0.5
+     ],
+     [
+      0.86,
+      0.5,
+      1,
+      0.803
+     ],
+     [
+      0.945,
+      0.8,
+      1,
+      0.9
+     ],
+     [
+      0.74,
+      0.9,
+      1,
+      1
+     ],
+     [
+      0.45,
+      0,
+      1,
+      0.075
+     ],
+     [
+      0.69,
+      0.07,
+      0.78,
+      0.18
+     ],
+     [
+      0,
+      0.68,
+      0.16,
+      1
+     ]
+    ]
+   },
+   {
+    "nazev": "Malá Čermná (výřez v rohu listu)",
+    "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/17_604910230.pdf",
+    "ku": [
+     648451
+    ],
+    "vyrez": [
+     0,
+     0.7,
+     0.15,
+     0.99
+    ]
+   }
+  ],
+  "zoom": 17
  },
  {
   "obec": 579777,
   "nazev": "Úpice",
   "pdf": "https://upd.trutnov.cz/storage/app/uploads/public/692/41c/dfd/69241cdfdaca8916298899.pdf",
   "verze": "Územní plán Úpice, úplné znění po změnách č. 1 a 2 (účinné od 3. 10. 2025)",
-  "web": "https://upd.trutnov.cz/"
+  "web": "https://upd.trutnov.cz/",
+  "zoom": 17
  },
  {
   "obec": 573990,
   "nazev": "Česká Skalice",
   "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/13_351517155.pdf",
-  "verze": "Územní plán Česká Skalice, úplné znění po změnách č. 1 a 3",
-  "web": "https://www.mestonachod.cz/urad/vystavba/up-obci/"
+  "verze": "Územní plán Česká Skalice, úplné znění po změnách č. 1 a 3 (účinné od 17. 2. 2025)",
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=13",
+  "zoom": 17
  },
  {
   "obec": 574341,
   "nazev": "Police nad Metují",
   "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/24_7534132657.pdf",
-  "verze": "Územní plán Police nad Metují, úplné znění po změnách č. 1 až 5",
-  "web": "https://www.mestonachod.cz/urad/vystavba/up-obci/"
+  "verze": "Územní plán Police nad Metují, úplné znění po změnách č. 1 až 5 (účinné od 16. 10. 2025)",
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=24",
+  "zoom": 17
  },
  {
   "obec": 547646,
   "nazev": "Velké Poříčí",
   "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/32_839214260.pdf",
   "verze": "Územní plán Velké Poříčí, úplné znění po změnách č. 1 až 6 (účinné od 29. 12. 2025)",
-  "web": "https://www.mestonachod.cz/urad/vystavba/up-obci/"
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=32",
+  "zoom": 17
+ },
+ {
+  "obec": 574546,
+  "nazev": "Kramolna",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/18_92622171758.pdf",
+  "verze": "Územní plán Kramolna, úplné znění po změnách č. 1 a 2 (účinné od 11. 6. 2026)",
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=18",
+  "zoom": 17
+ },
+ {
+  "obec": 574643,
+  "nazev": "Vysokov",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/35_1012112819.pdf",
+  "verze": "Územní plán Vysokov, úplné znění po změně č. 1 (účinné od 3. 7. 2026)",
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=35",
+  "zoom": 17
+ },
+ {
+  "obec": 574023,
+  "nazev": "Dolní Radechová",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/14_77623112652.pdf",
+  "verze": "Územní plán Dolní Radechová, úplné znění po změnách č. 1 až 3 (účinné od 6. 5. 2026)",
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=14",
+  "zoom": 17
+ },
+ {
+  "obec": 574694,
+  "nazev": "Žďárky",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/38_46416141435.pdf",
+  "verze": "Územní plán Žďárky, úplné znění po změně č. 1 (účinné od 15. 8. 2025)",
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=38",
+  "zoom": 17
+ },
+ {
+  "obec": 574287,
+  "nazev": "Nový Hrádek",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/23_1931014558.pdf",
+  "verze": "Územní plán Nový Hrádek, úplné znění po změně č. 1 (účinné od 22. 11. 2024)",
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=23",
+  "zoom": 17
+ },
+ {
+  "obec": 574074,
+  "nazev": "Hořičky",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/16_43322134516.pdf",
+  "verze": "Územní plán Hořičky, úplné znění po změnách č. 1 a 2 (účinné od 28. 3. 2025)",
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=16",
+  "zoom": 17
+ },
+ {
+  "obec": 574180,
+  "nazev": "Lhota pod Hořičkami",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/20_52127133430.pdf",
+  "verze": "Územní plán Lhota pod Hořičkami, nový plán účinný od 16. 7. 2026",
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=20",
+  "zoom": 17
+ },
+ {
+  "obec": 574686,
+  "nazev": "Žďár nad Metují",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/37_6601416449.pdf",
+  "verze": "Územní plán Žďár nad Metují, právní stav po změně č. 1 (účinné od 15. 10. 2013)",
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=37",
+  "zoom": 17
+ },
+ {
+  "obec": 547751,
+  "nazev": "Bukovice",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/8_43621121310.pdf",
+  "verze": "Územní plán Bukovice, úplné znění po změnách č. 1 a 2 (účinné od 6. 5. 2026)",
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=8",
+  "zoom": 17
+ },
+ {
+  "obec": 574708,
+  "nazev": "Žernov",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/39_193163758.pdf",
+  "verze": "Územní plán Žernov, úplné znění po změnách č. 1 až 4 (účinné od 14. 5. 2026)",
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=39",
+  "zoom": 17
+ },
+ {
+  "obec": 530786,
+  "nazev": "Říkov",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/25_86729122.pdf",
+  "verze": "Územní plán Říkov, nový plán účinný od 24. 10. 2026",
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=25",
+  "zoom": 17
+ },
+ {
+  "obec": 547565,
+  "nazev": "Vestec",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/33_9561155752.pdf",
+  "verze": "Územní plán Vestec, nový plán účinný od 27. 2. 2026",
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=33",
+  "zoom": 17
+ },
+ {
+  "obec": 574350,
+  "nazev": "Provodov-Šonov",
+  "pdf": "https://www.novemestonm.cz/modules/file_storage/download.php?file=22c23621%7C3709",
+  "verze": "Územní plán Provodov-Šonov, úplné znění po změnách č. 1 a 2 (účinné od 6. 10. 2026)",
+  "web": "https://www.novemestonm.cz/o-meste/rozvoj-mesta-a-uzemi/uzemni-planovani/uzemni-plany-obci/?page=3",
+  "zoom": 17
+ },
+ {
+  "obec": 573868,
+  "nazev": "Náchod",
+  "pdf": "https://mestonachod.cz/mesto/uzemni-plan/up-uplne-zneni-zmena-c-4/hlavn%C3%AD_vykres.pdf",
+  "verze": "Územní plán Náchod, úplné znění po změně č. 4 (účinné od 15. 5. 2024)",
+  "web": "https://www.mestonachod.cz/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plan/",
+  "zoom": 17,
+  "uvod": "Hlavní výkres jsme vlícovali z PDF města, je ostřejší a načte se rychleji než výkres kraje"
+ },
+ {
+  "obec": 574279,
+  "nazev": "Nové Město nad Metují",
+  "pdf": "https://www.novemestonm.cz/modules/file_storage/download.php?file=793b0cb9%7C3328",
+  "verze": "Územní plán Nové Město nad Metují, úplné znění po změně č. 6 (účinné od 12. 8. 2024)",
+  "web": "https://www.novemestonm.cz/o-meste/rozvoj-mesta-a-uzemi/uzemni-planovani/uzemni-plan-mesta/",
+  "zoom": 17,
+  "uvod": "Hlavní výkres jsme vlícovali z PDF města, je ostřejší a načte se rychleji než výkres kraje"
+ },
+ {
+  "obec": 579637,
+  "nazev": "Rtyně v Podkrkonoší",
+  "pdf": "https://upd.trutnov.cz/storage/app/uploads/public/6aa/b97/448/6aab974488ae3105257669.pdf",
+  "verze": "Územní plán Rtyně v Podkrkonoší, úplné znění po změnách č. 1 a 3 (účinné od 22. 1. 2026)",
+  "web": "https://upd.trutnov.cz/upd/d/rtyne-v-podkrkonosi",
+  "zoom": 17
+ },
+ {
+  "obec": 579513,
+  "nazev": "Malé Svatoňovice",
+  "pdf": "https://upd.trutnov.cz/storage/app/uploads/public/689/c2d/1a3/689c2d1a37d26779040409.pdf",
+  "verze": "Územní plán Malé Svatoňovice, úplné znění po změnách č. 1 až 3 (účinné od 3. 11. 2023)",
+  "web": "https://upd.trutnov.cz/upd/d/male-svatonovice",
+  "poznamka": "Změnu č. 4 zastupitelstvo vydalo 14. 12. 2026, v mapě ještě není, protože datum její účinnosti zatím není zveřejněné.",
+  "zoom": 17
+ },
+ {
+  "obec": 579041,
+  "nazev": "Batňovice",
+  "pdf": "https://upd.trutnov.cz/storage/app/uploads/public/68e/e02/9ec/68ee029ecf5ae578201041.pdf",
+  "verze": "Územní plán Batňovice, úplné znění po změně č. 1 (účinné od 31. 10. 2025)",
+  "web": "https://upd.trutnov.cz/upd/d/batnovice",
+  "zoom": 17
  }
 ]

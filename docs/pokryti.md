@@ -1,4 +1,4 @@
-# Pokrytí obcí (2026-12-14)
+# Pokrytí obcí (2026-12-26)
 
 Vytváří `python scripts/pokryti.py`. Zdroj u každé obce je ověřený dotazem na bod hlavní části obce. Počty obyvatel ČSÚ k 1. 1. 2026.
 
@@ -7,9 +7,9 @@ Vytváří `python scripts/pokryti.py`. Zdroj u každé obce je ověřený dotaz
 | jednotná data NGÚP | 0 | 0 |
 | data města | 30 | 1 563 204 |
 | kraj, typ plochy | 1 231 | 1 526 675 |
-| kraj, jen výkres | 3 206 | 6 074 609 |
-| výkres z PDF | 39 | 353 123 |
-| nic | 1 752 | 1 398 228 |
+| kraj, jen výkres | 3 204 | 6 045 795 |
+| výkres z PDF | 63 | 425 940 |
+| nic | 1 730 | 1 354 225 |
 | **celkem** | **6 258** | **10 915 839** |
 
 ## Po krajích
@@ -23,7 +23,7 @@ Vytváří `python scripts/pokryti.py`. Zdroj u každé obce je ověřený dotaz
 | Karlovarský kraj | 134 | 122 | 12 | 23 696 |
 | Ústecký kraj | 354 | 252 | 102 | 183 600 |
 | Liberecký kraj | 215 | 60 | 155 | 122 507 |
-| Královéhradecký kraj | 448 | 328 | 120 | 120 688 |
+| Královéhradecký kraj | 448 | 350 | 98 | 76 685 |
 | Pardubický kraj | 451 | 440 | 11 | 2 399 |
 | Kraj Vysočina | 704 | 675 | 29 | 4 521 |
 | Jihomoravský kraj | 673 | 254 | 419 | 384 636 |
@@ -132,22 +132,22 @@ Seřazeno podle počtu obyvatel bez dat, u každého ORP největší obce.
 - ORP Jablonec nad Nisou: 10 obcí, 8 844 obyv. Lučany nad Nisou (1 958), Janov nad Nisou (1 488), Rádlo (1 039), Nová Ves nad Nisou (905), Josefův Důl (860), Frýdštejn (853), Maršovice (638), Pulečný (489), Bedřichov (389), Dalešice (225)
 - ORP Tanvald: 6 obcí, 6 972 obyv. Velké Hamry (2 716), Harrachov (1 361), Plavy (1 024), Kořenov (934), Zlatá Olešnice (506), Jiřetín pod Bukovou (431)
 
-### Královéhradecký kraj: 120 obcí, 120 688 obyvatel
+### Královéhradecký kraj: 98 obcí, 76 685 obyvatel
 
-- ORP Náchod: 18 obcí, 32 595 obyv. Červený Kostelec (8 202), Hronov (6 063), Česká Skalice (4 970), Police nad Metují (4 164), Velké Poříčí (2 310), Kramolna (1 059), Nový Hrádek (887), Dolní Radechová (765), Žďár nad Metují (643), Hořičky (585), Žďárky (584), Vysokov (534) a dalších 6
 - ORP Hradec Králové: 21 obcí, 22 860 obyv. Třebechovice pod Orebem (5 907), Chlumec nad Cidlinou (5 606), Nechanice (2 545), Všestary (1 770), Roudnice (792), Dolní Přím (773), Kratonohy (645), Osice (566), Syrovátka (467), Blešno (444), Lodín (433), Běleč nad Orlicí (414) a dalších 9
-- ORP Trutnov: 10 obcí, 17 101 obyv. Úpice (5 379), Žacléř (3 097), Rtyně v Podkrkonoší (2 841), Malé Svatoňovice (1 596), Hajnice (1 071), Havlovice (1 009), Batňovice (787), Janské Lázně (647), Dolní Olešnice (370), Horní Olešnice (304)
 - ORP Jičín: 27 obcí, 14 738 obyv. Lázně Bělohrad (3 701), Sobotka (2 401), Kopidlno (2 135), Jičíněves (661), Holín (624), Slatiny (552), Markvartice (526), Libošovice (522), Konecchlumí (424), Údrnice (332), Samšina (272), Češov (246) a dalších 15
 - ORP Kostelec nad Orlicí: 7 obcí, 9 722 obyv. Kostelec nad Orlicí (6 224), Doudleby nad Orlicí (1 791), Bolehošť (665), Borovnice (404), Zdelov (269), Chleny (201), Svídnice (168)
 - ORP Vrchlabí: 8 obcí, 6 798 obyv. Rudník (1 993), Lánov (1 771), Špindlerův Mlýn (1 089), Černý Důl (674), Čermná (427), Horní Kalná (370), Dolní Dvůr (260), Strážné (214)
+- ORP Trutnov: 6 obcí, 6 498 obyv. Žacléř (3 097), Hajnice (1 071), Havlovice (1 009), Janské Lázně (647), Dolní Olešnice (370), Horní Olešnice (304)
 - ORP Rychnov nad Kněžnou: 6 obcí, 4 722 obyv. Javornice (1 122), Potštejn (971), Černíkovice (809), Liberk (690), Lično (657), Pěčín (473)
 - ORP Jaroměř: 5 obcí, 3 049 obyv. Velichovky (777), Jasenná (722), Dolany (721), Zaloňov (447), Rožnov (382)
 - ORP Dvůr Králové nad Labem: 7 obcí, 2 597 obyv. Kocbeře (517), Třebihošť (463), Horní Brusnice (456), Dolní Brusnice (377), Kohoutov (310), Kuks (243), Borovnička (231)
 - ORP Hořice: 2 obcí, 1 979 obyv. Ostroměř (1 339), Podhorní Újezd a Vojice (640)
-- ORP Nové Město nad Metují: 2 obcí, 1 322 obyv. Provodov-Šonov (1 211), Sendraž (111)
 - ORP Broumov: 3 obcí, 1 189 obyv. Heřmánkovice (490), Božanov (376), Otovice (323)
 - ORP Dobruška: 3 obcí, 1 026 obyv. Podbřezí (618), Bystré (269), Dobřany (139)
 - ORP Nový Bydžov: 1 obcí, 990 obyv. Nepolisy (990)
+- ORP Náchod: 1 obcí, 406 obyv. Suchý Důl (406)
+- ORP Nové Město nad Metují: 1 obcí, 111 obyv. Sendraž (111)
 
 ### Pardubický kraj: 11 obcí, 2 399 obyvatel
 
