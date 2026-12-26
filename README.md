@@ -4,7 +4,7 @@
 
 Pokrytí (26. 12. 2026): územní plán přímo v mapě má **4 528 obcí z 6 258, žije v nich 88 % obyvatel**. Mapa ho bere z dat krajů, ORP a měst, u 63 obcí je to hlavní výkres vlícovaný z PDF. Jednotná data státu (NGÚP, 385 obcí) jsou od listopadu 2026 přístupná jen po přihlášení, 295 z těch obcí mapa ukazuje z jiných zdrojů a 90 jich zatím v mapě plán nemá. U 1 730 obcí bez plánu v mapě karta řekne, jestli obec platný územní plán má, a pošle na jeho dokumenty. V mapě jsou všechna krajská města, všechna okresní města kromě Teplic a 198 z 206 sídel ORP (chybí Teplice, Kadaň, Ostrov, Turnov, Zábřeh, Bučovice, Kostelec nad Orlicí a Železný Brod, viz Omezení). Přehled po obcích je v `docs/pokryti.md`.
 
-Appka je statický web bez backendu: `index.html` s daty obcí v `obce.json`, hranicemi obcí pro mapu pokrytí v `hranice.json` dlaždicemi výkresů z PDF ve `vykresy/` a plochami obcí v `js/`. Plány se tahají živě ze serverů státu, krajů a měst. Živě: https://venerable-custard-504746.netlify.app
+Appka je statický web bez backendu: `index.html` s daty obcí v `obce.json`, hranicemi obcí pro mapu pokrytí v `hranice.json`, dlaždicemi výkresů z PDF ve `vykresy/` a plochami obcí v `js/`. Plány se tahají živě ze serverů státu, krajů a měst. Živě: https://venerable-custard-504746.netlify.app
 
 ## Jak to spustit
 

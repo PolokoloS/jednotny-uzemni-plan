@@ -2173,7 +2173,7 @@
   }
   // Plán je v místě jen obrázek výkresu (bez ploch s typem), obec ale má vytěžené regulativy: typ plochy vybere uživatel
   // podle legendy výkresu (pickSec, sel.regPick), karta pak ukáže podmínky toho typu z textové části. Náchod a pět měst kolem něj
-  // to od 27. 12. 2026 nepotřebuje, typ mají z ploch přečtených z výkresu (cfg.plochy). Zůstává pro obce bez ploch.
+  // to od 26. 12. 2026 nepotřebuje, typ mají z ploch přečtených z výkresu (cfg.plochy). Zůstává pro obce bez ploch.
   function pickData(sel) {
     const D = sel.regData, Z = sel.zones;
     if (!D || !D.typy || D.obec === 500496 || !Z || Z.na !== 'image' || coverageOf(sel) !== 'regional' || sel.regional.hit) return null;
