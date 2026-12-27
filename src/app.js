@@ -1660,7 +1660,7 @@
   }
   function clearSelection() {
     selToken++; S.sel = null; selSource.clear();
-    $('#card').hidden = true; $('#card').innerHTML = ''; $('#intro').hidden = false;
+    $('#card').hidden = true; $('#card').innerHTML = ''; $('#intro').hidden = false; $('#sheet').scrollTop = 0;
     setSheet('peek'); writeHash(); updateHint();
   }
   function showCard() {
@@ -3218,6 +3218,7 @@
   // Příklady na kliknutí: to nejlepší, co mapa umí (stejná místa používá i prohlídka). Všude jen místa, kde mapa zná typ plochy.
   const zP0 = CFG.showcase.z, P0 = ol.proj.fromLonLat([CFG.showcase.lon, CFG.showcase.lat]);      // pozemek u nemocnice v Náchodě
   const MESTO = ol.proj.fromLonLat([16.1720, 50.4135]), zMESTO = 14;                              // Náchod od nemocnice po lázně v Bělovsi
+  const PREDEL = ol.proj.fromLonLat([16.1688, 50.4067]);                                          // střed volného místa, předěl mezi snímkem a plánem ho rozdělí na půl
   const HRONOV = ol.proj.fromLonLat([16.184102, 50.480518]), LIBEREC = ol.proj.fromLonLat([15.090024, 50.749004]);
   function resetModes() { setSwipe(false); setCovMap(false); if (S.intent !== null) setIntent(null); if (S.plan) setPlan(false); }
   function setPlan(v) { S.plan = !!v; if (S.plan) S.intent = null; syncModeUI(); restyle(); renderLegend(); writeHash(); updateHint(); }
@@ -3225,7 +3226,7 @@
     { t: 'Co se smí na pozemku', s: 'Náchod: volné místo u nemocnice', go: () => { centerOn(P0, zP0); selectAt(P0, { sample: true }); } },
     { t: 'Kde postavit rodinný dům', s: 'Mapa přebarvená podle záměru', go: () => { clearSelection(); centerOn(MESTO, zMESTO); setIntent(0); } },
     { t: 'Co obec chystá', s: 'Plochy, které zatím stojí jen v plánu', go: () => { clearSelection(); centerOn(MESTO, zMESTO); setPlan(true); } },
-    { t: 'Dnes a podle plánu', s: 'Letecký snímek proti plánu', go: () => { clearSelection(); centerOn(P0, zP0); setSwipe(true); } },
+    { t: 'Dnes a podle plánu', s: 'Letecký snímek proti plánu', go: () => { clearSelection(); centerOn(PREDEL, zP0); setSwipe(true); } },
     { t: 'Okolí Náchoda', s: 'Hronov, Nové Město, Police a další', go: () => { centerOn(HRONOV, 15.6); selectAt(HRONOV); } },
     { t: 'Liberec', s: 'Výška domů a zástavba podle plánu', go: () => { centerOn(LIBEREC, zP0); selectAt(LIBEREC); } },
     { t: 'Kde mapa plán zná', s: 'Obce podle zdroje dat', go: () => setCovMap(true, true) },
@@ -3434,7 +3435,7 @@
     { t: 'Co se tu chystá', x: () => 'Barevné zůstanou jen plochy, které zatím stojí jen v plánu: třeba rodinné domy u nemocnice, nové silnice nebo lázně v Bělovsi.',
       go: () => { resetModes(); clearSelection(); centerOn(MESTO, zMESTO); setPlan(true); } },
     { t: 'Dnes a podle plánu', x: () => 'Vlevo letecký snímek, vpravo plán. U nemocnice je dnes volné místo, plán tu počítá s rodinnými domy. Předěl jde táhnout.',
-      go: () => { resetModes(); clearSelection(); centerOn(P0, zP0); setSwipe(true); } },
+      go: () => { resetModes(); clearSelection(); centerOn(PREDEL, zP0); setSwipe(true); } },
     { t: 'Stejně funguje i okolí Náchoda', x: () => 'Hronov, Červený Kostelec, Nové Město nad Metují, Česká Skalice, Police nad Metují a další obce mají stejné barvy i stejnou kartu.',
       go: () => { resetModes(); centerOn(HRONOV, 15.6); selectAt(HRONOV); } },
     { t: 'Územní plány z celé republiky', x: () => { const c = covCisla(); return (c ? `Plán přímo v mapě má ${fmtInt(c.vMape)} obcí z ${fmtInt(c.obci)}, žije v nich ${c.lidi} % obyvatel. ` : '') + 'Barva ukazuje, odkud ho mapa bere: z dat krajů a měst, nebo z výkresu obce.'; },
