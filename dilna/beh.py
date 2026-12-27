@@ -1,1 +1,1 @@
-import subprocess; subprocess.run(['python', '-u', 'dilna/snimky.py'], check=True)
+import subprocess; subprocess.run(['python', '-u', 'dilna/legendy.py'], check=True)

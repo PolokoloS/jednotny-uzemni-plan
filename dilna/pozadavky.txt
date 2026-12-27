@@ -1,2 +1,7 @@
-playwright
+pymupdf
+numpy
+opencv-python-headless
 pillow
+pyproj
+shapely
+rasterio
