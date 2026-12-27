@@ -71,7 +71,10 @@ MINIS = dict(PV='PU', ZV='ZP', DZ='DD', TI='TU', ZP='ZK', ZS='ZZ', W='WU', NZ='A
 ZPK = r'^[ZTPK]\.?\d+[a-z]?(?:-I+)?$'
 OBCE = {
     573868: dict(
-        nazev='Náchod', postup='nachod', bez_srafy=[(1742.4, 2843.3)], typ=dict(MINIS, OM='OK', SR='SX', DS3='DS', NSk='MU', NSv='MU', X='XX'),
+        nazev='Náchod', postup='nachod', bez_srafy=[(1742.4, 2843.3)],
+        # Z15a/l, Z15b/l, Z16b/l a P1/b mají ve výkresu barvu jiného typu, platí zkratka v ploše a text plánu
+        rucne=[(1526.7, 4307.2, 'BV', None), (1528.9, 4282.6, 'ZS', None), (1469.4, 4350.8, 'ZS', None), (2768.6, 3054.1, 'ZP', None)],
+        typ=dict(MINIS, OM='OK', SR='SX', DS3='DS', NSk='MU', NSv='MU', X='XX'),
         oznaceni=r'^(?:[ZP]\d+[a-z]?/[a-z]+|ZDk\d+[a-z]?)$', oznaceni_jen={'ZD': 'D'}),
     574082: dict(
         nazev='Hronov', tol=2, mrizka=[0.6], jen_navrh={'MU': 'MU.r'}, typ={'MU.r': 'MU'},
@@ -1083,7 +1086,7 @@ def nachod(V, H, body=()):
     P, zakl = vyber(V, lambda b, kr, s: NACHOD.get((b, round(kr, 1))) or NACHOD.get((b, None)), H, do=586100)
     # technická infrastruktura je ve výkresu složená z ploch VD, TI a VL přes sebe, platí fialová TI
     P = sorted([(9999.5 if k == 'TI' and s < 9999 else s, 'PVn' if k == 'PV' and s > 8000 else k, g) for s, k, g in P], key=lambda x: x[0]); zakl[9999.5] = (0, 0, 0)
-    P = podle_zkratek(V, P, [('PVn', 'PV'), ('PVn', 'VL'), ('PVn', 'DS3'), ('VL', 'DS3'), ('VL', 'PV'), ('SM', 'VZ'), ('VZ', 'SM'), ('ZV', 'ZS'), ('BI', 'BV')]); P = prekryvy([(s, 'PV' if k == 'PVn' else k, g) for s, k, g in P])      # Z15a/l, Z15b/l a Z16b/l mají barvu jiného typu, zkratka sedí s textem plánu
+    P = podle_zkratek(V, P, [('PVn', 'PV'), ('PVn', 'VL'), ('PVn', 'DS3'), ('VL', 'DS3'), ('VL', 'PV'), ('SM', 'VZ'), ('VZ', 'SM')]); P = prekryvy([(s, 'PV' if k == 'PVn' else k, g) for s, k, g in P])
     # garáže (DS3) mají stejnou barvu jako TI, odliší je zkratka vedle
     ZK = {(t, round(b.bounds[0]), round(b.bounds[1])): b for t, b in V.texty if t in ('DS1', 'DS2', 'DS3', 'DS4', 'TI')}
     gar = [g for g in plochy(sjednot(p[2] for p in P if p[1] == 'TI').buffer(.15).buffer(-.15)) if {k[0] for k, b in ZK.items() if g.distance(b) < 4} == {'DS3'}]
