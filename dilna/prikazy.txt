@@ -1,2 +1,10 @@
-dilna/pismo.py 573931 --cary
-dilna/pismo.py 574082
+dilna/audit.py 573931
+dilna/audit.py 573973
+dilna/audit.py 547646
+dilna/audit.py 574341
+dilna/audit.py 574546
+dilna/audit.py 574082
+dilna/audit.py 574023
+dilna/audit.py 574180
+dilna/audit.py 547751
+dilna/audit.py 574481
