@@ -1,5 +1,36 @@
-dilna/zmeny.py 573868
-dilna/zmeny.py 574287
-dilna/okna.py 574465 vystup/js 12 1798331,6539829
-dilna/okna.py 573868 vystup/js 45 1797920,6514792
-dilna/okna.py 574287 vystup/js 45 1808222,6508461 1808193,6508600
+dilna/zmeny.py 573990 30
+dilna/zmeny.py 574082 30
+dilna/zmeny.py 573868 30
+dilna/zmeny.py 574422 30
+dilna/zmeny.py 574341 30
+dilna/zmeny.py 547646 30
+dilna/zmeny.py 573965 30
+dilna/zmeny.py 574481 30
+dilna/zmeny.py 574210 30
+dilna/zmeny.py 574562 30
+dilna/zmeny.py 579777 30
+dilna/zmeny.py 579637 30
+dilna/zmeny.py 574686 30
+dilna/zmeny.py 574023 30
+dilna/zmeny.py 547565 30
+dilna/zmeny.py 574287 30
+dilna/zmeny.py 574694 30
+dilna/zmeny.py 574074 30
+dilna/zmeny.py 574465 30
+dilna/zmeny.py 573981 30
+dilna/zmeny.py 574279 30
+dilna/zmeny.py 574350 30
+dilna/zmeny.py 530786 30
+dilna/zmeny.py 574546 30
+dilna/zmeny.py 547751 30
+dilna/zmeny.py 573931 30
+dilna/zmeny.py 573973 30
+dilna/zmeny.py 573388 30
+dilna/zmeny.py 574236 30
+dilna/zmeny.py 574180 30
+dilna/zmeny.py 574643 30
+dilna/zmeny.py 574708 30
+dilna/zmeny.py 573884 30
+dilna/zmeny.py 574066 30
+dilna/zmeny.py 574635 30
+dilna/zmeny.py 574651 30

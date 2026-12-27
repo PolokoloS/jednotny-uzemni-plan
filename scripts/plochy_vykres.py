@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plochy s typem přímo z hlavního výkresu v PDF (Náchod, pět měst kolem něj a okolní obce).
+"""Plochy s typem přímo z hlavního výkresu v PDF (Náchod, města kolem něj a okolní obce, celkem 36).
 
 Hlavní výkresy v data/vykresy.json jsou vlícované do S-JTSK, v mapě ale byly jen jako obrázek. Většina z nich má plochy
 s rozdílným způsobem využití uložené vektorově: každá plocha je vyplněný mnohoúhelník v barvě typu. Skript je vytáhne,
@@ -11,9 +11,11 @@ Jak se co pozná:
   typ      barva výplně podle legendy (OBCE níž, jinak barvy jednotného standardu); kde jedna barva patří víc typům, rozhoduje
            zkratka vytištěná uvnitř plochy, případně pořadí kreslení
   překryv  platí později nakreslená výplň
-  návrh    bílá mřížka nebo šrafa přes plochu: buď jsou její čáry ve výkresu oříznuté na plochy změn (délka čar v ploše),
-           nebo se měří podíl bílé ve vykresleném obrázku
-  obrázek  výkres, který je v PDF jen jako obrázek (Vysokov, Žernov), se rozdělí na plochy podle přesných barev legendy
+  návrh    bílá mřížka přes plochu: navržené je místo, kam čáry mřížky ve výkresu opravdu sahají a kde jsou vidět (podle_mrizky);
+           čáry zakryté později nakreslenou plochou a bílé okraje písma se nepočítají, výplň navrženou jen zčásti rozdělí hranice
+           parcel. Kde mřížka není uložená jako čáry, měří se podíl bílé ve vykresleném obrázku
+  obrázek  výkres, který je v PDF jen jako obrázek, se rozdělí na plochy podle přesných barev legendy (postup 'obrazek' Vysokov a Žernov,
+           'rastr' Bezděkov, Horní Radechová, Vysoká Srbská a Zábrodí: JPEG, návrh podle pravidelné sítě mřížky)
 
 Spuštění: python scripts/plochy_vykres.py --pdf <adresář s <kód>.pdf> [--obec <kód> ...] [--out <adresář>]
 PDF jsou stejná jako pro scripts/vykresy.py (adresy v data/vykresy_zdroje.json).
@@ -57,13 +59,17 @@ STEJNA_BARVA = {'PX', 'DV', 'DL', 'DK', 'DX', 'TW', 'TE', 'TS', 'TO', 'TX', 'HX'
 #   std       doplní barvy jednotného standardu ('*' = všechny typy, jinak seznam typů z legendy)
 #   typ       kód plánu -> typ jednotného standardu (kde se liší)
 #   zkratky   [(z, na)] plocha v barvě typu z, ve které je vytištěná jen zkratka na, dostane typ na
-#   mrizka    šířky bílých čar mřížky návrhu, když jsou ve výkresu oříznuté na plochy změn
-#   navrh     jinak nejmenší podíl bílé v ploše návrhu; navrh_typy = typy, které v legendě návrh mají
+#   mrizka    šířky bílých čar mřížky návrhu; mrizka_cary = mřížka jinou než bílou barvou, [(barva, šířka)]
+#   bily_navrh typy, které má návrh jako bílou plochu s mřížkou v barvě typu (Stárkov)
+#   navrh     jinak nejmenší podíl bílé v ploše návrhu; navrh_typy = typy, které v legendě návrh mají; vzor = návrh je vyplněný
+#             vzorkem a typ se čte z obrázku; obrys_zmen = šířka černého obrysu ploch změn, vzorek nakreslený přes starší výplň
 #   nazvy     přejmenování kódu (společná barva, v legendě upřesněný kód), jen_navrh = kód, který má jen návrh v téže barvě
 #   oznaceni  tvar označení konkrétních ploch změn vytištěných ve výkresu (skupina typ = kód typu), oznaceni_jen = {začátek označení: první
 #             písmena kódů, kterým smí patřit}
 #   rucne     [(x, y, kód nebo None, stav nebo None)] oprava jedné plochy, bod v souřadnicích PDF
-#   navrh_pasy [(kód, bod, bod, ...)] pás návrhu užší než dva body: navržené jsou výplně kolem lomené čáry
+#   navrh_body, navrh_pasy  [(x, y)] a [(kód, bod, bod, ...)] navržený proužek tak úzký, že v něm čáry mřížky nejsou; bez_srafy =
+#             body v Náchodě, kde šrafu ve výkresu nahrazuje popisek vedlejší plochy a je tam dnešní stav
+#   vyrezy    [(oblast listu, (posun x, y))] kus obce, který je na listu nakreslený zvlášť (Velká Jesenice)
 #   bez_vyplne [(x, y, kód)] silnice, kterou výkres nechal bez výplně (jinak by v mapě zůstala díra)
 #   zrusene   (co soud zrušil, [(x, y), ...]) místa, kde výkres po rozsudku žádnou plochu nemá, karta to řekne
 # ---------------------------------------------------------------------------------------------------------------------
@@ -870,9 +876,6 @@ def doklady_site(a, K, zname, pal, sit):
     return plus, minus
 
 
-SHLUKY = []
-
-
 def z_rastru(V, c, L, H0, H):
     """Výkres jako obrázek s barvami legendy (i mírně zašuměnými z JPEG): typ dá barva, čáry a písmo doplní okolí, návrh se pozná podle bílé mřížky."""
     a, z = mozaika(V); b = H.bounds; o = (max(0, int(b[0] * z)), max(0, int(b[1] * z))); a = np.ascontiguousarray(a[o[1]:int(b[3] * z) + 1, o[0]:int(b[2] * z) + 1]); p = c['perioda'] * z
@@ -939,7 +942,7 @@ def z_rastru(V, c, L, H0, H):
         for i, k in enumerate(kody):             # shluk návrhu musí mít bílou na většině svých čar sítě, okraj popisku ji má jen na kousku
             m = ((K == i + 1) & (S == 2)).astype(np.uint8)
             if m.any():
-                n, cc, st, _ = shluky(m, 8); je, ma = np.bincount(cc[(m > 0) & (plus > 0)], minlength=n), np.bincount(cc[(m > 0) & (cary > 0)], minlength=n); podil = je / np.maximum(ma, 1); SHLUKY.extend((k, st[j, 4] / p / p, podil[j], *st[j, :4], o) for j in range(1, n) if st[j, 4] > 60)
+                n, cc, st, _ = shluky(m, 8); je, ma = np.bincount(cc[(m > 0) & (plus > 0)], minlength=n), np.bincount(cc[(m > 0) & (cary > 0)], minlength=n); podil = je / np.maximum(ma, 1)
                 vel = st[:, 4] / p / p; je = (podil >= .5) & (vel >= 15) | (podil >= .58) & (vel >= 7)
                 if k in c.get('sit_prisne', ''):          # světle zelená plocha a bílý okraj popisku: rozhodne jen skoro úplná mřížka
                     je = (podil >= .76) & (vel >= 2.5)
