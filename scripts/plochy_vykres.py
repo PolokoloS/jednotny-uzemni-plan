@@ -194,14 +194,14 @@ OBCE = {
                  barvy={'#ff6666': 'BV', '#e59999': 'SV', '#ff9900': 'RI', '#ff00ff': 'OV', '#ff99ff': 'OM', '#ffff00': 'OS', '#66cc99': 'OH', '#996600': 'VZ', '#999999': 'VS', '#e5e5e5': 'PV',
                         '#00b266': 'ZV*', '#00cc00': 'ZO*', '#cccccc': 'DS', '#b2b2cc': 'DZ', '#b2b2e5': 'DX*', '#7f7f7f': 'TI', '#997f7f': 'TO*', '#66ffff': 'W', '#ffe5cc': 'NZ', '#99ff99': 'NL',
                         '#e5ffb2': 'NSpvo', '#ccccb2': 'NT'}),
-    574066: dict(nazev='Horní Radechová', postup='rastr', perioda=5.0, tol=11, sit='SV DS TI W', ramy=['SV'], spoj={'W': 5, 'NSp': 4}, typ=dict(MINIS, VS='HU'),
+    574066: dict(nazev='Horní Radechová', postup='rastr', perioda=5.0, tol=11, sit='SV DS TI W', navrh_v=[('W', (1797152, 6529246, 1797254, 6529510)), ('SV', (1797716, 6529665, 1797750, 6529701))], ramy=['SV'], spoj={'W': 5, 'NSp': 4}, typ=dict(MINIS, VS='HU'),
                  barvy={'#e8999c': 'SV', '#ff00fe': 'OV', '#989898': 'VS', '#976600': 'VZ', '#744c00': 'VZ*', '#cccccc': 'DS', '#7e7e7e': 'TI', '#02b365': 'ZV', '#349800': 'ZS', '#65ffff': 'W',
                         '#ffe4cc': 'NZ', '#e5ffb4': 'NSp', '#97ff9b': 'NL', '#a5f778': 'NL*'}),
     574635: dict(nazev='Vysoká Srbská', postup='rastr', perioda=2.4, ramy=['BV'], ram_px=17, typ=dict(MINIS, BC='BI', OM='OX', OR='OX', NZp='AP', NZl='AL', NPi='NU'), oznaceni=r'^(?:[ZP]\d+[a-z]?|K-[LV]\d+)$',
                  barvy={'#cc0000': 'BH', '#ff0000': 'BC', '#ff6666': 'BV', '#ff9900': 'RI', '#ff99ff': 'OM', '#ff00ff': 'OR', '#ffff00': 'OS', '#66cc99': 'OH', '#e59999': 'SV', '#cccccc': 'DS',
                         '#7f7f7f': 'TI', '#997f7f': 'TO', '#996600': 'VZ', '#e5e5e5': 'PV', '#00cc00': 'ZO', '#339900': 'ZS', '#66ffff': 'W', '#ffe5cc': 'NZp', '#e5ffb2': 'NZl', '#99ff99': 'NL',
                         '#b2ffe5': 'NPi'}),
-    574651: dict(nazev='Zábrodí', postup='rastr', perioda=4.92, tol=12, sit='BV OV OM SV TI VD ZV ZS NSx', ramy=['BV', 'VD'], spoj={'PV': 3}, pruhy_cary={'#4d4d4d': ('DS', 7)}, typ=dict(MINIS, RN='RO', OM='OK', X='VE', NSx='MU'),
+    574651: dict(nazev='Zábrodí', postup='rastr', perioda=4.92, tol=12, sit='BV OV OM SV TI VD ZV ZS NSx', sit_prisne=['NSx'], navrh_v=[('BV', (1794109, 6527168, 1794153, 6527220))], ramy=['BV', 'VD'], spoj={'PV': 3}, pruhy_cary={'#4d4d4d': ('DS', 7)}, typ=dict(MINIS, RN='RO', OM='OK', X='VE', NSx='MU'),
                  barvy={'#cc0001': 'BH', '#ff4100': 'BV', '#fe9900': 'RI', '#fecc35': 'RN', '#ff00ff': 'OV', '#ff9aff': 'OM', '#ffff01': 'OS', '#fc8d93': 'SV', '#cdcdcd': 'DS', '#7f7f7f': 'TI',
                         '#807ffe': 'VD', '#9a6600': 'VZ', '#804cb1': 'X', '#e5e5e5': 'PV', '#00b266': 'ZV', '#339a03': 'ZS', '#b1ffff': 'W', '#ffeee0': 'NZ', '#7cc559': 'NL', '#0fff9a': 'NP',
                         '#d6ff80': 'NSx'}),
@@ -687,10 +687,10 @@ def z_rastru(V, c, L, H0, H):
                 dl = np.maximum(st[:, 2], st[:, 3]) > (3 * p if jpeg else 6 * p); dl[0] = False; ram |= dl[cc]
         return ram
 
-    def cisti(f, i):                             # popisek uvnitř návrhu mřížku přeruší a naopak bílé okraje písma ji napodobí
+    def cisti(f, i, mensi=1.1):                             # popisek uvnitř návrhu mřížku přeruší a naopak bílé okraje písma ji napodobí
         n2, n1 = (f == 2 * i + 2).astype(np.uint8), (f == 2 * i + 1).astype(np.uint8)
         if n2.any():
-            n, cc, st, _ = shluky(cv2.dilate(n2, elip(.45 * p)), 8); px = np.bincount(cc[n2 > 0], minlength=n); malo = px < 1.1 * p * p; malo[0] = False; f[(n2 > 0) & malo[cc]] = 2 * i + 1; n2[malo[cc]] = 0
+            n, cc, st, _ = shluky(cv2.dilate(n2, elip(.45 * p)), 8); px = np.bincount(cc[n2 > 0], minlength=n); malo = px < mensi * p * p; malo[0] = False; f[(n2 > 0) & malo[cc]] = 2 * i + 1; n2[malo[cc]] = 0
             R = cv2.morphologyEx(n2, cv2.MORPH_CLOSE, elip(1.7 * p)); n, cc, st, _ = shluky(n1); uv = np.bincount(cc[(n1 > 0) & (R > 0)], minlength=n)
             dovnitr = (uv > .7 * st[:, 4]) & (st[:, 4] < 3 * p * p); dovnitr[0] = False; f[dovnitr[cc]] = 2 * i + 2
 
@@ -729,11 +729,16 @@ def z_rastru(V, c, L, H0, H):
             m = ((K == i + 1) & (S == 2)).astype(np.uint8)
             if m.any():
                 n, cc, st, _ = shluky(m, 8); je, ma = np.bincount(cc[(m > 0) & (plus > 0)], minlength=n), np.bincount(cc[(m > 0) & (cary > 0)], minlength=n); podil = je / np.maximum(ma, 1); SHLUKY.extend((k, st[j, 4] / p / p, podil[j], *st[j, :4], o) for j in range(1, n) if st[j, 4] > 60)
-                pryc = (podil < .5) | (st[:, 4] < 1.1 * p * p); pryc[0] = False; S[(m > 0) & pryc[cc]] = 1
+                vel = st[:, 4] / p / p; je = (podil >= .5) & (vel >= 15) | (podil >= .58) & (vel >= 7)
+                if k in c.get('sit_prisne', ''):          # světle zelená plocha a bílý okraj popisku: rozhodne jen skoro úplná mřížka
+                    je = (podil >= .76) & (vel >= 2.5)
+                je[0] = True; S[(m > 0) & ~je[cc]] = 1
+        for k, okno in c.get('navrh_v', []):     # návrh menší než dvě oka mřížky: opsáno z výkresu (EPSG:3857)
+            q = L.do_pdf(box(*okno)); S[(K == kody.index(k) + 1) & (id_mapa([q], K.shape, z, o) >= 0)] = 2
         f = np.where(K > 0, 2 * (K.astype(np.uint8) - 1) + S, 0).astype(np.uint8)
         for i, k in enumerate(kody):
             if k in c['sit'].split():
-                cisti(f, i)
+                cisti(f, i, 0)
         f = cv2.medianBlur(f, 5)
     return [(k.rstrip('*'), 2 if k.endswith('*') else s, g) for k, s, g in polygony(f, tridy, 12, z, o, sieve=c.get('sito', 80))]
 
