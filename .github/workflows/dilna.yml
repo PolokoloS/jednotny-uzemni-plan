@@ -1,0 +1,27 @@
+name: Dilna
+# Docasna pracovni vetev: stahne podklady, na ktere pracovni prostredi nedosahne (CUZK, web mesta). Do main nepatri.
+on:
+  push:
+    branches: [dilna]
+permissions:
+  contents: read
+jobs:
+  beh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Beh
+        run: |
+          mkdir -p vystup
+          if [ -f dilna/pozadavky.txt ]; then pip install -q -r dilna/pozadavky.txt; fi
+          python -u dilna/beh.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: vystup
+          path: vystup
+          retention-days: 3
