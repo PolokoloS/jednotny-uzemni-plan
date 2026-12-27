@@ -118,17 +118,17 @@ OBCE = {
     574694: dict(nazev='Žďárky', std='BV RI OV OK OS OH SV PU ZU ZP ZO DS TU VU VZ WU AP LU NU', vzor=True, barvy={'#f7ebff': 'DL', '#edf4c2': 'AP.t'}, nazvy={'AP': 'AP.p'},
                  typ={'AP.t': 'AL', 'AP.p': 'AP'}, jen_navrh={'TU': 'TO'}),
     574023: dict(nazev='Dolní Radechová', std='*', mrizka=[0.6, 0.84], barvy={'#d97083': 'SU', '#ffab07': 'BV', '#dd2379': 'OU', '#a1a1ba': 'HX'}, oznaceni=ZPK),
-    574287: dict(nazev='Nový Hrádek', std='*', navrh=.11, navrh_typy='RI RH OK OS SV VU LU MX'.split(), zkratky=[('MU', 'MX')], barvy={'#ffdc9d': 'DS'}),
+    574287: dict(nazev='Nový Hrádek', std='*', navrh=.11, navrh_typy='RI RH OK OS SV VU LU MX'.split(), zkratky=[('MU', 'MX'), ('RH', 'PU')], rucne=[(1093.4, 2090.9, 'PU', 1)], barvy={'#ffdc9d': 'DS'}),
     574074: dict(nazev='Hořičky', std='*', mrizka=[0.6]),
     547751: dict(nazev='Bukovice', std='*', mrizka=[0.84, 0.72], barvy={'#ffe5cc': 'AU', '#e2ffb2': 'MU', '#b2b2b2': 'VL!'}, nazvy={'MU': 'MU.z'},
                  zkratky=[('TU', 'TO'), ('MU', 'MU.o'), ('MU', 'MU.s')], typ={'MU.z': 'MU', 'MU.o': 'MU', 'MU.s': 'MU'}, oznaceni=ZPK),
     547565: dict(nazev='Vestec', std='*', mrizka=[0.6]),
     530786: dict(nazev='Říkov', std='*', navrh=.13, navrh_typy='OK PU ZO SV VL VD NU MU'.split()),
     574350: dict(nazev='Provodov-Šonov', std='*', navrh=.15, zkratky=[('TU', 'TO'), ('MU', 'MU.pw'), ('MU', 'MU.pwz')], typ={'MU.pw': 'MU', 'MU.pwz': 'MU'}),
-    579777: dict(nazev='Úpice', std='BH BI BV RI RZ RX OV OK OS OH SC SM SV DS TU VL VZ ZP ZU ZO ZX WU AP LU NU MU', vzor=True, barvy={'#e18787': 'SX', '#ffff00': 'OS'},
+    579777: dict(nazev='Úpice', obrys_zmen=2.88, std='BH BI BV RI RZ RX OV OK OS OH SC SM SV DS TU VL VZ ZP ZU ZO ZX WU AP LU NU MU', vzor=True, barvy={'#e18787': 'SX', '#ffff00': 'OS'},
                  zkratky=[('MU', x) for x in ('MU.pzl', 'MU.pl', 'MX.pzl', 'MU.pz', 'MX.pl', 'MU.p')] + [('AP', 'AP.x'), ('BV', 'BV.x'), ('BI', 'BI.x')],
                  typ={'MU.pzl': 'MU', 'MU.pl': 'MU', 'MX.pzl': 'MX', 'MU.pz': 'MU', 'MX.pl': 'MX', 'MU.p': 'MU', 'AP.x': 'AP', 'BV.x': 'BV', 'BI.x': 'BI'}, oznaceni=ZPK),
-    579637: dict(nazev='Rtyně v Podkrkonoší', std='BV BI BH RI OV OK OS OH PU SM ZU ZP DS DD TU VU VZ WU LU MU', vzor=True, barvy={'#fff5dc': 'AU'}, zkratky=[('TU', 'TO')], rucne=[(1209, 2477, None, 2)], oznaceni=ZPK),
+    579637: dict(nazev='Rtyně v Podkrkonoší', obrys_zmen=2.88, std='BV BI BH RI OV OK OS OH PU SM ZU ZP DS DD TU VU VZ WU LU MU', vzor=True, barvy={'#fff5dc': 'AU'}, zkratky=[('TU', 'TO')], rucne=[(1209, 2477, None, 2)], oznaceni=ZPK),
     574180: dict(
         # výkres 1:6819, transformace v data/vykresy.json počítá s jemnějším rastrem (scripts/vykresy.py: 100 dpi × 6819 / 5000)
         nazev='Lhota pod Hořičkami', dpi=136.38, tol=0, mrizka=[0.12],
@@ -343,7 +343,7 @@ def pismeno(items):
 
 class Vykres:
     def __init__(s, cesta):
-        s.doc = fitz.open(cesta); s.p = s.doc[0]; s._dl = None
+        s.doc = fitz.open(cesta); s.p = s.doc[0]; s._dl = s._tm = None
         if s.p.rotation:                    # list otočený příznakem: cesty a texty by zůstaly v souřadnicích neotočeného listu
             s.p.remove_rotation()
         s.w, s.h = s.p.rect.width, s.p.rect.height
@@ -363,6 +363,13 @@ class Vykres:
         st = {(rgb(h), w) for h, w in styly}
         return [(i[1], i[2]) for d in s.p.get_cdrawings() if d['type'] in ('s', 'fs') and d.get('color') and len(d['color']) == 3
                 and (tuple(round(v * 255) for v in d['color']), round(d.get('width') or 0, 2)) in st for i in d['items'] if i[0] == 'l']
+
+    def tmave(s):
+        """Tmavé čáry výkresu (hranice parcel, obrysy ploch) a strom k hledání v nich."""
+        if s._tm is None:
+            L = [(a, b) for d in s.p.get_cdrawings() if d['type'] in ('s', 'fs') and d.get('color') and max(d['color']) < .45 for i in d['items'] if i[0] == 'l' for a, b in [i[1:3]] if a != b]
+            c = shapely.linestrings(L) if L else np.array([], dtype=object); s._tm = (c, STRtree(c))
+        return s._tm
 
     def obraz(s, clip, z):
         s._dl = s._dl or s.p.get_displaylist()
@@ -584,7 +591,7 @@ def podle_mrizky(V, P, zakl, sirky, pasy=()):
             st[ii] = v >= .7 * c or g.intersection(r).area >= .5 * g.area
     out = [(*P[i], bool(st[i])) for i in range(len(P)) if st[i] < 2]
     if smes:
-        cary = shapely.linestrings([(a, b) for d in V.p.get_cdrawings() if d['type'] in ('s', 'fs') and d.get('color') and max(d['color']) < .45 for i in d['items'] if i[0] == 'l' for a, b in [i[1:3]] if a != b]); TC = STRtree(cary); nc = 0
+        cary, TC = V.tmave(); nc = 0
         for u, ii in smes.items():
             r = M.R[u]
             for g in plochy(sjednot(G[ii])):
@@ -706,9 +713,30 @@ def z_der(V, P, H, pal, z=5.0, tol=6, okno=260):
     return out
 
 
+def z_obrysu(V, P, X, pal, sirka, z=6.0, tol=6):
+    """Plocha změny vyplněná vzorkem přes starší výplň: v obrysu změny je ve výkresu vidět jiný typ, než má výplň pod ním."""
+    O = [g for d in V.p.get_cdrawings() if d['type'] == 's' and d.get('color') and max(d['color']) < .05 and round(d.get('width') or 0, 2) == sirka for g in [vypln(d['items'])] if g is not None and g.area > 20]
+    N = sjednot([g for _, s, g in X if s == 2]).buffer(.4); barvy = [rgb(h) for h, _ in pal]; kody = [k for _, k in pal]; G = [p[2] for p in P]; T = STRtree(G); out = []
+    for o in O:
+        for x in plochy(o.difference(N)):
+            if x.area < 12 or 2 * x.area / x.length < 1.2:
+                continue
+            img, off = V.obraz(x.buffer(1).bounds, z); lab = trida_barvy(img, barvy, tol, id_mapa([x.buffer(-.3)], img.shape[:2], z, off) >= 0); c = collections.Counter({kody[i - 1]: 0 for i in np.unique(lab) if i})
+            for i, n in zip(*np.unique(lab[lab > 0], return_counts=True)):
+                c[kody[i - 1]] += int(n)
+            if not c:
+                continue
+            (k, n), pod = c.most_common(1)[0], collections.Counter()
+            for i in T.query(x, predicate='intersects'):
+                pod[P[i][1]] += G[i].intersection(x).area
+            if n >= .6 * sum(c.values()) and n > .8 * z * z and pod and pod.most_common(1)[0][0] != k and pod.get(k, 0) < .3 * x.area:
+                print(f'  změna přes starší výplň: {k} místo {pod.most_common(1)[0][0]}, {x.area:.0f} bodů, [{x.centroid.x:.0f}, {x.centroid.y:.0f}]'); out.append((k, 2, x))
+    return out
+
+
 def z_mrizek(V, P, H, pal, tol, zkratky, z=6.0):
     """Návrh je bílá plocha s řídkou mřížkou v barvě typu: díru mezi výplněmi rozdělí černé čáry výkresu a každý kus dostane typ podle barvy čar uvnitř."""
-    U = sjednot(p[2] for p in P).buffer(.15).buffer(-.15); barvy = [rgb(h) for h, _ in pal]; kody = [k for _, k in pal]; ZK = [(t, b.centroid) for t, b in V.texty if t in kody]; out = []
+    U = sjednot(p[2] for p in P).buffer(.15).buffer(-.15); barvy = [rgb(h) for h, _ in pal]; kody = [k for _, k in pal]; ZK = [(t, b.centroid) for t, b in V.texty if t in kody or t == 'PV']; out = []
     cary = shapely.linestrings([(a, b) for d in V.p.get_cdrawings() if d['type'] in ('s', 'fs') and d.get('color') and max(d['color']) < .05 for i in d['items'] if i[0] == 'l' for a, b in [i[1:3]] if a != b]); T = STRtree(cary)
     for g in plochy(H.difference(U)):
         if g.area < .8 or 2 * g.area / g.length < .5:
@@ -1060,8 +1088,41 @@ def nachod(V, H):
     ZK = {(t, round(b.bounds[0]), round(b.bounds[1])): b for t, b in V.texty if t in ('DS1', 'DS2', 'DS3', 'DS4', 'TI')}
     gar = [g for g in plochy(sjednot(p[2] for p in P if p[1] == 'TI').buffer(.15).buffer(-.15)) if {k[0] for k, b in ZK.items() if g.distance(b) < 4} == {'DS3'}]
     P = [(s, 'DS3' if k == 'TI' and any(g.intersection(x.buffer(.3)).area > .5 * g.area for x in gar) else k, g) for s, k, g in P]
-    f = podil_bile(V, [(s, k, g.buffer(-.4)) for s, k, g in P], zakl, 2.0, (255, 250, 250))
-    return [(k, 2 if k in NACHOD_NAVRH and x >= .045 else 1, g) for (s, k, g), x in zip(P, f)]
+    f = podil_bile(V, [(s, k, g.buffer(-.4)) for s, k, g in P], zakl, 2.0, (255, 250, 250)); X = [(s, k, 2 if k in NACHOD_NAVRH and x >= .045 else 1, g) for (s, k, g), x in zip(P, f)]
+    return [(k, n, g) for s, k, st, h in X for n, g in (bez_srafy(V, s, h, zakl) if st == 2 else [(1, h)])]
+
+
+def bez_srafy(V, s, g, zakl, z=3.0, okno=11):
+    """Výplň se šrafou návrhu jen na části: kus mezi čarami výkresu, kde šrafa chybí, je dnešní stav."""
+    b = g.buffer(2).bounds; img, off = V.obraz(b, z); m = (id_mapa([g.buffer(-.4)], img.shape[:2], z, off) >= 0).astype(np.float32); px = img.astype(np.int16)
+    bila = ((np.abs(px - (255, 250, 250)) <= 5).all(2) & (m > 0)).astype(np.float32); n = int(okno * z); de, nu = (cv2.boxFilter(x, -1, (n, n), normalize=False, borderType=cv2.BORDER_CONSTANT) for x in (m, bila))
+    prazdno = ((nu < .01 * de) & (de > .12 * n * n) & (m > 0)).astype(np.uint8)      # v okně širším než rozteč šrafy není nic bílého
+    if not prazdno.any():
+        return [(2, g)]
+    cary, TC = V.tmave(); c = cary[TC.query(g, predicate='intersects')]
+    F = [x for x in shapely.get_parts(shapely.polygonize([shapely.unary_union([g.boundary, *shapely.intersection(c, g)])])) if g.contains(x.representative_point())] if len(c) else [g]
+    M = id_mapa(F, img.shape[:2], z, off); i = np.arange(len(F)); A = np.bincount(M[M >= 0], minlength=len(F)); pr = np.bincount(M[(M >= 0) & (prazdno > 0)], minlength=len(F)) / np.maximum(A, 1); bi = np.bincount(M[(M >= 0) & (bila > 0)], minlength=len(F)) / np.maximum(A, 1)
+    stav = sjednot([F[k] for k in i if bi[k] < .012 and pr[k] > .25]).buffer(.6).buffer(-.6)
+    if stav.is_empty or stav.area < 25:
+        return [(2, g)]
+    stav = sjednot([stav, *[F[k] for k in i if bi[k] < .012 and F[k].area < 60 and F[k].intersection(stav.buffer(.8)).area > .02 and F[k].boundary.intersection(stav.buffer(.8)).length > .55 * F[k].length]]).buffer(.6).buffer(-.6).intersection(g)
+    return [(1, x) for x in plochy(stav)] + [(2, x) for x in plochy(g.difference(stav)) if x.area > .05]
+
+
+def bez_prekryvu(X):
+    """Stav a návrh téhož typu přes sebe: platí návrh, jinak by se plocha v podílech na pozemku počítala dvakrát."""
+    N = collections.defaultdict(list)
+    for k, s, g in X:
+        if s == 2:
+            N[k].append(g)
+    T = {k: (STRtree(v), v) for k, v in N.items()}; out = []
+    for k, s, g in X:
+        if s == 1 and k in T:
+            j = T[k][0].query(g, predicate='intersects')
+            if len(j):
+                out += [(k, 1, x) for x in plochy(g.difference(sjednot([T[k][1][i] for i in j]))) if x.area > .02]; continue
+        out.append((k, s, g))
+    return out
 
 
 def plochy_vykresu(V, c, L, H0, H, cast):
@@ -1095,8 +1156,14 @@ def plochy_vykresu(V, c, L, H0, H, cast):
     if c.get('navrh_body'):                  # proužek změny tak úzký, že se do něj čáry mřížky nevešly
         st = np.array([bool(n) or any(p[2].contains(Point(*q)) for q in c['navrh_body']) for p, n in zip(P, st)])
     X = z_der(V, P, H0, sorted({(h, k) for h, k in pal.items()})) if c.get('vzor') else []
+    if c.get('obrys_zmen'):
+        Y = z_obrysu(V, P, X, sorted({(h, k) for h, k in pal.items()}), c['obrys_zmen'])
+        if Y:
+            U = sjednot([y[2] for y in Y]); PS = [(p[0], p[1], x, n) for p, n in zip(P, st) for x in (plochy(p[2].difference(U)) if p[2].intersects(U) else [p[2]]) if x.area > .1]; P, st = [x[:3] for x in PS], np.array([x[3] for x in PS]); X += Y
     if c.get('bily_navrh'):
         X = z_mrizek(V, P, c['_presne'], sorted({(h, k) for h, k in pal.items() if k in c['bily_navrh']}), tol, set(pal.values()))
+    if X:                                    # doplněné plochy mají na okraji přesah, vedlejší výplň platí
+        TP = STRtree([p[2] for p in P]); X = [(k, n, x) for k, n, g in X for j in [TP.query(g, predicate='intersects')] for x in plochy(g.difference(sjednot([P[i][2] for i in j])) if len(j) else g) if x.area > .3]
     if c.get('pruhy'):                       # bílé šikmé pruhy: mezery mezi nimi patří k ploše, celá je změnou využití
         k0 = c['pruhy']; A = sjednot(p[2] for p in P if p[1] == k0); U = sjednot(p[2] for p in P); mez = [g for g in plochy(A.buffer(3.2).buffer(-3.2).difference(U.buffer(.05))) if g.area > 3]
         R = sjednot(mez).buffer(4).buffer(6).buffer(-6); X += [(k0, 2, g) for g in mez]; st = np.array([bool(n) or (k == k0 and g.intersection(R).area > .6 * g.area) for (s, k, g), n in zip(P, st)])
@@ -1125,7 +1192,7 @@ def obec(kod, pdf, out):
         L = Vlicovani(v['casti'][i]['transformace'] if c.get('casti') else v['transformace'], c.get('dpi', 100), (int(o[0] * raster_w), int(o[1] * raster_h)) if o else (0, 0))
         hm = kusy[cast['kus']] if 'kus' in cast else sjednot(kusy); hp = hranice_presna(kod); H0, H = L.do_pdf(hm), L.do_pdf(hm.buffer(150))
         X = nachod(V, H) if c.get('postup') == 'nachod' else z_obrazku(V, c, L, H0, H) if c.get('postup') == 'obrazek' else z_rastru(V, c, L, H0, L.do_pdf(hp.buffer(3)) if hp else H) if c.get('postup') == 'rastr' else plochy_vykresu(V, {**c, '_presne': L.do_pdf(hp.buffer(-3)) if hp else H0}, L, H0, H, cast)
-        Q = uhlad(sloz(X), *((25, 2.5) if c.get('postup') in ('obrazek', 'rastr') else ()))
+        Q = uhlad(sloz(bez_prekryvu(X)), *((25, 2.5) if c.get('postup') in ('obrazek', 'rastr') else ()))
         for x, y, k, s in c.get('rucne', []):
             Q = [(k or a, s or b, g) if g.contains(Point(x, y)) else (a, b, g) for a, b, g in Q]
         Q = [q for q in zapln(Q) if q[2].area > 1.5]

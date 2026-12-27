@@ -1,4 +1,12 @@
-dilna/ohledani.py 579637 2350.6,2676.2,12
-dilna/ohledani.py 579777 3916.6,2064.3,10
-dilna/ohledani.py 574465 844.9,428.7,6
-dilna/ohledani.py 574287 RH PU PV OH
+dilna/hledej.py https://mestonachod.cz/mesto/uzemni-plan/up-uplne-zneni-zmena-c-4/Textova_cast_uplne_zneni_po_zmene_c_4.pdf Z15a/l Z15b/l Z16b/l Z16a/l
+dilna/zmeny.py 573868
+dilna/zmeny.py 579637
+dilna/zmeny.py 579777
+dilna/zmeny.py 574287
+dilna/zmeny.py 574465
+dilna/zmeny.py 573965
+dilna/zmeny.py 574279
+dilna/zmeny.py 574350
+dilna/zmeny.py 530786
+dilna/zmeny.py 574694
+dilna/zmeny.py 573981
