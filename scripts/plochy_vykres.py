@@ -197,11 +197,11 @@ OBCE = {
     574066: dict(nazev='Horní Radechová', postup='rastr', perioda=5.0, tol=11, sit='SV DS TI W', navrh_v=[('W', (1797152, 6529246, 1797254, 6529510)), ('SV', (1797716, 6529665, 1797750, 6529701))], ramy=['SV'], spoj={'W': 5, 'NSp': 4}, typ=dict(MINIS, VS='HU'),
                  barvy={'#e8999c': 'SV', '#ff00fe': 'OV', '#989898': 'VS', '#976600': 'VZ', '#744c00': 'VZ*', '#cccccc': 'DS', '#7e7e7e': 'TI', '#02b365': 'ZV', '#349800': 'ZS', '#65ffff': 'W',
                         '#ffe4cc': 'NZ', '#e5ffb4': 'NSp', '#97ff9b': 'NL', '#a5f778': 'NL*'}),
-    574635: dict(nazev='Vysoká Srbská', postup='rastr', perioda=2.4, ramy=['BV'], ram_px=17, typ=dict(MINIS, BC='BI', OM='OX', OR='OX', NZp='AP', NZl='AL', NPi='NU'), oznaceni=r'^(?:[ZP]\d+[a-z]?|K-[LV]\d+)$',
+    574635: dict(nazev='Vysoká Srbská', postup='rastr', perioda=2.4, ramy=['BV'], ram_px=17, typ=dict(MINIS, BC='BI', OM='OU', OR='OK', NZp='AP', NZl='AL', NPi='NU'), oznaceni=r'^(?:[ZP]\d+[a-z]?|K-[LV]\d+)$',
                  barvy={'#cc0000': 'BH', '#ff0000': 'BC', '#ff6666': 'BV', '#ff9900': 'RI', '#ff99ff': 'OM', '#ff00ff': 'OR', '#ffff00': 'OS', '#66cc99': 'OH', '#e59999': 'SV', '#cccccc': 'DS',
                         '#7f7f7f': 'TI', '#997f7f': 'TO', '#996600': 'VZ', '#e5e5e5': 'PV', '#00cc00': 'ZO', '#339900': 'ZS', '#66ffff': 'W', '#ffe5cc': 'NZp', '#e5ffb2': 'NZl', '#99ff99': 'NL',
                         '#b2ffe5': 'NPi'}),
-    574651: dict(nazev='Zábrodí', postup='rastr', perioda=4.92, tol=12, sit='BV OV OM SV TI VD ZV ZS NSx', sit_prisne=['NSx'], ram_px=19, navrh_v=[('BV', (1794109, 6527168, 1794153, 6527220))], ramy=['BV', 'VD'], spoj={'PV': 3}, pruhy_cary={'#4d4d4d': ('DS', 7)}, typ=dict(MINIS, RN='RO', OM='OK', X='VE', NSx='MU'),
+    574651: dict(nazev='Zábrodí', postup='rastr', perioda=4.92, tol=12, sit='BV OV OM SV TI VD ZV ZS NSx', sit_prisne=['NSx'], ram_px=19, navrh_v=[('BV', (1794109, 6527168, 1794153, 6527220))], ramy=['BV', 'VD'], ramy_v=[('VD', (1795576, 6527886, 1795781, 6527946)), ('BV', (1793408, 6526919, 1793463, 6526974)), ('BV', (1793503, 6526930, 1793637, 6526982))], spoj={'PV': 3}, pruhy_cary={'#4d4d4d': ('DS', 7)}, typ=dict(MINIS, RN='RO', OM='OK', X='VE', NSx='MU'),
                  barvy={'#cc0001': 'BH', '#ff4100': 'BV', '#fe9900': 'RI', '#fecc35': 'RN', '#ff00ff': 'OV', '#ff9aff': 'OM', '#ffff01': 'OS', '#fc8d93': 'SV', '#cdcdcd': 'DS', '#7f7f7f': 'TI',
                         '#807ffe': 'VD', '#9a6600': 'VZ', '#804cb1': 'X', '#e5e5e5': 'PV', '#00b266': 'ZV', '#339a03': 'ZS', '#b1ffff': 'W', '#ffeee0': 'NZ', '#7cc559': 'NL', '#0fff9a': 'NP',
                         '#d6ff80': 'NSx'}),
@@ -708,6 +708,8 @@ def z_rastru(V, c, L, H0, H):
                 nv = (u >= 6) & (u >= .3 * ob) & (st[:, 4] <= 3 * p * p); nv[0] = False; f[nv[cc]] = 2 * i + 2; cisti(f, i)
     if c.get('ramy'):
         f[ramy(f, [t + 1 for t, (k, st) in enumerate(tridy) if k in c['ramy']])] = 0
+    for k, okno in c.get('ramy_v', []):          # zbytek rámu, který srostl s plochou vedle: opsáno z výkresu (EPSG:3857)
+        i = kody.index(k); f[((f == 2 * i + 1) | (f == 2 * i + 2)) & (id_mapa([L.do_pdf(box(*okno))], f.shape, z, o) >= 0)] = 0
     for k, d in c.get('spoj', {}).items():                    # úzký pruh (potok) přerušovaný čarami přes něj
         i = kody.index(k); m = cv2.morphologyEx((f == 2 * i + 1).astype(np.uint8), cv2.MORPH_CLOSE, elip(d * z)); f[(m > 0) & (f == 0) & (lab == 0)] = 2 * i + 1
     for h, (k, sire) in c.get('pruhy_cary', {}).items():      # silnice nakreslená jen jako silná čára
