@@ -1,14 +1,2 @@
 dilna/pismo.py 573931 --cary
-dilna/pismo.py 573973
-dilna/pismo.py 574481
 dilna/pismo.py 574082
-dilna/pismo.py 573990
-dilna/pismo.py 574341
-dilna/pismo.py 574546
-dilna/pismo.py 547646
-dilna/pismo.py 574023
-dilna/pismo.py 574074
-dilna/pismo.py 547751
-dilna/pismo.py 547565
-dilna/pismo.py 574180
-dilna/pismo.py 574686

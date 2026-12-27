@@ -15,7 +15,7 @@ if '--cary' in sys.argv:
         k = d.get('color')
         if d['type'] in ('s', 'fs') and k and len(k) == 3 and min(k) > .97:
             w = round(d.get('width') or 0, 2); t = ''.join(i[0][0] for i in d['items']); q = (w, d['type'], min(len(t), 12), ''.join(sorted(set(t))), pv.pismeno(d['items'])); C[q] += 1; D.setdefault(q, []).append(d['items'][:6])
-    for q, n in C.most_common(24): print('   ', q, n, str([[tuple(round(u, 1) for u in p) for p in i[1:]] for i in D[q][0][:4]])[:230])
+    for q, n in C.most_common(24): print('   ', q, n, str(D[q][0][:3])[:200])
 typy = {}
 pal = {h: k for k, h in pv.STD.items() if k not in pv.STEJNA_BARVA and (c.get('std') == '*' or k in (c.get('std') or '').split())} if c.get('std') else {}
 pal.update(c.get('barvy', {})); vz = [(np.array(pv.rgb(h)), k) for h, k in pal.items()]
@@ -36,7 +36,7 @@ def od_kraje(P, sk, n, A):
     return out / np.maximum(A, 1e-6)
 VY = []
 for i, cast in enumerate(c.get('casti') or [{}]):
-    if c.get('casti'): o = cast.get('oblast'); L = pv.Vlicovani(v['casti'][i]['transformace'], c.get('dpi', 100), (int(o[0] * V.w * 100 / 72), int(o[1] * V.p.rect.height * 100 / 72)))
+    if c.get('casti'): o = cast.get('oblast') or (0, 0, 1, 1); L = pv.Vlicovani(v['casti'][i]['transformace'], c.get('dpi', 100), (int(o[0] * V.w * 100 / 72), int(o[1] * V.p.rect.height * 100 / 72)))
     else: L = pv.Vlicovani(v['transformace'], c.get('dpi', 100))
     H = L.do_pdf(pv.hranice(kod).buffer(150)); P, z = pv.vyber(V, typ, H); P = pv.prekryvy(P); sk = np.arange(len(P)) if len(P) < 2500 else pv.puvodni(P); n = sk.max() + 1
     A = np.bincount(sk, shapely.area(np.array([p[2] for p in P], dtype=object)), minlength=n); K, G = {}, {}
