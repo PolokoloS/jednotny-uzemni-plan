@@ -1,8 +1,19 @@
-dilna/okna.py 573868 data/js 45 1800063,6524453 1802448,6521051 1801266,6514155 1797920,6514792 1796815,6516205 1800229,6519489 1798401,6519170 1800753,6517058 1798653,6517789 1800698,6521287 1799399,6516594 1801604,6520568 1801606,6520710 1799893,6519313 1799719,6519609 1799694,6519719 1802021,6519813 --zkratky --bez=DS3
-dilna/okna.py 579637 data/js 45 --zkratky
-dilna/okna.py 574279 data/js 45 --zkratky
-dilna/okna.py 574350 data/js 45 --zkratky --bez=MU.pw+MU.pwz
-dilna/okna.py 579777 data/js 45 --zkratky --bez=MU.pzl+MU.pl+MU.pz+MU.p+BV.x+BI.x+MX.pl+MX.pzl
-dilna/okna.py 573965 data/js 45 --zkratky
-dilna/okna.py 574287 data/js 45 --zkratky
-dilna/okna.py 574465 data/js 45 --zkratky
+dilna/zmeny.py 574546
+dilna/zmeny.py 547751
+dilna/zmeny.py 573931
+dilna/zmeny.py 573973
+dilna/zmeny.py 574341
+dilna/zmeny.py 547646
+dilna/zmeny.py 574023
+dilna/zmeny.py 547565
+dilna/zmeny.py 574180
+dilna/zmeny.py 574686
+dilna/zmeny.py 574074
+dilna/zmeny.py 573388
+dilna/zmeny.py 574236
+dilna/zmeny.py 574210
+dilna/zmeny.py 574422
+dilna/zmeny.py 574481
+dilna/zmeny.py 574562
+dilna/zmeny.py 573990
+dilna/zmeny.py 574082

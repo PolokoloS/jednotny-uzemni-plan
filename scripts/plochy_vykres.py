@@ -593,7 +593,7 @@ def podle_mrizky(V, P, zakl, sirky, pasy=()):
                     F += [x for x in plochy(g.difference(sjednot(F))) if x.area > .01]
                 for f in F:
                     q = f.intersection(r); d = [x for x in plochy(f.difference(r)) if chybi(u, x)]; c_, v, _, _ = M.dukaz(u, f)
-                    if d and q.area > .3 * D * D:
+                    if d and q.area > .3 * D * D and v >= .8:
                         out += [(por, k, x, True) for x in plochy(f.difference(sjednot(d)))] + [(por, k, x, False) for x in d]
                     else:
                         out.append((por, k, f, v >= .7 * c_ if c_ + v >= 2.5 else q.area >= .5 * f.area))
