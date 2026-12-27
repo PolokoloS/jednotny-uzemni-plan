@@ -71,7 +71,7 @@ MINIS = dict(PV='PU', ZV='ZP', DZ='DD', TI='TU', ZP='ZK', ZS='ZZ', W='WU', NZ='A
 ZPK = r'^[ZTPK]\.?\d+[a-z]?(?:-I+)?$'
 OBCE = {
     573868: dict(
-        nazev='Náchod', postup='nachod', bez_srafy=[(1742.4, 2843.3)],
+        nazev='Náchod', postup='nachod', bez_srafy=[(1742.4, 2843.3), (719.7, 4433.4)],
         # Z15a/l, Z15b/l, Z16b/l a P1/b mají ve výkresu barvu jiného typu, platí zkratka v ploše a text plánu
         rucne=[(1526.7, 4307.2, 'BV', None), (1528.9, 4282.6, 'ZS', None), (1469.4, 4350.8, 'ZS', None), (2768.6, 3054.1, 'ZP', None)],
         typ=dict(MINIS, OM='OK', SR='SX', DS3='DS', NSk='MU', NSv='MU', X='XX'),
