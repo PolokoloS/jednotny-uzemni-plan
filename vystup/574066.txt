@@ -1,7 +1,0 @@
-### 574066 list 1843 x 2384, stran 1, vyplni 0, textu 0, bilych car 0, obrazku 1
-  obrazek 7678x9934 v [0, 0, 1843, 2384]
-LEGENDA (barva, kryti, text)
-BARVY (skutecna plocha v bodech, pocet, zkratky uvnitr)
-ZKRATKY 
-BILE CARY sirka: 
-TEXTY S MERITKEM A NADPISY 
