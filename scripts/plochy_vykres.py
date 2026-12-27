@@ -194,9 +194,9 @@ OBCE = {
                  barvy={'#ff6666': 'BV', '#e59999': 'SV', '#ff9900': 'RI', '#ff00ff': 'OV', '#ff99ff': 'OM', '#ffff00': 'OS', '#66cc99': 'OH', '#996600': 'VZ', '#999999': 'VS', '#e5e5e5': 'PV',
                         '#00b266': 'ZV', '#00cc00': 'ZO', '#cccccc': 'DS', '#b2b2cc': 'DZ', '#b2b2e5': 'DX', '#7f7f7f': 'TI', '#997f7f': 'TO', '#66ffff': 'W', '#ffe5cc': 'NZ', '#99ff99': 'NL',
                         '#e5ffb2': 'NSpvo', '#ccccb2': 'NT'}),
-    574066: dict(nazev='Horní Radechová', postup='rastr', perioda=5.0, tol=11, sit='SV VZ DS TI W NL', ramy=['SV'], spoj={'W': 5, 'NSp': 4}, typ=dict(MINIS, VS='HU'),
-                 barvy={'#e8999c': 'SV', '#ff00fe': 'OV', '#989898': 'VS', '#976600': 'VZ', '#744c00': 'VZ', '#cccccc': 'DS', '#7e7e7e': 'TI', '#02b365': 'ZV', '#349800': 'ZS', '#65ffff': 'W',
-                        '#ffe4cc': 'NZ', '#e5ffb4': 'NSp', '#97ff9b': 'NL', '#a5f778': 'NL'}),
+    574066: dict(nazev='Horní Radechová', postup='rastr', perioda=5.0, tol=11, sit='SV DS TI W', ramy=['SV'], spoj={'W': 5, 'NSp': 4}, typ=dict(MINIS, VS='HU'),
+                 barvy={'#e8999c': 'SV', '#ff00fe': 'OV', '#989898': 'VS', '#976600': 'VZ', '#744c00': 'VZ*', '#cccccc': 'DS', '#7e7e7e': 'TI', '#02b365': 'ZV', '#349800': 'ZS', '#65ffff': 'W',
+                        '#ffe4cc': 'NZ', '#e5ffb4': 'NSp', '#97ff9b': 'NL', '#a5f778': 'NL*'}),
     574635: dict(nazev='Vysoká Srbská', postup='rastr', perioda=2.4, ramy=['BV'], ram_px=17, typ=dict(MINIS, BC='BI', OM='OX', OR='OX', NZp='AP', NZl='AL', NPi='NU'), oznaceni=r'^(?:[ZP]\d+[a-z]?|K-[LV]\d+)$',
                  barvy={'#cc0000': 'BH', '#ff0000': 'BC', '#ff6666': 'BV', '#ff9900': 'RI', '#ff99ff': 'OM', '#ff00ff': 'OR', '#ffff00': 'OS', '#66cc99': 'OH', '#e59999': 'SV', '#cccccc': 'DS',
                         '#7f7f7f': 'TI', '#997f7f': 'TO', '#996600': 'VZ', '#e5e5e5': 'PV', '#00cc00': 'ZO', '#339900': 'ZS', '#66ffff': 'W', '#ffe5cc': 'NZp', '#e5ffb2': 'NZl', '#99ff99': 'NL',
@@ -660,6 +660,9 @@ def doklady_site(a, K, zname, pal, sit):
     return plus, minus
 
 
+SHLUKY = []
+
+
 def z_rastru(V, c, L, H0, H):
     """Výkres jako obrázek s barvami legendy (i mírně zašuměnými z JPEG): typ dá barva, čáry a písmo doplní okolí, návrh se pozná podle bílé mřížky."""
     a, z = mozaika(V); b = H.bounds; o = (max(0, int(b[0] * z)), max(0, int(b[1] * z))); a = np.ascontiguousarray(a[o[1]:int(b[3] * z) + 1, o[0]:int(b[2] * z) + 1]); p = c['perioda'] * z
@@ -710,19 +713,28 @@ def z_rastru(V, c, L, H0, H):
         f[(cv2.morphologyEx(v_mezich(h), cv2.MORPH_OPEN, elip(sire)) > 0) & uvnitr] = 2 * kody.index(k) + 1
     f = nejblizsi(f, c.get('dosah', 12) * z); f[~uvnitr] = 0; f = cv2.medianBlur(f, 5)
     if c.get('sit'):                             # mřížka na jedné síti přes celý list: stav nebo návrh podle čar sítě v okně jedné periody, zvlášť pro každý typ
-        K = rasterio.features.sieve((f + 1) // 2, 120, connectivity=4); plus, minus = doklady_site(a, K, lab, np.array([(255, 255, 255)] + [rgb(next(h for h, x in c['barvy'].items() if x == k)) for k in kody]), spolecna_sit(a, uvnitr, p)); S = np.zeros(K.shape, np.uint8); w = (int(p * 1.15) | 1,) * 2
+        K = rasterio.features.sieve((f + 1) // 2, 120, connectivity=4); sit = spolecna_sit(a, uvnitr, p); plus, minus = doklady_site(a, K, lab, np.array([(255, 255, 255)] + [rgb(next(h for h, x in c['barvy'].items() if x == k)) for k in kody]), sit); S = np.zeros(K.shape, np.uint8); w = (int(p * 1.15) | 1,) * 2
         for i, k in enumerate(kody):
             m = K == i + 1
             if k not in c['sit'].split():        # legenda návrh tohoto typu nemá
                 S[m] = 1
             elif m.any():
                 ep, em = (cv2.boxFilter(((q > 0) & m).astype(np.float32), -1, w, normalize=False) for q in (plus, minus)); S[m & (ep + 3 * em >= 25)] = 1; S[m & (ep >= 25) & (ep > 3 * em)] = 2
-        S = nejblizsi(S, 1e9); f = np.where(K > 0, 2 * (K.astype(np.uint8) - 1) + np.maximum(S, 1), 0).astype(np.uint8)
+        S = np.maximum(nejblizsi(S, 1e9), 1); S[K == 0] = 0; cary = np.zeros(K.shape, np.uint8)
+        for osa, (q, u) in enumerate(sit):
+            for y in np.arange(u, K.shape[osa] - 1, q):
+                y = int(round(y)); cary[(slice(max(0, y - 1), y + 2), slice(None)) if osa == 0 else (slice(None), slice(max(0, y - 1), y + 2))] = 1
+        for i, k in enumerate(kody):             # shluk návrhu musí mít bílou na většině svých čar sítě, okraj popisku ji má jen na kousku
+            m = ((K == i + 1) & (S == 2)).astype(np.uint8)
+            if m.any():
+                n, cc, st, _ = shluky(m, 8); je, ma = np.bincount(cc[(m > 0) & (plus > 0)], minlength=n), np.bincount(cc[(m > 0) & (cary > 0)], minlength=n); podil = je / np.maximum(ma, 1); SHLUKY.extend((k, st[j, 4] / p / p, podil[j], *st[j, :4], o) for j in range(1, n) if st[j, 4] > 60)
+                pryc = (podil < .5) | (st[:, 4] < 1.1 * p * p); pryc[0] = False; S[(m > 0) & pryc[cc]] = 1
+        f = np.where(K > 0, 2 * (K.astype(np.uint8) - 1) + S, 0).astype(np.uint8)
         for i, k in enumerate(kody):
             if k in c['sit'].split():
                 cisti(f, i)
         f = cv2.medianBlur(f, 5)
-    return polygony(f, tridy, 12, z, o, sieve=c.get('sito', 80))
+    return [(k.rstrip('*'), 2 if k.endswith('*') else s, g) for k, s, g in polygony(f, tridy, 12, z, o, sieve=c.get('sito', 80))]
 
 
 # ---------------------------------------------------------------------------------------------------------------------
