@@ -12,5 +12,5 @@ pv.doklady_site, pv.polygony = doklady, polygony
 pv.z_rastru(V, c, L, H, H); a, pal = ZAZ['a'], ZAZ['pal'].astype(np.uint8); print('  sit', ZAZ['sit'])
 for i, w in enumerate(sys.argv[2:]):
     x0, y0, x1, y1 = [int(t) for t in w.split(',')]; s = (slice(y0, y1), slice(x0, x1)); A = a[s]; m = (A * .35 + 160).astype(np.uint8); m[ZAZ['plus'][s] > 0] = (230, 0, 0); m[ZAZ['minus'][s] > 0] = (0, 0, 255)
-    f = ZAZ['f'][s]; k = (f + 1) // 2; t = pal[k]; yy, xx = np.mgrid[0:f.shape[0], 0:f.shape[1]]; n = (f > 0) & (f % 2 == 0) & ((xx + yy) % 8 < 3); t[n] = 255; l = pal[ZAZ['lab'][s]]
+    f = ZAZ['f'][s]; k = (f + 1) // 2; t = pal[k].copy(); yy, xx = np.mgrid[0:f.shape[0], 0:f.shape[1]]; n = (f > 0) & (f % 2 == 0) & ((xx + yy) % 8 < 3); t[n] = 255; l = pal[ZAZ['lab'][s]]
     o = np.hstack([A, m, l, t]); Image.fromarray(cv2.resize(o, None, fx=1.5, fy=1.5, interpolation=cv2.INTER_NEAREST)).save(f'vystup/l/{kod}_{i}.png')
