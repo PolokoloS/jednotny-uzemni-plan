@@ -183,6 +183,12 @@ if os.path.exists(js_out):
 if os.path.isdir(js_dir):
     shutil.copytree(js_dir, js_out)
     print(f'dist/js: {len(os.listdir(js_out))} obcí s plochami s typem ze souboru')
+    # jejich přesné hranice (scripts/js_hranice.py), aby mapa ani karta těchto obcí nečekaly na ČÚZK
+    js_hr = json.load(open(os.path.join(ROOT, 'data/js_hranice.json'), encoding='utf-8'))
+    chybi = sorted(f[:-5] for f in os.listdir(js_dir) if f.endswith('.json') and f[:-5] not in js_hr['o'])
+    if chybi:
+        sys.exit(f'data/js_hranice.json nemá hranici obcí {", ".join(chybi)}: spusťte python scripts/js_hranice.py')
+    shutil.copyfile(os.path.join(ROOT, 'data/js_hranice.json'), os.path.join(js_out, 'hranice.json'))
 
 # Dlaždice výkresů z PDF
 vyk_dir, vyk_out = os.path.join(ROOT, 'data/vykresy'), os.path.join(ROOT, 'dist/vykresy')

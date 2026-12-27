@@ -4,6 +4,17 @@ Paměť pro přerušení a komprimaci kontextu. Po pokynu „pokračuj“ přeč
 
 Zadání (29. 10. 2026, přednáška): Fáze 1 pokrytí (všech 14 krajských měst, všechna sídla ORP, co nejvíc obcí), Fáze 2 zážitek na předvedení. Na konci jeden PR `prace` → `main`, odkaz na náhled, merge až na „nasaď“.
 
+## Ukázka a prohlídka v Náchodě (27. 12. 2026, větev `ukazka-nachod`)
+
+Zadání: ukázka má být tam, kde mapa funguje, tedy v Náchodě, ne v Lounech. Místa, kde plán v mapě není, do ní nepatří.
+
+- [x] První návštěva, šipka „Klikněte sem“, příklady v úvodu a prohlídka jsou v Náchodě: nezastavěný pozemek 1064 u nemocnice, celý v navržené ploše BI (8 567 m²), karta má podíly, verdikty se stranami i regulativy.
+- [x] Prohlídka má osm kroků: město, klik na pozemek, rodinný dům, co se chystá, dnes a podle plánu, Hronov, celá republika, QR kód. Vypadl krok „Kde plán v mapě zatím není“ (Blatec) a Hradec Králové s Prahou, u kterých je jen obrázek výkresu bez typu plochy. V příkladech je místo nich okolí Náchoda a Liberec.
+- [x] Nápověda u plánů z dat krajů a měst už nepíše „Jednotná data tu zatím nejsou“, ale co má člověk udělat.
+- [x] Okno prohlídky nezakrývá ukazované místo (střed výřezu i mapa republiky počítají s jeho výškou). Karta v prohlídce v nižším okně sama popojede k tomu, co se na pozemku smí. Hlášení o výpadku cizího serveru se přes prohlídku neukazuje.
+- [x] Náchod a dalších 22 obcí s plochami ze souboru nestojí na ČÚZK: přesné hranice obcí jsou na webu (`data/js_hranice.json`, `scripts/js_hranice.py`, 76 KB). Když katastr neodpoví, nebo mu to trvá přes 6 vteřin, mapa plochy nakreslí a karta ukáže typ a podmínky plánu, údaje o pozemku doplní, až přijdou. Dřív byla mapa v tu chvíli prázdná a karta tvrdila, že obec plán v mapě nemá.
+- [x] Smoke testy: celá prohlídka krok za krokem bez jediného místa bez plánu, Náchod se zablokovaným ČÚZK, hranice ke každé obci s plochami.
+
 ## Plynulý posun mapy nad městem (27. 12. 2026, větev `rychly-posun`)
 
 Zadání: odstranit zaseknutí mapy po posunu nad celým městem, které zůstalo po PR #13.
