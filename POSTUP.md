@@ -15,7 +15,9 @@ Zadání: odstranit zaseknutí mapy po posunu nad celým městem, které zůstal
 - [x] Kontrola vzhledu: stará a nová verze vedle sebe ve třech režimech, sedm míst na počítači a tři na telefonu, liší se jen vyhlazením hran a tím, že obrys navržené plochy je teď vidět celý (návrh se kreslí navrch). Po posunech, přiblížení, rychlém přepínání režimů, vypnutí vrstvy, změně motivu, velikosti okna a výpadku souboru obce vypadá mapa stejně jako čerstvě načtená.
 - [x] Oprava navíc: při přepnutí světlého a tmavého motivu se plochy z krajů a měst překreslí hned, ne až po dalším posunu.
 - [x] Nový smoke test „posun mapy plochy nepřekresluje“: stará verze při čtyřech posunech nakreslí 16 až 22 tisíc výplní, nová do sta.
-- [ ] Všechny smoke testy proti živým službám, PR, nasazení, kontrola produkce.
+- [x] PR #14 (https://github.com/PolokoloS/jednotny-uzemni-plan/pull/14), CI prošlo, všech 47 testů proti živým službám napoprvé. Louny trvaly přes minutu, z GitHubu neodpověděl server Ústeckého kraje a karta ukázala uložený výsledek.
+- [x] Nasazení (jedno, merge `06adbd4b`, 27. 12. 2026). Kód stránky na produkci je stejný jako v sestavení, Netlify do hlavičky přidává jen svůj komentář. CI na `main` prošlo.
+- [x] Kontrola na produkci: Náchod v pohledu na celé město, čtyři posuny myší s nejdelší prodlevou 0, 133, 50 a 50 ms (133 ms při načtení sousedních obcí), obě tlačítka mapu přebarví. Karty: Bražec 335/12 BI návrh 100 %, Police (st. 22) SC 100 %, Liberec (1933/1) BU návrh 87 % a ZU 13 %, Hronov (1061) Městská zástavba. Stránka bez chyb.
 
 ## Náchodsko jako Liberec (26. 12. 2026, větev `nachodsko-plochy`)
 
@@ -187,7 +189,7 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
 - PR #8 (větev `zaloha`) nasazený 16. 12. 2026 (merge 66630098), PR #9 (větev `typ-z-popisu`) nasazený 16. 12. 2026 (merge 68abd5e2), PR #10 (větev `jck-zalozni`) nasazený 20. 12. 2026 (merge 663b0771), produkce ověřená.
 - PR #11 (větev `vyuziti-nachod`) nasazený 26. 12. 2026 (merge 2b3e0391), produkce ověřená (308/2 beze změny).
 - PR #12 (větev `nachodsko`) nasazený 26. 12. 2026 (merge 155eec1b), PR #13 (větev `nachodsko-plochy`) nasazený 26. 12. 2026 (merge ccc04e66), produkce ověřená.
-- Větev `rychly-posun` (27. 12. 2026): hotová, čeká na testy proti živým službám, PR a „nasaď“.
+- PR #14 (větev `rychly-posun`) nasazený 27. 12. 2026 (merge 06adbd4b), produkce ověřená. Nic rozdělaného nezbývá.
 
 ## Další kroky
 
