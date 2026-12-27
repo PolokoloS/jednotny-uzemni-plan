@@ -28,7 +28,7 @@ import rasterio.features
 import shapely
 from pyproj import Transformer
 from shapely import STRtree
-from shapely.geometry import Point, Polygon, box, shape
+from shapely.geometry import LineString, Point, Polygon, box, shape
 from shapely.geometry.polygon import orient
 from shapely.prepared import prep
 
@@ -71,7 +71,7 @@ MINIS = dict(PV='PU', ZV='ZP', DZ='DD', TI='TU', ZP='ZK', ZS='ZZ', W='WU', NZ='A
 ZPK = r'^[ZTPK]\.?\d+[a-z]?(?:-I+)?$'
 OBCE = {
     573868: dict(
-        nazev='Náchod', postup='nachod', typ=dict(MINIS, OM='OK', SR='SX', DS3='DS', NSk='MU', NSv='MU', X='XX'),
+        nazev='Náchod', postup='nachod', bez_srafy=[(1742.4, 2843.3)], typ=dict(MINIS, OM='OK', SR='SX', DS3='DS', NSk='MU', NSv='MU', X='XX'),
         oznaceni=r'^(?:[ZP]\d+[a-z]?/[a-z]+|ZDk\d+[a-z]?)$', oznaceni_jen={'ZD': 'D'}),
     574082: dict(
         nazev='Hronov', tol=2, mrizka=[0.6], jen_navrh={'MU': 'MU.r'}, typ={'MU.r': 'MU'},
@@ -1078,7 +1078,7 @@ def rozdily(r):
 # ---------------------------------------------------------------------------------------------------------------------
 # Obec
 # ---------------------------------------------------------------------------------------------------------------------
-def nachod(V, H):
+def nachod(V, H, body=()):
     """Náchod: typ podle barvy a krytí, návrh je šrafa skoro bílou barvou #fffafa, od 586100. objektu se kreslí jen popisky."""
     P, zakl = vyber(V, lambda b, kr, s: NACHOD.get((b, round(kr, 1))) or NACHOD.get((b, None)), H, do=586100)
     # technická infrastruktura je ve výkresu složená z ploch VD, TI a VL přes sebe, platí fialová TI
@@ -1089,20 +1089,22 @@ def nachod(V, H):
     gar = [g for g in plochy(sjednot(p[2] for p in P if p[1] == 'TI').buffer(.15).buffer(-.15)) if {k[0] for k, b in ZK.items() if g.distance(b) < 4} == {'DS3'}]
     P = [(s, 'DS3' if k == 'TI' and any(g.intersection(x.buffer(.3)).area > .5 * g.area for x in gar) else k, g) for s, k, g in P]
     f = podil_bile(V, [(s, k, g.buffer(-.4)) for s, k, g in P], zakl, 2.0, (255, 250, 250)); X = [(s, k, 2 if k in NACHOD_NAVRH and x >= .045 else 1, g) for (s, k, g), x in zip(P, f)]
-    return [(k, n, g) for s, k, st, h in X for n, g in (bez_srafy(V, s, h, zakl) if st == 2 else [(1, h)])]
+    return [(k, n, g) for s, k, st, h in X for n, g in (bez_srafy(V, s, h, zakl, body) if st == 2 else [(1, h)])]
 
 
-def bez_srafy(V, s, g, zakl, z=3.0, okno=11):
+def bez_srafy(V, s, g, zakl, body=(), z=3.0, okno=11):
     """Výplň se šrafou návrhu jen na části: kus mezi čarami výkresu, kde šrafa chybí, je dnešní stav."""
     b = g.buffer(2).bounds; img, off = V.obraz(b, z); m = (id_mapa([g.buffer(-.4)], img.shape[:2], z, off) >= 0).astype(np.float32); px = img.astype(np.int16)
     bila = ((np.abs(px - (255, 250, 250)) <= 5).all(2) & (m > 0)).astype(np.float32); n = int(okno * z); de, nu = (cv2.boxFilter(x, -1, (n, n), normalize=False, borderType=cv2.BORDER_CONSTANT) for x in (m, bila))
     prazdno = ((nu < .01 * de) & (de > .12 * n * n) & (m > 0)).astype(np.uint8)      # v okně širším než rozteč šrafy není nic bílého
-    if not prazdno.any():
+    if not prazdno.any() and not any(g.contains(Point(*q)) for q in body):
         return [(2, g)]
-    cary, TC = V.tmave(); c = cary[TC.query(g, predicate='intersects')]
-    F = [x for x in shapely.get_parts(shapely.polygonize([shapely.unary_union([g.boundary, *shapely.intersection(c, g)])])) if g.contains(x.representative_point())] if len(c) else [g]
+    # dělicí čáry: hranice parcel a bílý obrys šrafy, o kousek prodloužené, protože ke kraji výplně přesně nedosahují
+    cary, TC = V.tmave(); o = box(*b); L = [np.asarray(q.coords) for q in cary[TC.query(o, predicate='intersects')]] + [np.array([p, q]) for _, p, q in V.bile if min(p[0], q[0]) < b[2] and max(p[0], q[0]) > b[0] and min(p[1], q[1]) < b[3] and max(p[1], q[1]) > b[1] and p != q]
+    c = [LineString([p - u, q + u]) for p, q in L for u in [(q - p) / max(np.hypot(*(q - p)), 1e-9) * 1.2]]; c = [x for x in shapely.intersection(np.array(c, dtype=object), g) if not x.is_empty] if c else []
+    F = [x for x in shapely.get_parts(shapely.polygonize([shapely.unary_union([g.boundary, *c])])) if g.contains(x.representative_point())] if c else [g]
     M = id_mapa(F, img.shape[:2], z, off); i = np.arange(len(F)); A = np.bincount(M[M >= 0], minlength=len(F)); pr = np.bincount(M[(M >= 0) & (prazdno > 0)], minlength=len(F)) / np.maximum(A, 1); bi = np.bincount(M[(M >= 0) & (bila > 0)], minlength=len(F)) / np.maximum(A, 1)
-    stav = sjednot([F[k] for k in i if bi[k] < .012 and pr[k] > .25]).buffer(.6).buffer(-.6)
+    stav = sjednot([F[k] for k in i if (bi[k] < .012 and pr[k] > .25) or any(F[k].contains(Point(*q)) for q in body)]).buffer(.6).buffer(-.6)
     if stav.is_empty or stav.area < 25:
         return [(2, g)]
     stav = sjednot([stav, *[F[k] for k in i if bi[k] < .012 and F[k].area < 60 and F[k].intersection(stav.buffer(.8)).area > .02 and F[k].boundary.intersection(stav.buffer(.8)).length > .55 * F[k].length]]).buffer(.6).buffer(-.6).intersection(g)
@@ -1191,7 +1193,7 @@ def obec(kod, pdf, out):
         o = cast.get('oblast'); raster_h = V.p.get_pixmap(matrix=fitz.Matrix(100 / 72, 100 / 72), alpha=False).height if o else 0; raster_w = V.w * 100 / 72
         L = Vlicovani(v['casti'][i]['transformace'] if c.get('casti') else v['transformace'], c.get('dpi', 100), (int(o[0] * raster_w), int(o[1] * raster_h)) if o else (0, 0))
         hm = kusy[cast['kus']] if 'kus' in cast else sjednot(kusy); hp = hranice_presna(kod); H0, H = L.do_pdf(hm), L.do_pdf(hm.buffer(150))
-        X = nachod(V, H) if c.get('postup') == 'nachod' else z_obrazku(V, c, L, H0, H) if c.get('postup') == 'obrazek' else z_rastru(V, c, L, H0, L.do_pdf(hp.buffer(3)) if hp else H) if c.get('postup') == 'rastr' else plochy_vykresu(V, {**c, '_presne': L.do_pdf(hp.buffer(-3)) if hp else H0}, L, H0, H, cast)
+        X = nachod(V, H, c.get('bez_srafy', ())) if c.get('postup') == 'nachod' else z_obrazku(V, c, L, H0, H) if c.get('postup') == 'obrazek' else z_rastru(V, c, L, H0, L.do_pdf(hp.buffer(3)) if hp else H) if c.get('postup') == 'rastr' else plochy_vykresu(V, {**c, '_presne': L.do_pdf(hp.buffer(-3)) if hp else H0}, L, H0, H, cast)
         Q = uhlad(sloz(bez_prekryvu(X)), *((25, 2.5) if c.get('postup') in ('obrazek', 'rastr') else ()))
         for x, y, k, s in c.get('rucne', []):
             Q = [(k or a, s or b, g) if g.contains(Point(x, y)) else (a, b, g) for a, b, g in Q]
