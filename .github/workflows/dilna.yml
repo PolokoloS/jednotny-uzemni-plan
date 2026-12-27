@@ -4,7 +4,7 @@ on:
   push:
     branches: [dilna]
 permissions:
-  contents: read
+  contents: write
 jobs:
   beh:
     runs-on: ubuntu-24.04
@@ -19,9 +19,11 @@ jobs:
           mkdir -p vystup
           if [ -f dilna/pozadavky.txt ]; then pip install -q -r dilna/pozadavky.txt; fi
           python -u dilna/beh.py
-      - uses: actions/upload-artifact@v7
+      - name: Vysledky zpatky do vetve
         if: always()
-        with:
-          name: vystup
-          path: vystup
-          retention-days: 3
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Dílna: výsledky běhu" || exit 0
+          git push origin HEAD:dilna
