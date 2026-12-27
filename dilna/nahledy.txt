@@ -1,6 +1,2 @@
-573981
-574465 --nahled
-574635 --obrazky --nahled
-573884 --obrazky --sit --nahled
-574066 --obrazky --sit --nahled
-574651 --obrazky --sit --nahled
+574465
+574562
