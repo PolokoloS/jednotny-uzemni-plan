@@ -1,1 +1,19 @@
-dilna/mriz.py 573931 573973 573388 574210 574236 574422 574481 574562 573981
+dilna/pismo.py 574082
+dilna/pismo.py 573990
+dilna/pismo.py 574341
+dilna/pismo.py 574546
+dilna/pismo.py 547646
+dilna/pismo.py 574023
+dilna/pismo.py 574074
+dilna/pismo.py 547751
+dilna/pismo.py 547565
+dilna/pismo.py 574180
+dilna/pismo.py 574686
+dilna/pismo.py 573931
+dilna/pismo.py 573973
+dilna/pismo.py 573388
+dilna/pismo.py 574210
+dilna/pismo.py 574236
+dilna/pismo.py 574422
+dilna/pismo.py 574481
+dilna/pismo.py 574562

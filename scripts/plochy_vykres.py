@@ -19,7 +19,7 @@ Spuštění: python scripts/plochy_vykres.py --pdf <adresář s <kód>.pdf> [--o
 PDF jsou stejná jako pro scripts/vykresy.py (adresy v data/vykresy_zdroje.json).
 Potřebuje: pip install pymupdf numpy opencv-python-headless shapely pyproj rasterio
 """
-import argparse, collections, gzip, json, os, re, sys, time
+import argparse, collections, gzip, json, math, os, re, sys, time
 
 import cv2
 import numpy as np
@@ -333,6 +333,12 @@ class Vlicovani:
 # ---------------------------------------------------------------------------------------------------------------------
 # Výkres: výplně, texty, bílé čáry, obrázek po dlaždicích
 # ---------------------------------------------------------------------------------------------------------------------
+def pismeno(items):
+    """Obrys písmene: jedna cesta z navazujících úseček. Čáry mřížky na sebe nenavazují, ani když jsou v jedné cestě všechny."""
+    c = [i for i in items if i[0] in 'lc']
+    return len(c) > 3 and sum(math.dist(a[-1], b[1]) < .02 for a, b in zip(c, c[1:])) >= .5 * (len(c) - 1)
+
+
 class Vykres:
     def __init__(s, cesta):
         s.doc = fitz.open(cesta); s.p = s.doc[0]; s._dl = None
@@ -347,7 +353,7 @@ class Vykres:
             c = d.get('color')
             if d['type'] in ('s', 'fs') and c and len(c) == 3 and min(c) > .97:
                 s.bile += [(round(d.get('width') or 0, 2), i[1], i[2]) for i in d['items'] if i[0] == 'l']
-                s.obrysy += [len(d['items']) > 3] * sum(i[0] == 'l' for i in d['items'])
+                s.obrysy += [pismeno(d['items'])] * sum(i[0] == 'l' for i in d['items'])
         s.texty = [(sp['text'].strip(), box(*sp['bbox'])) for b in s.p.get_text('dict')['blocks'] for l in b.get('lines', []) for sp in l['spans'] if sp['text'].strip()]
 
     def cary(s, styly):
