@@ -151,7 +151,7 @@ OBCE = {
     573931: dict(nazev='Brzice', mrizka=[1.0], typ=dict(PZ='ZP', AZ='AU', LE='LU', MN='MU'), oznaceni=ZPK,
                  barvy={'#ffe600': 'RI', '#ffd732': 'RX', '#dc508c': 'OV', '#d2286e': 'OK', '#ffff7d': 'OS', '#cdc396': 'OH', '#739b00': 'PZ', '#93ff93': 'ZO', '#e59999': 'SV', '#faf5eb': 'DS',
                         '#d2bcd4': 'TW', '#beb991': 'VZ', '#6bebff': 'WT', '#fff9c6': 'AZ', '#6ab085': 'LE', '#e5ffb2': 'MN'}),
-    573973: dict(nazev='Česká Čermná', mrizka=[0.96], zkratky=[('TU', 'TO')], typ={'MU.pz': 'MU'}, oznaceni=ZPK,
+    573973: dict(nazev='Česká Čermná', mrizka=[0.96], navrh_body=[(1994.79, 990.6), (2037.83, 1043.64)], zkratky=[('TU', 'TO')], typ={'MU.pz': 'MU'}, oznaceni=ZPK,
                  barvy={'#e01616': 'BH', '#ffaa0f': 'BV', '#ffe600': 'RI', '#ffc80f': 'RH', '#dc2878': 'OU', '#ffff7d': 'OS', '#cdc396': 'OH', '#e59999': 'SV', '#ffdcaf': 'DS', '#d2bcd4': 'TU',
                         '#beb991': 'VZ', '#a0a0b9': 'HU', '#bebecd': 'HU', '#faf5eb': 'PU', '#648700': 'ZP', '#a0dc6e': 'ZZ', '#93ff93': 'ZO', '#6bebff': 'WT', '#fff9c6': 'AU', '#6ab085': 'LU',
                         '#a0d2a0': 'NU', '#e5ffb2': 'MU.pz'}),
@@ -194,14 +194,14 @@ OBCE = {
                  barvy={'#ff6666': 'BV', '#e59999': 'SV', '#ff9900': 'RI', '#ff00ff': 'OV', '#ff99ff': 'OM', '#ffff00': 'OS', '#66cc99': 'OH', '#996600': 'VZ', '#999999': 'VS', '#e5e5e5': 'PV',
                         '#00b266': 'ZV', '#00cc00': 'ZO', '#cccccc': 'DS', '#b2b2cc': 'DZ', '#b2b2e5': 'DX', '#7f7f7f': 'TI', '#997f7f': 'TO', '#66ffff': 'W', '#ffe5cc': 'NZ', '#99ff99': 'NL',
                         '#e5ffb2': 'NSpvo', '#ccccb2': 'NT'}),
-    574066: dict(nazev='Horní Radechová', postup='rastr', perioda=5.0, tol=11, bila=(205, 22), ramy=['SV'], spoj={'W': 5, 'NSp': 4}, typ=dict(MINIS, VS='HU'),
+    574066: dict(nazev='Horní Radechová', postup='rastr', perioda=5.0, tol=11, bila=244, ramy=['SV'], spoj={'W': 5, 'NSp': 4}, typ=dict(MINIS, VS='HU'),
                  barvy={'#e8999c': 'SV', '#ff00fe': 'OV', '#989898': 'VS', '#976600': 'VZ', '#744c00': 'VZ', '#cccccc': 'DS', '#7e7e7e': 'TI', '#02b365': 'ZV', '#349800': 'ZS', '#65ffff': 'W',
                         '#ffe4cc': 'NZ', '#e5ffb4': 'NSp', '#97ff9b': 'NL', '#a5f778': 'NL'}),
     574635: dict(nazev='Vysoká Srbská', postup='rastr', perioda=2.4, ramy=['BV'], typ=dict(MINIS, BC='BI', OM='OX', OR='OX', NZp='AP', NZl='AL', NPi='NU'), oznaceni=r'^(?:[ZP]\d+[a-z]?|K-[LV]\d+)$',
                  barvy={'#cc0000': 'BH', '#ff0000': 'BC', '#ff6666': 'BV', '#ff9900': 'RI', '#ff99ff': 'OM', '#ff00ff': 'OR', '#ffff00': 'OS', '#66cc99': 'OH', '#e59999': 'SV', '#cccccc': 'DS',
                         '#7f7f7f': 'TI', '#997f7f': 'TO', '#996600': 'VZ', '#e5e5e5': 'PV', '#00cc00': 'ZO', '#339900': 'ZS', '#66ffff': 'W', '#ffe5cc': 'NZp', '#e5ffb2': 'NZl', '#99ff99': 'NL',
                         '#b2ffe5': 'NPi'}),
-    574651: dict(nazev='Zábrodí', postup='rastr', perioda=4.92, tol=12, bila=(210, 20), ramy=['BV', 'VD'], spoj={'PV': 3}, pruhy_cary={'#4d4d4d': ('DS', 7)}, typ=dict(MINIS, RN='RO', OM='OK', X='VE', NSx='MU'),
+    574651: dict(nazev='Zábrodí', postup='rastr', perioda=4.92, tol=12, bila=246, ramy=['BV', 'VD'], spoj={'PV': 3}, pruhy_cary={'#4d4d4d': ('DS', 7)}, typ=dict(MINIS, RN='RO', OM='OK', X='VE', NSx='MU'),
                  barvy={'#cc0001': 'BH', '#ff4100': 'BV', '#fe9900': 'RI', '#fecc35': 'RN', '#ff00ff': 'OV', '#ff9aff': 'OM', '#ffff01': 'OS', '#fc8d93': 'SV', '#cdcdcd': 'DS', '#7f7f7f': 'TI',
                         '#807ffe': 'VD', '#9a6600': 'VZ', '#804cb1': 'X', '#e5e5e5': 'PV', '#00b266': 'ZV', '#339a03': 'ZS', '#b1ffff': 'W', '#ffeee0': 'NZ', '#7cc559': 'NL', '#0fff9a': 'NP',
                         '#d6ff80': 'NSx'}),
@@ -613,11 +613,11 @@ def mozaika(V):
     return a, z
 
 
-def bila_mrizka(a, uvnitr, p, prah, rozdil):
-    """Čáry bílé mřížky v obrázku: světlejší než okolí po obou stranách, rovné a stejná čára leží i o periodu vedle. Bílé okraje písmen tím neprojdou."""
-    mn = cv2.min(cv2.min(a[..., 0], a[..., 1]), a[..., 2]); mn[~uvnitr] = 0; n, dl = int(round(p)), max(6, int(.6 * p)); out = np.zeros_like(mn)
+def bila_mrizka(a, uvnitr, p, prah):
+    """Čáry bílé mřížky v obrázku: jas bílé, světlejší než okolí po obou stranách, rovné a stejná čára leží i o periodu vedle. Bílé okraje písmen tím neprojdou."""
+    jas = cv2.cvtColor(a, cv2.COLOR_RGB2GRAY); jas[~uvnitr] = 0; n, dl = int(round(p)), max(6, int(.6 * p)); out = np.zeros_like(jas)
     for svisle in (0, 1):
-        t = np.ascontiguousarray(mn.T) if svisle else mn; th = cv2.morphologyEx(t, cv2.MORPH_TOPHAT, np.ones((9, 1), np.uint8)); w = (((th >= rozdil) & (t >= prah)) | ((th >= 60) & (t >= min(prah, 140)))).astype(np.uint8)
+        t = np.ascontiguousarray(jas.T) if svisle else jas; w = ((cv2.morphologyEx(t, cv2.MORPH_TOPHAT, np.ones((9, 1), np.uint8)) >= 10) & (t >= prah)).astype(np.uint8)
         h = cv2.morphologyEx(cv2.morphologyEx(w, cv2.MORPH_CLOSE, np.ones((1, 5), np.uint8)), cv2.MORPH_OPEN, np.ones((1, dl), np.uint8)); s = cv2.dilate(h, np.ones((5, 1), np.uint8)); v = np.zeros_like(h); v[n:] |= s[:-n]; v[:-n] |= s[n:]; h &= v
         out |= h.T if svisle else h
     # osamocené rovné kousky (písmo) pryč: shluk musí mít čar aspoň za čtyři periody
@@ -629,7 +629,7 @@ def bila_mrizka(a, uvnitr, p, prah, rozdil):
 def z_rastru(V, c, L, H0, H):
     """Výkres jako obrázek s barvami legendy (i mírně zašuměnými z JPEG): kousky jedné barvy, návrh ohraničuje bílá mřížka, čáry a písmo doplní okolí."""
     a, z = mozaika(V); b = H.bounds; o = (max(0, int(b[0] * z)), max(0, int(b[1] * z))); a = np.ascontiguousarray(a[o[1]:int(b[3] * z) + 1, o[0]:int(b[2] * z) + 1]); p = c['perioda'] * z
-    tol, sum_ = c.get('tol', 1), c.get('tol', 1) > 4; uvnitr = id_mapa([H], a.shape[:2], z, o) >= 0; m3 = np.ones((3, 3), np.uint8); mr = bila_mrizka(a, uvnitr, p, *c.get('bila', (250, 20))); u_cary = cv2.dilate(mr, np.ones((7, 7) if sum_ else (5, 5), np.uint8)) > 0
+    tol, sum_ = c.get('tol', 1), c.get('tol', 1) > 4; uvnitr = id_mapa([H], a.shape[:2], z, o) >= 0; m3 = np.ones((3, 3), np.uint8); mr = bila_mrizka(a, uvnitr, p, c.get('bila', 250)); u_cary = cv2.dilate(mr, np.ones((7, 7) if sum_ else (5, 5), np.uint8)) > 0
     print(f'  obrázek {a.shape[1]} × {a.shape[0]}, {z:.3f} px na bod, mřížka po {p:.2f} px, čar mřížky {int(mr.sum())} px'); s = cv2.medianBlur(a, 3) if sum_ else a; kody = list(dict.fromkeys(c['barvy'].values())); f = np.zeros(a.shape[:2], np.uint8)
     for i, k in enumerate(kody):
         m = np.zeros(a.shape[:2], np.uint8)
