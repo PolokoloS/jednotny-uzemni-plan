@@ -339,7 +339,7 @@ class Vykres:
         if s.p.rotation:                    # list otočený příznakem: cesty a texty by zůstaly v souřadnicích neotočeného listu
             s.p.remove_rotation()
         s.w, s.h = s.p.rect.width, s.p.rect.height
-        s.vyplne, s.bile = [], []           # (pořadí, barva, krytí, obdélník, cesta), (šířka, úsečka)
+        s.vyplne, s.bile, s.obrysy = [], [], []           # (pořadí, barva, krytí, obdélník, cesta), (šířka, úsečka), je úsečka z obrysu písmene
         for d in s.p.get_cdrawings():
             f = d.get('fill')
             if d['type'] in ('f', 'fs') and f and len(f) == 3:
@@ -347,6 +347,7 @@ class Vykres:
             c = d.get('color')
             if d['type'] in ('s', 'fs') and c and len(c) == 3 and min(c) > .97:
                 s.bile += [(round(d.get('width') or 0, 2), i[1], i[2]) for i in d['items'] if i[0] == 'l']
+                s.obrysy += [len(d['items']) > 3] * sum(i[0] == 'l' for i in d['items'])
         s.texty = [(sp['text'].strip(), box(*sp['bbox'])) for b in s.p.get_text('dict')['blocks'] for l in b.get('lines', []) for sp in l['spans'] if sp['text'].strip()]
 
     def cary(s, styly):
@@ -413,9 +414,9 @@ def puvodni(P, okoli=15, mezera=12):
     return sk
 
 
-def delka_mrizky(V, P, sk, sirky, styly=()):
+def delka_mrizky(V, P, sk, sirky, styly=(), bez_pisma=False):
     """Délka čar bílé mřížky (nebo čar zadaných stylů) na jednotku plochy, když jsou ve výkresu oříznuté na plochy změn."""
-    L = [(a, b) for w, a, b in V.bile if w in sirky and (abs(a[0] - b[0]) < .05 or abs(a[1] - b[1]) < .05)] + (V.cary(styly) if styly else [])
+    L = [(a, b) for (w, a, b), o in zip(V.bile, V.obrysy) if w in sirky and not (bez_pisma and o) and (abs(a[0] - b[0]) < .05 or abs(a[1] - b[1]) < .05)] + (V.cary(styly) if styly else [])
     G = np.array([p[2] for p in P], dtype=object); n = sk.max() + 1; A = np.bincount(sk, shapely.area(G), minlength=n)
     if not L:
         return np.zeros(n)
@@ -903,7 +904,7 @@ def plochy_vykresu(V, c, L, H0, H, cast):
         P = podle_zkratek(V, P, c['zkratky'])
     print(f'  výplní {n0}, po překryvech {len(P)}')
     if c.get('mrizka') or c.get('mrizka_cary'):
-        sk = np.arange(len(P)) if len(P) < 2500 else puvodni(P); st = delka_mrizky(V, P, sk, c.get('mrizka', []), c.get('mrizka_cary', ()))[sk] >= .15
+        sk = np.arange(len(P)) if len(P) < 2500 else puvodni(P); st = delka_mrizky(V, P, sk, c.get('mrizka', []), c.get('mrizka_cary', ()), c.get('bez_pisma'))[sk] >= c.get('mrizka_prah', .15)
     elif c.get('vzor') or c.get('bily_navrh'):
         st = np.zeros(len(P), bool)          # návrh má vzorek místo výplně, doplní ho z_der
     else:
