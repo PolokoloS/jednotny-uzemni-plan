@@ -1083,7 +1083,7 @@ def nachod(V, H):
     P, zakl = vyber(V, lambda b, kr, s: NACHOD.get((b, round(kr, 1))) or NACHOD.get((b, None)), H, do=586100)
     # technická infrastruktura je ve výkresu složená z ploch VD, TI a VL přes sebe, platí fialová TI
     P = sorted([(9999.5 if k == 'TI' and s < 9999 else s, 'PVn' if k == 'PV' and s > 8000 else k, g) for s, k, g in P], key=lambda x: x[0]); zakl[9999.5] = (0, 0, 0)
-    P = podle_zkratek(V, P, [('PVn', 'PV'), ('PVn', 'VL'), ('PVn', 'DS3'), ('VL', 'DS3'), ('VL', 'PV'), ('SM', 'VZ'), ('VZ', 'SM')]); P = prekryvy([(s, 'PV' if k == 'PVn' else k, g) for s, k, g in P])
+    P = podle_zkratek(V, P, [('PVn', 'PV'), ('PVn', 'VL'), ('PVn', 'DS3'), ('VL', 'DS3'), ('VL', 'PV'), ('SM', 'VZ'), ('VZ', 'SM'), ('ZV', 'ZS'), ('BI', 'BV')]); P = prekryvy([(s, 'PV' if k == 'PVn' else k, g) for s, k, g in P])      # Z15a/l, Z15b/l a Z16b/l mají barvu jiného typu, zkratka sedí s textem plánu
     # garáže (DS3) mají stejnou barvu jako TI, odliší je zkratka vedle
     ZK = {(t, round(b.bounds[0]), round(b.bounds[1])): b for t, b in V.texty if t in ('DS1', 'DS2', 'DS3', 'DS4', 'TI')}
     gar = [g for g in plochy(sjednot(p[2] for p in P if p[1] == 'TI').buffer(.15).buffer(-.15)) if {k[0] for k, b in ZK.items() if g.distance(b) < 4} == {'DS3'}]
