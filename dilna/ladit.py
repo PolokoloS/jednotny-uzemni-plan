@@ -33,10 +33,11 @@ for n, a in enumerate(sys.argv[2:]):
     print(f'okno {n} [{x:.0f}, {y:.0f}] D {m.D:.2f}')
     TU = shapely.STRtree(m.U)
     for s, k, g in P:
-        if g.intersects(W) and g.intersection(W).area > 8:
-            i = next((i for i in TU.query(g.representative_point(), predicate='intersects')), -1); ch, vi = m.dukaz(i, g); q = g.intersection(m.R[i]).area if i in m.R else 0
+        if g.intersects(W) and g.intersection(W).area > 25:
+            i = next((i for i in TU.query(g.representative_point(), predicate='intersects')), -1); ch, vi, ne, za = m.dukaz(i, g); q = g.intersection(m.R[i]).area if i in m.R else 0
             no = pv.sjednot([h for s2, k2, h, st in X if st and h.intersects(g)]).intersection(g).area; e = shapely.get_coordinates(g)
-            print(f'   {k} poradi {s} plocha {g.area:.0f} zakl {zakl[s]} chybi {ch:.1f} videt {vi:.1f} R {q:.0f} -> navrh {100 * no / g.area:.0f} %, u {i}, box {[round(t) for t in g.bounds]}')
+            casti = [(round(x.area), *[round(t, 1) for t in m.dukaz(i, x)]) for x in pv.plochy(g.difference(m.R[i])) if x.area > 5 and x.intersects(W)] if i in m.R else []
+            print(f'   {k} poradi {s} plocha {g.area:.0f} zakl {zakl[s]} chybi {ch:.1f} videt {vi:.1f} nejiste {ne:.1f} zakryte {za:.1f} R {q:.0f} -> navrh {100 * no / g.area:.0f} %, u {i}, box {[round(t) for t in g.bounds]} zbytky {casti[:6]}')
     for s, k, g, st in X:
         if g.intersects(W):
             for h in pv.plochy(g): cv2.polylines(a1, [f(h.exterior.coords)], True, (0, 160, 0) if st else (160, 0, 160), 2, cv2.LINE_AA, 4)

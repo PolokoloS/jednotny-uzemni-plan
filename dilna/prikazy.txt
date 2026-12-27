@@ -1,3 +1,19 @@
-dilna/ladit.py 573973 1806937,6516023,60 1806084,6515234,45 1807218,6516265,40 1807005,6516148,110
-dilna/ladit.py 573931 1774985,6528075,60 1776254,6524048,35
-dilna/ladit.py 547646 1802443,6525546,50
+dilna/zmeny.py 574546
+dilna/zmeny.py 547751
+dilna/zmeny.py 573931
+dilna/zmeny.py 573973
+dilna/zmeny.py 574341
+dilna/zmeny.py 547646
+dilna/zmeny.py 574023
+dilna/zmeny.py 547565
+dilna/zmeny.py 574180
+dilna/zmeny.py 574686
+dilna/zmeny.py 574074
+dilna/zmeny.py 573388
+dilna/zmeny.py 574236
+dilna/zmeny.py 574210
+dilna/zmeny.py 574422
+dilna/zmeny.py 574481
+dilna/zmeny.py 574562
+dilna/zmeny.py 573990
+dilna/zmeny.py 574082
