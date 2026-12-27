@@ -8,14 +8,16 @@ import plochy_vykres as pv
 kod = int(sys.argv[1]); os.makedirs('vystup/v', exist_ok=True); v = pv.VYKRESY[kod]
 doc = fitz.open(f'/tmp/jup-vykresy/{kod}.pdf'); p = doc[0]
 if p.rotation: print('  rotace', p.rotation); p.remove_rotation()
-L = pv.Vlicovani(v['transformace']); H = pv.hranice(kod); b = H.buffer(120).bounds; z = 2300 / max(b[2] - b[0], b[3] - b[1]); w, h = (b[2] - b[0]) * z, (b[3] - b[1]) * z; q = L.do_pdf(box(*b)).bounds
+DPI = 100 * min(4, v['meritko'] / 5000) if v['meritko'] > 9000 else 100
+L = pv.Vlicovani(v['transformace'], DPI); H = pv.hranice(kod); b = H.buffer(120).bounds; z = 2300 / max(b[2] - b[0], b[3] - b[1]); w, h = (b[2] - b[0]) * z, (b[3] - b[1]) * z; q = L.do_pdf(box(*b)).bounds
 def kus(f, sirka):
-    r = (q[0] + f[0] * (q[2] - q[0]), q[1] + f[1] * (q[3] - q[1]), q[0] + f[2] * (q[2] - q[0]), q[1] + f[3] * (q[3] - q[1])); zz = sirka / (r[2] - r[0])
+    if len(f) == 5: r = f[:4]
+    else: r = (q[0] + f[0] * (q[2] - q[0]), q[1] + f[1] * (q[3] - q[1]), q[0] + f[2] * (q[2] - q[0]), q[1] + f[3] * (q[3] - q[1])); r = (max(r[0], 0), max(r[1], 0), min(r[2], p.rect.width), min(r[3], p.rect.height)); zz = sirka / (r[2] - r[0])
     pm = p.get_pixmap(matrix=fitz.Matrix(zz, zz), clip=fitz.Rect(*r), alpha=False); return np.frombuffer(pm.samples, np.uint8).reshape(pm.height, pm.width, pm.n)[..., :3]
-if '--nahled' in sys.argv: Image.fromarray(kus((0, 0, 1, 1), 2300 if w > h else int(w))).save(f'vystup/v/{kod}.jpg', quality=70)
+if '--nahled' in sys.argv: Image.fromarray(kus((0, 0, 1, 1), 2300 if w > h else int(w)).copy()).save(f'vystup/v/{kod}.jpg', quality=70)
 V = json.load(open('dilna/vyrezy.json'))
 for i, (k, *f, sirka) in enumerate(V):
-    if k == kod: Image.fromarray(kus(f, sirka)).save(f'vystup/v/{kod}_{i}.png')
+    if k == kod: Image.fromarray(kus(f, sirka).copy()).save(f'vystup/v/{kod}_{i}.png')
 inf = p.get_image_info(xrefs=True)
 if '--obrazky' in sys.argv:
     print(f'##### {kod} list {p.rect}, obrazku {len(inf)}')

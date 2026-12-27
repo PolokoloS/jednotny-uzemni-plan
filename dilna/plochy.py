@@ -8,6 +8,12 @@ from PIL import Image
 import plochy_vykres as pv
 kod = int(sys.argv[1]); PDF = '/tmp/jup-vykresy'; os.makedirs('vystup/n', exist_ok=True)
 c = pv.OBCE[kod]; v = pv.VYKRESY[kod]
+def list_vyrez(p, q, w, h, krat=1):
+    # q = obdelnik v bodech, vysledek presne w x h px, mimo list bila
+    r = p.rect; k = (max(q[0], 0), max(q[1], 0), min(q[2], r.width), min(q[3], r.height)); o = np.full((h, w, 3), 255, np.uint8)
+    if k[2] - k[0] < .5 or k[3] - k[1] < .5: return o
+    zx, zy = w / (q[2] - q[0]), h / (q[3] - q[1]); pm = p.get_pixmap(matrix=fitz.Matrix(zx * krat, zy * krat), clip=fitz.Rect(*k), alpha=False); a = np.frombuffer(pm.samples, np.uint8).reshape(pm.height, pm.width, pm.n)[..., :3]
+    x0, y0, x1, y1 = [int(round(t)) for t in ((k[0] - q[0]) * zx, (k[1] - q[1]) * zy, (k[2] - q[0]) * zx, (k[3] - q[1]) * zy)]; o[y0:y1, x0:x1] = cv2.resize(a, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA); return o
 if '--mrizka' in sys.argv and not c.get('postup'):
     V = pv.Vykres(f'{PDF}/{kod}.pdf'); L = pv.Vlicovani(v['transformace'], c.get('dpi', 100)); hm = pv.hranice(kod); H = L.do_pdf(hm.buffer(150))
     vz = [(np.array(pv.rgb(h)), k) for h, k in c['barvy'].items()]; tol = c.get('tol', 2); memo = {}
@@ -55,8 +61,7 @@ A = collections.Counter(); [A.update({(f[1], f[2]): g.area * .4058 / 1e4}) for f
 print('  HEKTARY', ', '.join(f'{k}{"*" if s == 2 else ""}:{a:.1f}' for (k, s), a in A.most_common(60)))
 # --- nahled ---
 b = H.buffer(120).bounds; z = 2300 / max(b[2] - b[0], b[3] - b[1]); w, h = int((b[2] - b[0]) * z), int((b[3] - b[1]) * z)
-q = L.do_pdf(box(*b)).bounds; zz = max(w / (q[2] - q[0]), h / (q[3] - q[1])); pm = V.p.get_pixmap(matrix=fitz.Matrix(zz, zz), clip=fitz.Rect(*q), alpha=False)
-lev = cv2.resize(np.frombuffer(pm.samples, np.uint8).reshape(pm.height, pm.width, pm.n)[..., :3], (w, h), interpolation=cv2.INTER_AREA)
+q = L.do_pdf(box(*b)).bounds; lev = list_vyrez(V.p, q, w, h)
 prav = np.full((h, w, 3), 255, np.uint8); srafa = np.zeros((h, w), bool); yy, xx = np.mgrid[0:h, 0:w]; srafa = (xx + yy) % 8 < 3
 for f, g in sorted(zip(F, G), key=lambda x: x[0][2]):
     m = np.zeros((h, w), np.uint8)
@@ -68,8 +73,7 @@ Image.fromarray(np.hstack([lev, np.zeros((h, 6, 3), np.uint8), prav])).save(f'vy
 # --- list podezrelych mist: dvojice vykres | vysledek ---
 from PIL import ImageDraw
 def dvojice(x, y, r, px=250):
-    b = (x - r, y - r, x + r, y + r); q = L.do_pdf(box(*b)).bounds; zz = px / max(q[2] - q[0], q[3] - q[1]); pm = V.p.get_pixmap(matrix=fitz.Matrix(zz * 2, zz * 2), clip=fitz.Rect(*q), alpha=False)
-    l = cv2.resize(np.frombuffer(pm.samples, np.uint8).reshape(pm.height, pm.width, pm.n)[..., :3], (px, px), interpolation=cv2.INTER_AREA); m = np.full((px, px, 3), 255, np.uint8); yy, xx = np.mgrid[0:px, 0:px]; sr = (xx + yy) % 8 < 3; z = px / (2 * r)
+    b = (x - r, y - r, x + r, y + r); q = L.do_pdf(box(*b)).bounds; l = list_vyrez(V.p, q, px, px, 2); m = np.full((px, px, 3), 255, np.uint8); yy, xx = np.mgrid[0:px, 0:px]; sr = (xx + yy) % 8 < 3; z = px / (2 * r)
     for i in sorted(T.query(box(*b)), key=lambda i: F[i][2]):
         k = np.zeros((px, px), np.uint8)
         for q2 in pv.plochy(G[i]): cv2.fillPoly(k, [np.round((np.asarray(rr.coords) - (b[0], b[3])) * (z, -z)).astype(np.int32) for rr in [q2.exterior, *q2.interiors]], 1)
