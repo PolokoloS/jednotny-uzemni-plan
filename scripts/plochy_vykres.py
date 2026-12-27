@@ -563,8 +563,9 @@ def podle_mrizky(V, P, zakl, sirky):
     M = Mrizka(V, U, zaklad, sirky); D = M.D; print(f'  mřížka po {D:.2f} bodech')
     if not D:
         return [(*p, False) for p in P]
+    rez = False
     if len(P) >= 2500 and np.mean([len(e) <= 5 and (np.abs(np.diff(e[:, 1])) < .005).any() for e in (shapely.get_coordinates(g) for g in G)]) > .5:
-        sk = np.where(ku >= 0, ku, len(U) + np.arange(len(P)))        # export rozřezaný na vodorovné pruhy: hranice původních výplní dají jen čáry výkresu
+        sk = np.where(ku >= 0, ku, len(U) + np.arange(len(P))); rez = True      # export rozřezaný na vodorovné pruhy: hranice původních výplní dají jen jejich šikmé strany a čáry výkresu
     chybi = lambda u, x: x.area > .15 * D * D and (lambda c, v, n, _: c >= max(2.5, .3 * D, n) and v < .5 * c)(*M.dukaz(u, x))       # čáry mřížky by tu být měly a nejsou
     S, smes, st = collections.defaultdict(list), collections.defaultdict(list), np.zeros(len(P), int)
     for i, g in enumerate(sk):
@@ -582,8 +583,9 @@ def podle_mrizky(V, P, zakl, sirky):
         cary = shapely.linestrings([(a, b) for d in V.p.get_cdrawings() if d['type'] in ('s', 'fs') and d.get('color') and max(d['color']) < .45 for i in d['items'] if i[0] == 'l' for a, b in [i[1:3]] if a != b]); TC = STRtree(cary); nc = 0
         for u, ii in smes.items():
             r = M.R[u]
+            sikme = np.array([x for i in ii for e in [shapely.get_coordinates(G[i])] for x in zip(e, e[1:]) if abs(x[0][1] - x[1][1]) > .02]) if rez else []; sikme = shapely.linestrings(sikme) if len(sikme) else np.array([], dtype=object)
             for g in plochy(sjednot(G[ii])):
-                c = cary[TC.query(g, predicate='intersects')]; F = [x for x in shapely.get_parts(shapely.polygonize([shapely.unary_union([g.boundary, *shapely.intersection(c, g)])])) if g.contains(x.representative_point())] if len(c) else [g]; por, k = P[ii[0]][0], KU[u]; nc += 1
+                c = np.r_[cary[TC.query(g, predicate='intersects')], sikme[shapely.intersects(sikme, g)] if len(sikme) else sikme]; F = [x for x in shapely.get_parts(shapely.polygonize([shapely.unary_union([g.boundary, *shapely.intersection(c, g)])])) if g.contains(x.representative_point())] if len(c) else [g]; por, k = P[ii[0]][0], KU[u]; nc += 1
                 if sum(f.area for f in F) < .9999 * g.area:      # skoro rovnoběžné čáry: kus, který se nepodařilo složit, nesmí vypadnout
                     F += [x for x in plochy(g.difference(sjednot(F))) if x.area > .01]
                 for f in F:
