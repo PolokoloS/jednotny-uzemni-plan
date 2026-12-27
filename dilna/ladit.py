@@ -31,6 +31,12 @@ for n, a in enumerate([a for a in sys.argv[2:] if a.count(',') == 2]):
                 for q, l in m.C.get((i, t, d), []):
                     for e, g in l: cv2.polylines(a2, [f([(e, q), (g, q)] if t == 0 else [(q, e), (q, g)])], False, (0, 0, 255) if d else (255, 0, 0), 2, cv2.LINE_AA, 4)
     print(f'okno {n} [{x:.0f}, {y:.0f}] D {m.D:.2f}')
+    if '--cary' in sys.argv:
+        for (i, t, d), C in m.C.items():
+            for q, l in C:
+                for e, g in l:
+                    u = shapely.LineString([(e, q), (g, q)] if t == 0 else [(q, e), (q, g)])
+                    if u.intersects(W): print(f'      CARA u {i} {next((k for s, k, h in P if m.U[i].contains(h.representative_point())), "?")} {"HV"[t]} druh {d} poloha {q:.1f} od {e:.1f} do {g:.1f}')
     TU = shapely.STRtree(m.U)
     for s, k, g in P:
         if g.intersects(W) and g.intersection(W).area > 25:
@@ -39,7 +45,7 @@ for n, a in enumerate([a for a in sys.argv[2:] if a.count(',') == 2]):
             casti = [(round(x.area), *[round(t, 1) for t in m.dukaz(i, x)]) for x in pv.plochy(g.difference(m.R[i])) if x.area > 5 and x.intersects(W)] if i in m.R else []
             print(f'   {k} poradi {s} plocha {g.area:.0f} zakl {zakl[s]} chybi {ch:.1f} videt {vi:.1f} nejiste {ne:.1f} zakryte {za:.1f} R {q:.0f} -> navrh {100 * no / g.area:.0f} %, u {i}, box {[round(t) for t in g.bounds]} zbytky {casti[:6]}')
     for s, k, g, st in X:
-        if '--kusy' in sys.argv and g.intersects(W) and (len(P) >= 2500 or g.area < 5000) and g.area > 6 and any(k == t for t in sys.argv[-1].split('+')):
+        if '--kusy' in sys.argv and g.intersects(W) and (len(P) >= 2500 or g.area < 5000) and g.area > 6 and (sys.argv[-1] == '--kusy' or any(k == t for t in sys.argv[-1].split('+'))):
             i = next((i for i in TU.query(g.representative_point(), predicate='intersects')), -1); print(f'      KUS {k} {"NAVRH" if st else "stav "} plocha {g.area:.0f} dukaz {[round(float(t), 1) for t in m.dukaz(i, g)]} R {g.intersection(m.R[i]).area if i in m.R else 0:.0f} box {[round(t) for t in g.bounds]}')
     for s, k, g, st in X:
         if g.intersects(W):
