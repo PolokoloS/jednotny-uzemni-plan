@@ -1,19 +1,4 @@
-dilna/zmeny.py 574546
-dilna/zmeny.py 547751
-dilna/zmeny.py 573931
-dilna/zmeny.py 573973
-dilna/zmeny.py 574341
-dilna/zmeny.py 547646
-dilna/zmeny.py 574023
-dilna/zmeny.py 547565
-dilna/zmeny.py 574180
-dilna/zmeny.py 574686
-dilna/zmeny.py 574074
-dilna/zmeny.py 573388
-dilna/zmeny.py 574236
-dilna/zmeny.py 574210
-dilna/zmeny.py 574422
-dilna/zmeny.py 574481
-dilna/zmeny.py 574562
-dilna/zmeny.py 573990
-dilna/zmeny.py 574082
+dilna/ohledani.py 579637 2350.6,2676.2,12
+dilna/ohledani.py 579777 3916.6,2064.3,10
+dilna/ohledani.py 574465 844.9,428.7,6
+dilna/ohledani.py 574287 RH PU PV OH
