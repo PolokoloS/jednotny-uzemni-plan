@@ -564,14 +564,14 @@ def podle_mrizky(V, P, zakl, sirky):
         return [(*p, False) for p in P]
     if len(P) >= 2500 and np.mean([len(e) <= 5 and (np.abs(np.diff(e[:, 1])) < .005).any() for e in (shapely.get_coordinates(g) for g in G)]) > .5:
         sk = np.where(ku >= 0, ku, len(U) + np.arange(len(P)))        # export rozřezaný na vodorovné pruhy: hranice původních výplní dají jen čáry výkresu
-    chybi = lambda u, x: x.area > .15 * D * D and (lambda c, v, *_: c >= max(2.5, .3 * D) and v < .5 * c)(*M.dukaz(u, x))       # čáry mřížky by tu být měly a nejsou
+    chybi = lambda u, x: x.area > .15 * D * D and (lambda c, v, n, _: c >= max(2.5, .3 * D, n) and v < .5 * c)(*M.dukaz(u, x))       # čáry mřížky by tu být měly a nejsou
     S, smes, st = collections.defaultdict(list), collections.defaultdict(list), np.zeros(len(P), int)
     for i, g in enumerate(sk):
         S[g].append(i)
     for ii in S.values():
         u = ku[ii[0]]; r = M.R.get(u, Polygon()); g = sjednot(G[ii]) if len(ii) > 1 else G[ii[0]]; c, v, n, z = M.dukaz(u, g) if u >= 0 else (0, 0, 0, 0)
         if v < .8:                               # žádná čára jistě vidět není: rozhodne okolní mřížka, nebo čáry schované jen pod popiskem a obrysem
-            st[ii] = (not r.is_empty and g.intersection(r).area >= .6 * g.area) or (n >= 2 and z <= .25 * (n + z) and n >= 1.3 / D * g.area)
+            st[ii] = (not r.is_empty and g.intersection(r).area >= .6 * g.area) or (n >= 2 and z <= .25 * (n + z) and n >= .9 / D * g.area)
         elif any(chybi(u, x) for x in plochy(g.difference(r))):
             smes[u].extend(ii); st[ii] = 2
         else:
