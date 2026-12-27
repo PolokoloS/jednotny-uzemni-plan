@@ -420,14 +420,154 @@ def puvodni(P, okoli=15, mezera=12):
     return sk
 
 
-def delka_mrizky(V, P, sk, sirky, styly=(), bez_pisma=False):
-    """Délka čar bílé mřížky (nebo čar zadaných stylů) na jednotku plochy, když jsou ve výkresu oříznuté na plochy změn."""
-    L = [(a, b) for (w, a, b), o in zip(V.bile, V.obrysy) if w in sirky and not (bez_pisma and o) and (abs(a[0] - b[0]) < .05 or abs(a[1] - b[1]) < .05)] + (V.cary(styly) if styly else [])
-    G = np.array([p[2] for p in P], dtype=object); n = sk.max() + 1; A = np.bincount(sk, shapely.area(G), minlength=n)
+def delka_mrizky(V, P, sk, styly):
+    """Délka čar mřížky v zadaných barvách a šířkách na jednotku plochy (čáry jsou ve výkresu oříznuté na plochy změn)."""
+    L = V.cary(styly); G = np.array([p[2] for p in P], dtype=object); n = sk.max() + 1; A = np.bincount(sk, shapely.area(G), minlength=n)
     if not L:
         return np.zeros(n)
     S = shapely.linestrings(L); a, b = STRtree(G).query(S, predicate='intersects')
     return np.bincount(sk[b], shapely.length(shapely.intersection(S[a], G[b])), minlength=n) / np.maximum(A, 1e-6)
+
+
+def videne_cary(V, Q, zaklad, videt, z=3.0, krok=.4):
+    """Úseky čar mřížky, které jsou ve výkresu opravdu vidět: kde je místo čáry čistá výplň, zakryla ji později nakreslená plocha."""
+    d = np.abs(Q[:, 1] - Q[:, 0]).sum(1); n = np.maximum(2, np.ceil(d / krok).astype(int) + 1); i = np.repeat(np.arange(len(Q)), n); o = np.r_[0, np.cumsum(n)]
+    t = (np.arange(len(i)) - o[i]) / (n[i] - 1); B = Q[i, 0] + (Q[i, 1] - Q[i, 0]) * t[:, None]; st = np.full(len(B), 1 if not videt else 3, np.int8)
+    if videt:
+        kolmo = np.where((np.abs(Q[:, 1, 0] - Q[:, 0, 0]) > np.abs(Q[:, 1, 1] - Q[:, 0, 1]))[:, None], (0, 1), (1, 0))[i]; Z = np.array(zaklad, np.int16)[i]; svetla = (255 - Z).max(1) < 14
+        for img, off, c in V.dlazdice((B[:, 0].min() - 1, B[:, 1].min() - 1, B[:, 0].max() + 1, B[:, 1].max() + 1), z):
+            j = np.nonzero((B[:, 0] >= c[0]) & (B[:, 0] < c[2]) & (B[:, 1] >= c[1]) & (B[:, 1] < c[3]))[0]
+            if not len(j):
+                continue
+            q = np.floor(B[j] * z - np.array(off)).astype(int); bila = np.zeros(len(j), bool); vypln_ = np.ones(len(j), bool)
+            for u in (0, -1, 1):
+                r = q + u * kolmo[j]; px = img[np.clip(r[:, 1], 0, img.shape[0] - 1), np.clip(r[:, 0], 0, img.shape[1] - 1)].astype(np.int16); bila |= k_bile(px, Z[j]); vypln_ &= (np.abs(px - Z[j]) <= 9).all(1) | (u != 0)
+            st[j] = np.where(bila | svetla[j], 1, np.where(vypln_, 2, 3))
+    out = []
+    for k in range(len(Q)):
+        w = st[o[k]:o[k + 1]]; m = d[k] / (n[k] - 1); zacatek, a = 0, 0; kusy = []
+        while a < len(w):                        # souvislá čistá výplň delší než 2 body čáru přeruší
+            if w[a] == 2:
+                e = a
+                while e < len(w) and w[e] == 2:
+                    e += 1
+                if (e - a) * m >= 2 or e - a == len(w):
+                    kusy.append((zacatek, a - 1)); zacatek = e
+                a = e
+            else:
+                a += 1
+        kusy.append((zacatek, len(w) - 1))
+        for x, y in kusy:
+            if y > x and (w[x:y + 1] == 1).mean() >= .15:
+                v = (Q[k, 1] - Q[k, 0]) / (n[k] - 1); out.append((k, Q[k, 0] + v * x, Q[k, 0] + v * y))
+    return out
+
+
+def dosah_mrizky(V, U, zaklad, sirky):
+    """Kam v souvislých plochách jednoho typu sahá bílá mřížka návrhu: [plocha s mřížkou] a rozteč čar.
+    Mezi sousedními čarami, které proti sobě leží, je návrh; konce čar tak dají i hranici uvnitř výplně, která je navržená jen zčásti."""
+    L = np.array([(a, b) for (w, a, b), o in zip(V.bile, V.obrysy) if w in sirky and not o and (abs(a[0] - b[0]) < .05 or abs(a[1] - b[1]) < .05) and abs(a[0] - b[0]) + abs(a[1] - b[1]) > .3], float).reshape(-1, 2, 2); R = [Polygon()] * len(U)
+    if not len(L):
+        return R, 0
+    S = shapely.linestrings(L); T = STRtree(U); a, b = T.query(S, predicate='intersects'); q, j = shapely.get_parts(shapely.intersection(S[a], np.array(U, dtype=object)[b]), return_index=True); m = (shapely.get_type_id(q) == 1) & (shapely.length(q) > .3); q, u = q[m], b[j[m]]
+    Q = np.array([(np.asarray(x.coords)[0], np.asarray(x.coords)[-1]) for x in q]).reshape(-1, 2, 2); C = collections.defaultdict(list)
+    for k, x, y in videne_cary(V, Q, [zaklad[i] for i in u], max(sirky) > .3):
+        s = int(abs(Q[k, 1, 0] - Q[k, 0, 0]) <= abs(Q[k, 1, 1] - Q[k, 0, 1])); C[(u[k], s)].append(((x[1 - s] + y[1 - s]) / 2, *sorted((x[s], y[s]))))      # s = 0 vodorovná, 1 svislá: (poloha, od, do)
+    R_, rozt = {}, collections.Counter()
+    for k, c in C.items():                       # čáry ve stejné poloze dohromady
+        r = []
+        for p, x, y in sorted(c):
+            if r and p - r[-1][0] < .3:
+                r[-1][1].append((x, y))
+            else:
+                r.append([p, [(x, y)]])
+        for l in r:
+            iv = []
+            for x, y in sorted(l[1]):
+                if iv and x <= iv[-1][1] + .3:
+                    iv[-1][1] = max(iv[-1][1], y)
+                else:
+                    iv.append([x, y])
+            l[1] = iv
+        R_[k] = r
+        for l, n in zip(r, r[1:]):
+            if any(min(y, y2) - max(x, x2) > 0 for x, y in l[1] for x2, y2 in n[1]):
+                rozt[round((n[0] - l[0]) * 4) / 4] += 1
+    if not rozt:
+        return R, 0
+    nej = max(rozt.values()); D = max(k for k, n in rozt.items() if n >= .2 * nej and k < 40)
+    for i in {k[0] for k in R_}:
+        kusy = []; shapely.prepare(U[i])
+        for s in (0, 1):
+            r, kol = R_.get((i, s), []), R_.get((i, 1 - s), [])
+            for m, (p, iv) in enumerate(r):
+                for x, y in iv:
+                    for p2, iv2 in r[m + 1:]:
+                        if p2 - p > 1.35 * D:
+                            break
+                        nasel = False
+                        for x2, y2 in iv2:
+                            o = min(y, y2) - max(x, x2)
+                            if o >= .5 * min(y - x, y2 - x2) or (o > -D and max(y - x, y2 - x2) < 1.6 * D):
+                                h = np.array([(x, p), (y, p), (y2, p2), (x2, p2)])
+                                h = Polygon(h if s == 0 else h[:, ::-1]); h = h if h.is_valid else h.convex_hull; g = h.intersection(U[i])
+                                if g.area < .75 * h.area:
+                                    continue
+                                stred, a1, a2 = (p + p2) / 2, max(x, x2), min(y, y2); V_ = [any(e <= stred <= f for e, f in l) for t, l in kol if a1 < t < a2 and any(e - 2 * D < stred < f + 2 * D for e, f in l)]
+                                if V_ and np.mean(V_) < .5:      # kolmé čáry tu mají mezeru: mezi dvěma návrhy je pruh dnešního stavu
+                                    continue
+                                kusy.append(g); nasel = True
+                        if nasel:
+                            break
+        if kusy:
+            R[i] = sjednot(kusy).buffer(.05)
+    return R, D
+
+
+def podle_mrizky(V, P, zakl, sirky):
+    """Stav výplní podle bílé mřížky: [(pořadí, kód, plocha, navržená)]. Výplň navrženou jen zčásti rozdělí čáry výkresu tam, kam mřížka sahá."""
+    G = np.array([p[2] for p in P], dtype=object); sk = np.arange(len(P)) if len(P) < 2500 else puvodni(P); TY = collections.defaultdict(list); U, KU = [], []
+    for i, p in enumerate(P):
+        TY[p[1]].append(i)
+    for k, ii in TY.items():
+        for g in plochy(sjednot(G[ii]).buffer(.12)):
+            U.append(g); KU.append(k)
+    T = STRtree(U); a, b = T.query(shapely.point_on_surface(G), predicate='intersects'); ku = np.full(len(P), -1); m = np.array([P[i][1] == KU[j] for i, j in zip(a, b)], bool); ku[a[m]] = b[m]; A = shapely.area(G); zaklad = [None] * len(U)
+    for i in np.argsort(A):
+        if ku[i] >= 0:
+            zaklad[ku[i]] = zakl[P[i][0]]
+    zaklad = [x or (0, 0, 0) for x in zaklad]; R, D = dosah_mrizky(V, U, zaklad, sirky); st = np.zeros(len(P), int); print(f'  mřížka po {D} bodech')
+    if not D:
+        return [(*p, False) for p in P]
+    S_ = collections.defaultdict(list)
+    for i, g in enumerate(sk):
+        S_[g].append(i)
+    smes = collections.defaultdict(list)
+    for ii in S_.values():
+        u = ku[ii[0]]; r = R[u] if u >= 0 else Polygon()
+        if r.is_empty:
+            continue
+        g = sjednot(G[ii]) if len(ii) > 1 else G[ii[0]]; q = g.intersection(r); mimo = [x for x in plochy(g.difference(r)) if x.area > min(.6 * D * D, .35 * g.area) and not x.buffer(-.2 * D).is_empty]
+        if q.area < min(4, .1 * g.area) or q.buffer(-.03 * D).is_empty:
+            continue
+        if not mimo:
+            st[ii] = 1
+        else:
+            smes[u].extend(ii); st[ii] = 2
+    out = [(*P[i], bool(st[i])) for i in range(len(P)) if st[i] < 2]
+    if smes:
+        cary = shapely.linestrings([(a, b) for d in V.p.get_cdrawings() if d['type'] in ('s', 'fs') and d.get('color') and max(d['color']) < .45 for i in d['items'] if i[0] == 'l' for a, b in [i[1:3]] if a != b]); TC = STRtree(cary); nc = 0
+        for u, ii in smes.items():
+            for g in plochy(sjednot(G[ii])):
+                r = R[u]; c = cary[TC.query(g, predicate='intersects')]; F = [x for x in shapely.get_parts(shapely.polygonize([shapely.unary_union([g.boundary, *shapely.intersection(c, g)])])) if g.contains(x.representative_point())] if len(c) else [g]; s = P[ii[0]][0]; k = KU[u]; nc += 1
+                for f in F:
+                    q = f.intersection(r); siroke = lambda x: x.area > .5 * D * D and not x.buffer(-.15 * D).is_empty; d = [x for x in plochy(f.difference(r)) if siroke(x)]
+                    if d and any(siroke(x) for x in plochy(q)):
+                        out += [(s, k, x, True) for x in plochy(f.difference(sjednot(d)))] + [(s, k, x, False) for x in d]
+                    else:
+                        out.append((s, k, f, q.area >= .5 * f.area))
+        print(f'  výplní navržených jen zčásti {nc}')
+    return out
 
 
 def vyber(V, typ, H, do=None, oblast=None, krome=None):
@@ -909,8 +1049,10 @@ def plochy_vykresu(V, c, L, H0, H, cast):
     if c.get('zkratky'):
         P = podle_zkratek(V, P, c['zkratky'])
     print(f'  výplní {n0}, po překryvech {len(P)}')
-    if c.get('mrizka') or c.get('mrizka_cary'):
-        sk = np.arange(len(P)) if len(P) < 2500 else puvodni(P); st = delka_mrizky(V, P, sk, c.get('mrizka', []), c.get('mrizka_cary', ()), c.get('bez_pisma'))[sk] >= c.get('mrizka_prah', .15)
+    if c.get('mrizka'):
+        X = podle_mrizky(V, P, zakl, c['mrizka']); P, st = [x[:3] for x in X], np.array([x[3] for x in X])
+    elif c.get('mrizka_cary'):
+        sk = np.arange(len(P)) if len(P) < 2500 else puvodni(P); st = delka_mrizky(V, P, sk, c['mrizka_cary'])[sk] >= .15
     elif c.get('vzor') or c.get('bily_navrh'):
         st = np.zeros(len(P), bool)          # návrh má vzorek místo výplně, doplní ho z_der
     else:
