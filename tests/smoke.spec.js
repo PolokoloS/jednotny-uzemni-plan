@@ -309,6 +309,29 @@ test('Náchodsko: plochy sousedních obcí navazují', async ({ page }) => {
   await expect.poll(plno, { timeout: 90000 }).toBeGreaterThan(0.95);
 });
 
+// Posun mapy nad městem jen přesune hotové obrazy obcí. Dřív se po každém posunu překreslily plochy všech obcí ve výřezu
+// (přes 8 tisíc výplní) a mapa se na chvíli zasekla.
+test('Náchodsko: posun mapy plochy nepřekresluje', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__vyplni = 0;
+    const p = CanvasRenderingContext2D.prototype, f = p.fill;
+    p.fill = function (...a) { window.__vyplni++; return f.apply(this, a); };
+  });
+  const vyplni = () => page.evaluate(() => window.__vyplni);
+  const tah = async dx => {
+    const r = await page.locator('#map').boundingBox(), x = r.x + r.width * 0.6, y = r.y + r.height * 0.5;
+    await page.mouse.move(x, y); await page.mouse.down();
+    await page.mouse.move(x + dx, y, { steps: 8 });
+    await page.waitForTimeout(200); await page.mouse.up();
+  };
+  await page.goto('/#mapa=13.60/50.41700/16.16300');
+  await expect.poll(vyplni, { timeout: 90000 }).toBeGreaterThan(5000);
+  for (const dx of [-200, 200]) { await tah(dx); await page.waitForTimeout(4000); }      // ať se načtou i sousední obce a podklad
+  const pred = await vyplni();
+  for (const dx of [-200, 200, -200, 200]) { await tah(dx); await page.waitForTimeout(700); }
+  expect(await vyplni() - pred).toBeLessThan(2000);
+});
+
 // Výkres z PDF má dlaždice jen na území obce, vedle něj web vrátí 404. Malé Svatoňovice zasahují do výřezu jen kouskem a většina jejich
 // dlaždic chybí: je to prázdné místo, ne výpadek serveru, a mapa o výpadku nemá psát. (Obce s plochami z výkresu dlaždice zblízka nestahují.)
 test('výkres z PDF: dlaždice mimo obec nejsou výpadek serveru', async ({ page }) => {

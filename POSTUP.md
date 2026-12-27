@@ -4,6 +4,19 @@ Paměť pro přerušení a komprimaci kontextu. Po pokynu „pokračuj“ přeč
 
 Zadání (29. 10. 2026, přednáška): Fáze 1 pokrytí (všech 14 krajských měst, všechna sídla ORP, co nejvíc obcí), Fáze 2 zážitek na předvedení. Na konci jeden PR `prace` → `main`, odkaz na náhled, merge až na „nasaď“.
 
+## Plynulý posun mapy nad městem (27. 12. 2026, větev `rychly-posun`)
+
+Zadání: odstranit zaseknutí mapy po posunu nad celým městem, které zůstalo po PR #13.
+
+- [x] Příčina: vrstva VectorImage po každém posunu znovu nakreslila plochy všech obcí ve výřezu (nad Náchodem přes 8 tisíc), každou přes ořez hranicí obce. Samotný ořez byl nejdražší část.
+- [x] Oprava: `ObrazObce` v `src/app.js`. Každá obec má hotový obraz pro dané přiblížení a režim, posun ho jen přesune. Ořez hranicí se dělá jednou na hotovém obraze. Po přiblížení a přebarvení se obce kreslí po částech. Platí pro Náchodsko i Liberec, ostatní zdroje jsou beze změny.
+- [x] Měřeno v prohlížeči na počítači vlastníka, nová verze puštěná jen tam nad daty z produkce (okno 1244 × 535 až 591, hustota 1,5). Nejdelší prodleva mezi snímky po puštění mapy, medián z osmi posunů: přiblížení 13,1 z 350 na 50 ms, 13,6 z 233 na 33 ms, 14,2 ze 117 na 33 ms, 15,2 ze 108 na 42 ms. Přiblížení a oddálení tlačítkem ze 483 na 233 ms, přebarvení mapy trvá stejně jako dřív (do 0,8 s).
+- [x] Telefon (simulace, procesor 4× zpomalený, bez grafické karty): nejdelší zaseknutí po posunu nad městem z asi 0,9 s na 0,2 až 0,5 s, zblízka každý třetí posun do 0,6 s. Paměť pláten po objetí okolí Náchoda ze 425 MB na 80 až 100 MB.
+- [x] Kontrola vzhledu: stará a nová verze vedle sebe ve třech režimech, sedm míst na počítači a tři na telefonu, liší se jen vyhlazením hran a tím, že obrys navržené plochy je teď vidět celý (návrh se kreslí navrch). Po posunech, přiblížení, rychlém přepínání režimů, vypnutí vrstvy, změně motivu, velikosti okna a výpadku souboru obce vypadá mapa stejně jako čerstvě načtená.
+- [x] Oprava navíc: při přepnutí světlého a tmavého motivu se plochy z krajů a měst překreslí hned, ne až po dalším posunu.
+- [x] Nový smoke test „posun mapy plochy nepřekresluje“: stará verze při čtyřech posunech nakreslí 16 až 22 tisíc výplní, nová do sta.
+- [ ] Všechny smoke testy proti živým službám, PR, nasazení, kontrola produkce.
+
 ## Náchodsko jako Liberec (26. 12. 2026, větev `nachodsko-plochy`)
 
 Zadání: Náchod a okolí musí fungovat naplno jako Liberec. Karta pozná typ plochy sama (dřív ho vybíral uživatel podle legendy), ukáže podíly ploch na pozemku a tlačítka Chci postavit a Co se tu chystá přebarví mapu (dřív výkres jen zešedl).
@@ -19,7 +32,7 @@ Zadání: Náchod a okolí musí fungovat naplno jako Liberec. Karta pozná typ 
 - [x] Nezávislá kontrola typů: u 11 pozemků z první sady snímků byl typ odečtený z výkresu ručně, karta poznala u všech stejný.
 - [x] Oprava ořezu mimo Náchodsko: porovnání předchozí produkce s novou verzí na 13 místech. Kde mapa kreslí plochy (okraj Zlína, ORP Chrudim, okraj Liberce, Opava, Chomutov, Louny), je jich stejně nebo víc, nikde míň. Kde kreslí obrázek výkresu (třeba Plzeň, Brno, Tábor, Jihlava), je mapa beze změny.
 - [x] Telefon (simulace, procesor 4× zpomalený), lokálně i na produkci: karta i obě tlačítka fungují, karta se otevírá zhruba stejně rychle jako v předchozí verzi.
-- Zjištěno po nasazení: posun mapy nad celým městem (přiblížení 13 až 14) se po puštění na chvíli zasekne, na notebooku na 0,2 až 0,4 s, na 4× pomalejším telefonu na 1 až 2 s. V předchozí verzi to bylo do 0,1 s a do 0,5 s. Od přiblížení 15,5 je na notebooku plynulý. Příčina: plochy všech obcí ve výřezu a jejich ořez hranicí (`drawRings`) se překreslí v jednom snímku.
+- Zjištěno po nasazení: posun mapy nad celým městem (přiblížení 13 až 14) se po puštění na chvíli zasekne, na notebooku na 0,2 až 0,4 s, na 4× pomalejším telefonu na 1 až 2 s. V předchozí verzi to bylo do 0,1 s a do 0,5 s. Od přiblížení 15,5 je na notebooku plynulý. Příčina: plochy všech obcí ve výřezu a jejich ořez hranicí (`drawRings`) se překreslí v jednom snímku. Opraveno ve větvi `rychly-posun`, viz výš.
 - [x] PR #13 (https://github.com/PolokoloS/jednotny-uzemni-plan/pull/13), CI prošlo, všech 46 testů napoprvé. Výpadek cizího serveru: z GitHubu neodpověděly ÚAP Ústeckého kraje, karta v Lounech ukázala uložený výsledek, s tím test počítá.
 - [x] Nasazení (jedno, merge `ccc04e66`, 26. 12. 2026). Úvodní stránka a všech 42 souborů s plochami a regulativy je na produkci stejných jako v lokálním sestavení. CI na `main` prošlo, 46 testů.
 - [x] Kontrola stejných pěti míst na produkci: typy, podíly i verdikty stejné jako lokálně, obě tlačítka mapu přebarví zblízka i v pohledu na celou obec, karta se otevře do 4 s, konzole bez chyb. Nenačte se jen `mapy.gov.cz` (NGÚP za přihlášením), mapa s tím počítá.
@@ -173,14 +186,14 @@ Krok 5 (14. 12. 2026, větev `bartl5` nad `bartl`): regulativy v kartě pozemku 
 
 - PR #8 (větev `zaloha`) nasazený 16. 12. 2026 (merge 66630098), PR #9 (větev `typ-z-popisu`) nasazený 16. 12. 2026 (merge 68abd5e2), PR #10 (větev `jck-zalozni`) nasazený 20. 12. 2026 (merge 663b0771), produkce ověřená.
 - PR #11 (větev `vyuziti-nachod`) nasazený 26. 12. 2026 (merge 2b3e0391), produkce ověřená (308/2 beze změny).
-- PR #12 (větev `nachodsko`) nasazený 26. 12. 2026 (merge 155eec1b), PR #13 (větev `nachodsko-plochy`) nasazený 26. 12. 2026 (merge ccc04e66), produkce ověřená. Nic rozdělaného nezbývá.
+- PR #12 (větev `nachodsko`) nasazený 26. 12. 2026 (merge 155eec1b), PR #13 (větev `nachodsko-plochy`) nasazený 26. 12. 2026 (merge ccc04e66), produkce ověřená.
+- Větev `rychly-posun` (27. 12. 2026): hotová, čeká na testy proti živým službám, PR a „nasaď“.
 
 ## Další kroky
 
 1. Suchý Důl přidat, až vyjde nový územní plán (pořizuje se).
 2. Body u ostatních leadů dál nekontrolovat, zadavatel jim nepíše (16. 12. 2026); výjimka Náchod na výslovné zadání 20. 12. 2026.
 3. Případně dál: přepočet seznamu obcí bez ploch v ÚAP, až kraj výpadek opraví (`--bez-dat` v `dmvs_jck.py`), ORP Děčín (T-MAPY, asi 30 obcí), další města z PDF (limit 500 MB má rezervu): Klášterec nad Ohří a Duchcov mají zdroje připravené. U Malých Svatoňovic vyměnit výkres za úplné znění po změně č. 4, až bude účinná (je na `upd.trutnov.cz/upd/d/male-svatonovice`).
-4. Zrychlit posun nad celým městem na Náchodsku: ořez hranicí si pamatovat a obce překreslovat postupně, případně zdálky kreslit zjednodušené plochy.
 
 ## Rozhodnutí
 

@@ -317,14 +317,16 @@
   });
 
   const patternCache = new Map();
+  // hustota bodů obrazu, do kterého se právě kreslí (obrazy obcí na telefonech mají nejvýš 2, viz ObrazObce)
+  let hustota = dpr;
   function hatch(rgbBg, bgA, rgbLine, lineA, width) {
-    const key = [rgbBg, bgA, rgbLine, lineA, width, dpr].join('|');
+    const key = [rgbBg, bgA, rgbLine, lineA, width, hustota].join('|');
     if (patternCache.has(key)) return patternCache.get(key);
-    const size = Math.max(6, Math.round(8 * dpr));
+    const size = Math.max(6, Math.round(8 * hustota));
     const c = document.createElement('canvas'); c.width = c.height = size;
     const g = c.getContext('2d');
     if (bgA > 0) { g.fillStyle = rgba(rgbBg, bgA); g.fillRect(0, 0, size, size); }
-    g.strokeStyle = rgba(rgbLine, lineA); g.lineWidth = width * dpr; g.lineCap = 'square';
+    g.strokeStyle = rgba(rgbLine, lineA); g.lineWidth = width * hustota; g.lineCap = 'square';
     g.beginPath();
     for (let k = -1; k <= 1; k++) { g.moveTo(k * size, size); g.lineTo(k * size + size, 0); }
     g.stroke();
@@ -340,7 +342,7 @@
     const smi = S.intent !== null && f.get('smi') ? f.get('smi')[S.intent] : '';
     // oddálený pohled na víc obcí (přes 10 tisíc ploch): stávající plochy bez obrysu, kreslení je pak zhruba dvakrát rychlejší
     const hrube = res > 8;
-    const key = typ + (navrh ? 2 : 1) + modeKey() + (smi && 's' + smi) + theme + (fine ? 'f' : hrube ? 'h' : 'c');
+    const key = typ + (navrh ? 2 : 1) + modeKey() + (smi && 's' + smi) + theme + (fine ? 'f' : hrube ? 'h' : 'c') + hustota;
     let st = styleCache.get(key);
     if (st) return st;
     const P = pal();
@@ -462,7 +464,7 @@
     return null;
   }
   const ringsBox = rings => { const e = ol.extent.createEmpty(); rings.forEach(r => r.forEach(c => ol.extent.extendCoordinate(e, c))); return e; };
-  // Pixel se počítá z výřezu, který se právě kreslí: vrstva VectorImage (plochy s typem) kreslí do obrázku o čtvrtinu většího, než je
+  // Pixel se počítá z výřezu, který se právě kreslí: vrstva VectorImage (plochy ze služeb měst a ORP) kreslí do obrázku o čtvrtinu většího, než je
   // mapa (imageRatio), a coordinateToPixelTransform platí jen pro mapu. Ořez byl proto posunutý a u hranic obce plochy chyběly.
   // Mapa se neotáčí (enableRotation: false).
   function drawRings(e, ctx, rings) {
@@ -580,6 +582,101 @@
       updateRegionalVisibility(); scheduleLegend(); updateAttrib(); updateHint();
     })().catch(() => { setTimeout(() => { regLoading[key] = false; }, 15000); });
   }
+  // Plochy obce ze souboru (jsLocal) mají každá obec svůj hotový obraz. Udělá se jednou pro dané přiblížení a režim, posun mapy ho jen
+  // přesune. Obyčejná VectorImage po každém posunu překreslila plochy všech obcí ve výřezu najednou a nad celým městem se mapa zasekla.
+  // Menší obec je v obraze celá, u velké zblízka jen okolí výřezu. Hranicí obce se ořízne hotový obraz naráz, ne plocha po ploše.
+  // Když je potřeba víc obrazů (přiblížení, přebarvení), rozloží se do několika snímků a mezitím zůstávají vidět ty původní.
+  // Počty bodů: `cela` je největší obraz celé obce ve výřezech mapy, `nejvic` strop jednoho obrazu (Safari na iPadu kreslí plátna do 16 milionů
+  // bodů), `pamet` strop pro obrazy obcí, které nejsou vidět. `okoli`: kolikrát je obraz větší než výřez, `ms`: práce na jeden snímek.
+  const OBRAZ = { cela: 4, okoli: 1.6, hustota: 2, nejvic: 12e6, pamet: 24e6, ms: 12 };
+  const obrazy = new Map();       // kreslič s hotovým obrazem -> číslo snímku mapy, ve kterém byl naposledy vidět
+  const kresleni = { snimek: -1, ms: 0 };
+  class ObrazObce extends ol.renderer.canvas.Layer {
+    constructor(L) {
+      super(L.layer);
+      this.L = L; this.obraz = null; this.zkuseno = 0;
+      this.kresli = new ol.renderer.canvas.VectorLayer(L.layer);      // kreslí plochy stylem upStyle do vlastního plátna
+      this.kresli.clipping = false;
+    }
+    prepareFrame(fs) {
+      const layer = this.getLayer(), src = layer.getSource(), K = shapeOf(this.L.cfg), res = fs.viewState.resolution;
+      if (!K) { ensureRegional(this.L.cfg); return false; }
+      if (!src.getFeatures().length) {
+        // soubor obce ještě není: stáhnout, po chybě zkusit znovu nejdřív za chvíli
+        if (Date.now() - this.zkuseno > 5000) { this.zkuseno = Date.now(); src.loadFeatures(K.box, res, fs.viewState.projection); }
+        return false;
+      }
+      const vidno = ol.extent.getIntersection(fs.extent, K.box), o = this.obraz;
+      if (ol.extent.isEmpty(vidno)) return false;
+      if (o) obrazy.set(this, fs.index);
+      const stav = [res, fs.pixelRatio, layer.getRevision()].join();
+      // za pohybu (animace, tažení) se ukazuje poslední obraz
+      if (fs.viewHints[0] || fs.viewHints[1] || (o && o.stav === stav && ol.extent.containsExtent(o.pokryva, vidno))) return !!o;
+      if (kresleni.snimek !== fs.index) { kresleni.snimek = fs.index; kresleni.ms = 0; }
+      if (kresleni.ms > OBRAZ.ms) { fs.animate = true; return !!o; }      // zbytek v dalším snímku
+      const t = performance.now();
+      this.nakresli(fs, K, stav);
+      kresleni.ms += performance.now() - t;
+      return true;
+    }
+    nakresli(fs, K, stav) {
+      const res = fs.viewState.resolution, h = Math.min(fs.pixelRatio, OBRAZ.hustota), bod = res / h, vyrez = fs.size[0] * fs.size[1] * h * h;
+      let e = K.box;
+      if (ol.extent.getArea(e) / (bod * bod) > Math.min(OBRAZ.nejvic, OBRAZ.cela * vyrez)) {
+        e = fs.extent.slice();
+        ol.extent.scaleFromCenter(e, Math.max(1.1, Math.min(OBRAZ.okoli, Math.sqrt(OBRAZ.nejvic / vyrez))));
+        e = ol.extent.getIntersection(e, K.box);
+      }
+      // celé body a společná mřížka všech obrazů: plochy sousedních obcí na sebe navážou
+      const x = Math.floor(e[0] / bod) * bod, y = Math.ceil(e[3] / bod) * bod, sirka = Math.ceil((e[2] - x) / bod), vyska = Math.ceil((y - e[1]) / bod);
+      const ext = [x, y - vyska * bod, x + sirka * bod, y], ls = Object.assign({}, fs.layerStatesArray[fs.layerIndex], { opacity: 1, extent: undefined });
+      const f = Object.assign({}, fs, { extent: ext, size: [sirka / h, vyska / h], pixelRatio: h, declutter: null, layerStatesArray: [ls], layerIndex: 0,
+        viewState: Object.assign({}, fs.viewState, { center: ol.extent.getCenter(ext), rotation: 0 }) });
+      hustota = h;
+      try { this.kresli.prepareFrame(f); this.kresli.renderFrame(f, null); } finally { hustota = dpr; }
+      const c = this.kresli.context;
+      c.save();
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.globalCompositeOperation = 'destination-in';
+      c.beginPath();
+      const cesta = rings => rings.forEach(r => { r.forEach((p, i) => c[i ? 'lineTo' : 'moveTo']((p[0] - x) / bod, (y - p[1]) / bod)); c.closePath(); });
+      cesta(K.rings);
+      this.L.holes.forEach(k => { if (NGUP_DOWN && this.L.ngupOnly.has(k)) return; const o = OBEC_RINGS.get(k); if (o) cesta(o.rings); });
+      c.fill('evenodd');
+      c.restore();
+      this.obraz = { stav, pokryva: e, ext, res, h, platno: c.canvas };
+      obrazy.set(this, fs.index);
+      this.uklid(fs, Math.min(OBRAZ.pamet, 10 * vyrez));
+    }
+    // Paměť plátna je hlavně na telefonech omezená: obce, které už nejsou vidět, uvolní plátno mapy hned a obraz, když je jich moc
+    uklid(fs, strop) {
+      const pryc = c => { c.width = c.height = 0; };
+      let body = 0;
+      [...obrazy].sort((a, b) => b[1] - a[1]).forEach(([k, snimek]) => {
+        const p = k.obraz.platno, videt = snimek >= fs.index - 1;
+        body += p.width * p.height;
+        if (videt) return;
+        if (k.context && !k.containerReused) { pryc(k.context.canvas); k.container = k.context = null; }
+        if (body > strop) { body -= p.width * p.height; pryc(p); k.obraz = null; obrazy.delete(k); }
+      });
+    }
+    renderFrame(fs, target) {
+      const o = this.obraz, res = fs.viewState.resolution, c = fs.viewState.center, h = fs.pixelRatio, k = (o.res * h) / (res * o.h), p = o.platno;
+      this.frameState = fs;
+      this.prepareContainer(fs, target);
+      const w = this.context.canvas, g = this.getRenderContext(fs);
+      let x = w.width / 2 + ((o.ext[0] - c[0]) / res) * h, y = w.height / 2 + ((c[1] - o.ext[3]) / res) * h;
+      if (Math.abs(k - 1) < 1e-9) { x = Math.round(x); y = Math.round(y); }      // celé body, ať se obraz nerozmaže
+      g.save();
+      g.globalAlpha = fs.layerStatesArray[fs.layerIndex].opacity;
+      g.drawImage(p, 0, 0, p.width, p.height, x, y, p.width * k, p.height * k);
+      g.restore();
+      return this.container;
+    }
+    // bez událostí prerender a postrender, obraz už je oříznutý
+    renderDeferred(fs) { if (fs.declutter && this.deferredContext_) { this.deferredContext_.draw(this.context); this.deferredContext_.clear(); } }
+  }
+
   const regionalLayers = [];
   // Výpadek serveru kraje nebo města: když dlaždice nebo obrázky výkresu opakovaně selžou a žádné nedorazí,
   // mapa to řekne (jinak by uživatel jen koukal na prázdné místo)
@@ -634,11 +731,12 @@
         }
       });
       L.layer = new ol.layer.VectorImage({
-        visible: false, zIndex: 9, minZoom: L.minZoom || 12, opacity: 0.66, source: src, style: upStyle, imageRatio: 1.25, extent: L.extent3857 || undefined,
-        className: 'ol-layer up-reg up-reg-std up-reg-' + L.key
+        // společná třída: sousední obce se kreslí do jednoho plátna
+        visible: false, zIndex: 9, minZoom: L.minZoom || 12, opacity: 0.66, source: src, style: upStyle, renderBuffer: 4,
+        renderOrder: (a, b) => a.poradi - b.poradi,
+        className: 'ol-layer up-reg up-reg-std up-reg-plochy'
       });
-      L.layer.on('prerender', e => clipRegional(e, L));
-      L.layer.on('postrender', e => { if (e.context) e.context.restore(); });
+      L.layer.createRenderer = () => new ObrazObce(L);
       regionalLayers.push(L.layer);
       return;
     }
@@ -968,6 +1066,7 @@
         f.setId(L.key + ':' + i);
         f.set('typ', classify(x.t, null, 'std')); f.set('raw', raw); f.set('cash', x.c === 2 ? 2 : 1); f.set('ident', x.i || null); f.set('id_metadata', 0);
         f.set('smi', smi[raw]);
+        f.poradi = i + (x.c === 2 ? 1e6 : 0);          // návrh se kreslí navrch, ať je vidět celý jeho obrys
         return f;
       });
     }).catch(e => { L.feats = null; throw e; }));
@@ -1236,6 +1335,7 @@
     styleCache.clear(); Object.keys(covImgCache).forEach(k => delete covImgCache[k]);
     buildVectorBase();
     upLayer.changed(); covLayer.changed(); selLayer.changed(); if (maskLayer) maskLayer.changed();
+    regionalLayers.forEach(l => l.changed());
     updateRaster(); renderLegend();
   }
   mqDark.addEventListener('change', applyTheme);
