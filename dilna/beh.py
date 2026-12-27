@@ -9,5 +9,5 @@ for x in ZDROJE:
     if x['obec'] in KODY or str(x['obec']) in [n[0] for n in NAHLED] or str(x['obec']) in open('dilna/prikazy.txt').read(): vykresy.stahni(x, x['obec'])
 def spust(a):
     t = time.time(); r = subprocess.run(['python', '-u', *a], capture_output=True, text=True); return f'##### {r.stdout[-7000:]}\n{r.stderr[-1800:]}\n   celkem {time.time() - t:.0f} s'
-with ThreadPoolExecutor(3) as p:
+with ThreadPoolExecutor(2) as p:
     for r in p.map(spust, [['dilna/plochy.py', str(k)] for k in KODY] + [['dilna/nahled.py', *n] for n in NAHLED] + [x.split() for x in open('dilna/prikazy.txt').read().strip().splitlines()]): print(r, flush=True)
