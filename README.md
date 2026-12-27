@@ -17,12 +17,12 @@ Appka je statický web bez backendu: `index.html` s daty obcí v `obce.json`, hr
 * **Co se tu chystá**: zvýrazní navržené plochy, tedy co obec teprve plánuje.
 * **Karta místa**: plocha, výklad, co se tu smí, upozornění z ÚP, parcela z katastru, ochrana přírody, BPEJ, záplavové území, radonový index, odkazy na textovou část ÚP obce a Nahlížení do katastru.
 * **Obce bez jednotných dat**: výkres z dat kraje, ORP nebo města. Kde zdroj u plochy uvádí typ nebo název, karta ho převede do jednotné legendy a ukáže orientační výklad (Vysočina, ORP Chrudim, Šumperk, Zábřeh, Hranice, Olomouc, Plzeň, Zlín a další). Na Vysočině přidá i přesné znění podmínek plochy.
-* **Náchodsko z výkresů v PDF**: Náchod, Hronov, Červený Kostelec, Nové Město nad Metují, Česká Skalice, Police nad Metují a 16 okolních obcí mají plochy s typem přečtené z hlavního výkresu. Fungují tam proto stejně jako Liberec: karta pozná typ plochy, spočítá podíly na pozemku a obě tlačítka nahoře přebarví mapu.
+* **Náchodsko z výkresů v PDF**: Náchod, Hronov, Červený Kostelec, Nové Město nad Metují, Česká Skalice, Police nad Metují a 16 okolních obcí mají plochy s typem přečtené z hlavního výkresu. Fungují tam proto stejně jako Liberec: karta pozná typ plochy, spočítá podíly na pozemku a obě tlačítka nahoře přebarví mapu. Když neodpovídá katastr ČÚZK, mapa plochy nakreslí a karta ukáže typ i podmínky plánu, chybí jen údaje o pozemku.
 * **Obce bez plánu v mapě**: karta podle evidence Národního geoportálu řekne, jestli obec má platný územní plán, od kdy platí, kolik má změn, a dá odkaz na dokumenty a web obce.
 * **Mapa pokrytí**: obce obarvené podle toho, odkud mapa zná jejich plán (jednotný standard, kraj, město nebo ORP, výkres z PDF, jen dokumenty, bez plánu v evidenci), s počty v legendě. Odkaz `#pokryti=1`.
 * **Dnes a podle plánu**: letecký snímek a plán vedle sebe s posuvným předělem.
 * **Na mobil**: QR kód s adresou výřezu, karty a režimu, aby si publikum otevřelo totéž v telefonu.
-* **Prohlídka**: sedm kroků pro prezentaci, ovládání šipkami, klikrem (PageUp, PageDown) nebo myší.
+* **Prohlídka**: osm kroků pro prezentaci, ovládání šipkami, klikrem (PageUp, PageDown) nebo myší. Vede po Náchodě a okolí, kde mapa zná typ plochy i podmínky plánu, a končí pohledem na celou republiku a QR kódem. V Náchodě je i ukázka při první návštěvě.
 * **Hledání**: adresa, obec, část obce, ulice i parcela („Liberec 1234/9“) přes RÚIAN. První jsou přesné shody a místa v okolí toho, kam se mapa dívá.
 * **Vrstvy**: letecký snímek a základní mapa ČÚZK, hranice parcel, radon, ochrana přírody, záplavová území.
 * **Sdílení**: adresa stránky v sobě nese výřez mapy, vybrané místo i režim, stačí ji poslat.

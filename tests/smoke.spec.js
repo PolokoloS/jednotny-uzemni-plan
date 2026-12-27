@@ -184,6 +184,67 @@ test('úvod a hledání', async ({ page }) => {
   expect(errors, 'chyby v konzoli').toEqual([]);
 });
 
+// První návštěva, příklady a prohlídka jsou v Náchodě a ukazují jen místa, kde mapa zná typ plochy. Dřív byly v Lounech a prohlídka
+// vedla i na výkres bez typu plochy a do obce bez plánu v mapě.
+test('první návštěva a prohlídka: Náchod, jen místa s plánem', async ({ page }) => {
+  test.setTimeout(240000);
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/');
+  const card = page.locator('#card'), titul = card.locator('.tb-title'), text = page.locator('#tourText');
+  const bezPlanu = /jen v dokumentech|Výkres územního plánu|v mapě zatím|zatím nemá|jednotná data/i;
+  await expect(page.locator('#demoPoint')).toContainText('v Náchodě');
+  await page.locator('#demoGo').click();
+  await expect(titul).toHaveText(/Rodinné domy/, { timeout: 90000 });
+  for (const t of [/Ukázka z Náchoda/, /Parcela 1064, k\. ú\. Náchod/, /Celá parcela leží v jedné ploše/, /Rodinné domy BI, návrh\s*100\s%/,
+    /Co se tu smí podle územního plánu/, /Rodinný dům\s*Ano\s*hlavní využití: bydlení v rodinných domech/]) await expect(card).toContainText(t, { timeout: 60000 });
+  await expect(page.locator('#hint')).toHaveText('Klikněte na plochu a uvidíte, co se tu smí postavit.');
+
+  await page.locator('#demoBtn').click({ force: true });         // tlačítko bliká a mění velikost, na ustálení by se čekalo marně
+  const kroky = Number((await page.locator('#tourN').textContent()).split('/')[1]);
+  expect(kroky).toBe(8);
+  await expect(page.locator('#examples')).toContainText('Osm kroků');
+  const nadpisy = [];
+  for (let i = 1; i <= kroky; i++) {
+    await expect(page.locator('#tourN')).toHaveText(`${i} / ${kroky}`);
+    const nadpis = await page.locator('#tourTitle').textContent();
+    nadpisy.push(nadpis);
+    await expect(text).not.toHaveText(bezPlanu);
+    if (/Klik na pozemek/.test(nadpis)) {
+      await expect(card).toContainText(/Parcela 1064/, { timeout: 60000 });
+      // odpověď, co se na pozemku smí, je v panelu vidět bez posouvání rukou
+      await expect(card.locator('.can.plan li').first()).toBeInViewport({ timeout: 60000 });
+    }
+    if (/okolí Náchoda/.test(nadpis)) await expect(titul).toHaveText(/Městská zástavba/, { timeout: 60000 });
+    if (/rodinný dům/.test(nadpis)) await expect(page.locator('#intents [data-intent="0"]')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('#planToggle')).toHaveAttribute('aria-pressed', String(/chystá/.test(nadpis)));
+    await expect(page.locator('#swipe')).toBeVisible({ visible: /Dnes a podle plánu/.test(nadpis) });
+    if (/z celé republiky/.test(nadpis)) await expect(text).toContainText(/má [\d\s]+ obcí z [\d\s]+, žije v nich \d+ % obyvatel/);
+    if (await card.isVisible()) await expect(card).not.toContainText(bezPlanu);
+    if (i === kroky) await expect(page.locator('#tourQr svg')).toBeVisible({ timeout: 30000 });
+    await page.keyboard.press('ArrowRight');
+  }
+  expect(nadpisy.filter(n => /Náchod/.test(n)).length).toBeGreaterThanOrEqual(2);
+  await expect(page.locator('#tour')).toBeHidden();
+  await expect(page.locator('#hint')).toHaveText('Klikněte na plochu a uvidíte, co se tu smí postavit.');
+  expect(errors, 'chyby v konzoli').toEqual([]);
+});
+
+// Obce s plochami ze souboru (data/js) mají na webu i svou hranici (data/js_hranice.json). Když ČÚZK neodpovídá, mapa je proto nakreslí
+// a karta ukáže plochu i podmínky plánu, chybí jen údaje o pozemku. Dřív karta tvrdila, že obec plán v mapě nemá.
+test('Náchod, ČÚZK neodpovídá: plocha a podmínky plánu', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route(/^https:\/\/[a-z.]*cuzk\.(gov\.)?cz\//, route => route.abort());
+  await page.goto('/#mapa=16.30/50.40700/16.16840&bod=50.407000,16.168400');
+  const card = page.locator('#card');
+  await expect(card.locator('.tb-title')).toHaveText(/Rodinné domy/, { timeout: 60000 });
+  for (const t of [/Náchod, okres Náchod/, /Co se tu smí podle územního plánu/, /Regulativy/, /Katastr ČÚZK neodpověděl/]) await expect(card).toContainText(t, { timeout: 30000 });
+  // nápověda se řídí nakreslenými plochami, bez hranice obce by mapa zůstala prázdná
+  await expect(page.locator('#hint')).toHaveText('Klikněte na plochu a uvidíte, co se tu smí postavit.', { timeout: 30000 });
+  expect(errors, 'chyby v konzoli').toEqual([]);
+});
+
 // Služba adres vrací k Dobrošovu napřed Dobrošovice, k Babí samé Babice a ke Kladské ulici jiná města. Enter bere první výsledek.
 test('hledání: celé slovo a okolí mapy napřed', async ({ page }) => {
   const errors = [];
@@ -385,12 +446,14 @@ test('výkresy z PDF: dlaždice a verze', () => {
 test('plochy z výkresů PDF: verze, typy a podmínky ke každému kódu', () => {
   const cti = f => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8'));
   const typy = new Set(cti('standard_ploch.json').map(x => x.c)), vykresy = new Map(cti('vykresy.json').map(v => [v.obec, v])), spatne = [];
+  const hranice = cti('js_hranice.json').o;
   let obci = 0;
   for (const f of fs.readdirSync(path.join(__dirname, '..', 'data', 'js'))) {
     const d = cti(path.join('js', f)), v = vykresy.get(d.obec);
     if (!v) continue;                                             // Liberec: jednotný standard od města
     obci++;
     if (v.verze !== d.verze) spatne.push(`${v.nazev}: plochy jsou z jiné verze než výkres (${d.verze}), pusťte scripts/plochy_vykres.py`);
+    if (!hranice[d.obec] || hranice[d.obec].n !== v.nazev || !hranice[d.obec].g.length) spatne.push(`${v.nazev}: chybí hranice v data/js_hranice.json, pusťte scripts/js_hranice.py`);
     if (d.f.length !== d.pocet || d.f.length < 100) spatne.push(`${v.nazev}: ${d.f.length} ploch`);
     const reg = path.join(__dirname, '..', 'data', 'regulativy', f), D = fs.existsSync(reg) ? JSON.parse(fs.readFileSync(reg, 'utf8')) : null;
     for (const k of new Set(d.f.map(x => `${x.t}|${x.r || x.t}|${x.c}`))) {
