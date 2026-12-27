@@ -653,8 +653,9 @@ def doklady_site(a, K, zname, pal, sit):
             y = int(round(y))
             if y < 8 or not k[y].any():
                 continue
-            B = pal[k[y]]; D = 255 - B; D2 = np.maximum((D * D).sum(1), 1); podil = lambda dy: ((A[y + dy].astype(np.float32) - B) * D).sum(1) / D2      # 0 barva plochy, 1 bílá
-            t = np.max([podil(d) for d in (-2, -1, 0, 1, 2)], axis=0); vedle = np.minimum(podil(-6), podil(6)); v = ((t >= .35) & (vedle < .5) & (k[y] > 0)).astype(np.uint8)[None]
+            # 0 barva plochy, 1 bílá; rozhoduje nejhorší kanál, modrá hranice zastavěného území jinak na zelené ploše vypadá jako bílá
+            B = pal[k[y]]; D = 255 - B; podil = lambda dy: np.where(D >= 24, (A[y + dy].astype(np.float32) - B) / np.maximum(D, 24), np.where(A[y + dy] >= B - 40, 9, -1)).min(1)
+            t = np.max([podil(d) for d in (-2, -1, 0, 1, 2)], axis=0); vedle = np.minimum(podil(-6), podil(6)); v = ((t >= .3) & (vedle < .5) & (k[y] > 0)).astype(np.uint8)[None]
             v = cv2.morphologyEx(cv2.morphologyEx(v, cv2.MORPH_CLOSE, np.ones((1, 3), np.uint8)), cv2.MORPH_OPEN, np.ones((1, 6), np.uint8))[0]; pl[y - 1:y + 2, v > 0] = 1; mi[y, (t < .2) & (zn[y] > 0)] = 1
         plus |= pl if osa == 0 else pl.T; minus |= mi if osa == 0 else mi.T
     return plus, minus
