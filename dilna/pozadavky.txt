@@ -1,7 +1,2 @@
-pymupdf
-numpy
-opencv-python-headless
+playwright
 pillow
-pyproj
-shapely
-rasterio
