@@ -571,7 +571,7 @@ def podle_mrizky(V, P, zakl, sirky):
     for ii in S.values():
         u = ku[ii[0]]; r = M.R.get(u, Polygon()); g = sjednot(G[ii]) if len(ii) > 1 else G[ii[0]]; c, v, n, z = M.dukaz(u, g) if u >= 0 else (0, 0, 0, 0)
         if v < .8:                               # žádná čára jistě vidět není: rozhodne okolní mřížka, nebo čáry schované jen pod popiskem a obrysem
-            st[ii] = (not r.is_empty and g.intersection(r).area >= .6 * g.area) or (n >= 2 and z <= .25 * (n + z) and n >= .07 * g.area)
+            st[ii] = (not r.is_empty and g.intersection(r).area >= .6 * g.area) or (n >= 2 and z <= .25 * (n + z) and n >= 1.3 / D * g.area)
         elif any(chybi(u, x) for x in plochy(g.difference(r))):
             smes[u].extend(ii); st[ii] = 2
         else:
