@@ -63,6 +63,7 @@ STEJNA_BARVA = {'PX', 'DV', 'DL', 'DK', 'DX', 'TW', 'TE', 'TS', 'TO', 'TX', 'HX'
 #   oznaceni  tvar označení konkrétních ploch změn vytištěných ve výkresu (skupina typ = kód typu), oznaceni_jen = {začátek označení: první
 #             písmena kódů, kterým smí patřit}
 #   rucne     [(x, y, kód nebo None, stav nebo None)] oprava jedné plochy, bod v souřadnicích PDF
+#   navrh_pasy [(kód, bod, bod, ...)] pás návrhu užší než dva body: navržené jsou výplně kolem lomené čáry
 #   bez_vyplne [(x, y, kód)] silnice, kterou výkres nechal bez výplně (jinak by v mapě zůstala díra)
 #   zrusene   (co soud zrušil, [(x, y), ...]) místa, kde výkres po rozsudku žádnou plochu nemá, karta to řekne
 # ---------------------------------------------------------------------------------------------------------------------
@@ -113,7 +114,7 @@ OBCE = {
                '#00b266': 'ZV', '#cccccc': 'DS', '#b2b2cc': 'DZ', '#7f7f7f': 'TI', '#b2b2b2': 'VL', '#7f7fff': 'VD', '#996600': 'VZ', '#339900': 'ZS',
                '#0aff0a': 'ZO', '#b3e619': 'ZP', '#c8f0ff': 'W', '#ffe5cc': 'NZ', '#fff0e1': 'NZ', '#94ff94': 'NZs', '#96be82': 'NL', '#bee6b4': 'NP', '#f0ffd2': 'NSp'}),
     574546: dict(nazev='Kramolna', std='*', mrizka=[0.84], zkratky=[('LU', 'LX')], nazvy={'MU': 'MU.pz'}, typ={'MU.pz': 'MU'}, oznaceni=ZPK),
-    547646: dict(nazev='Velké Poříčí', std='*', mrizka=[0.84, 1.08], barvy={'#d2276d': 'OX', '#f6ebff': 'DL'}, nazvy={'MU': 'MU.zw'}, typ={'MU.zw': 'MU'}, jen_navrh={'TU': 'TO'}),
+    547646: dict(nazev='Velké Poříčí', std='*', mrizka=[0.84, 1.08], navrh_pasy=[('ZZ', (1275.5, 1039.5), (1282.8, 1034.4), (1298.9, 1018.1), (1302.5, 1013))], barvy={'#d2276d': 'OX', '#f6ebff': 'DL'}, nazvy={'MU': 'MU.zw'}, typ={'MU.zw': 'MU'}, jen_navrh={'TU': 'TO'}),
     574694: dict(nazev='Žďárky', std='BV RI OV OK OS OH SV PU ZU ZP ZO DS TU VU VZ WU AP LU NU', vzor=True, barvy={'#f7ebff': 'DL', '#edf4c2': 'AP.t'}, nazvy={'AP': 'AP.p'},
                  typ={'AP.t': 'AL', 'AP.p': 'AP'}, jen_navrh={'TU': 'TO'}),
     574023: dict(nazev='Dolní Radechová', std='*', mrizka=[0.6, 0.84], barvy={'#d97083': 'SU', '#ffab07': 'BV', '#dd2379': 'OU', '#a1a1ba': 'HX'}, oznaceni=ZPK),
@@ -547,7 +548,7 @@ class Mrizka:
         return max(cekam - L[0] - L[1], 0), L[1], L[0], L[2]
 
 
-def podle_mrizky(V, P, zakl, sirky):
+def podle_mrizky(V, P, zakl, sirky, pasy=()):
     """Stav výplní podle bílé mřížky: [(pořadí, kód, plocha, navržená)]. Navržené je místo, kam mřížka opravdu sahá:
     výplň navrženou jen zčásti rozdělí čáry výkresu (hranice parcel, obrys plochy změny), jinak konce čar mřížky."""
     G = np.array([p[2] for p in P], dtype=object); sk = np.arange(len(P)) if len(P) < 2500 else puvodni(P); TY = collections.defaultdict(list); U, KU = [], []
@@ -563,13 +564,16 @@ def podle_mrizky(V, P, zakl, sirky):
     M = Mrizka(V, U, zaklad, sirky); D = M.D; print(f'  mřížka po {D:.2f} bodech')
     if not D:
         return [(*p, False) for p in P]
-    rez = False
     if len(P) >= 2500 and np.mean([len(e) <= 5 and (np.abs(np.diff(e[:, 1])) < .005).any() for e in (shapely.get_coordinates(g) for g in G)]) > .5:
-        sk = np.where(ku >= 0, ku, len(U) + np.arange(len(P))); rez = True      # export rozřezaný na vodorovné pruhy: hranice původních výplní dají jen jejich šikmé strany a čáry výkresu
+        sk = np.where(ku >= 0, ku, len(U) + np.arange(len(P)))        # export rozřezaný na vodorovné pruhy: hranice původních výplní dají jen čáry výkresu
     chybi = lambda u, x: x.area > .15 * D * D and (lambda c, v, n, _: c >= max(2.5, .3 * D, n) and v < .5 * c)(*M.dukaz(u, x))       # čáry mřížky by tu být měly a nejsou
-    S, smes, st = collections.defaultdict(list), collections.defaultdict(list), np.zeros(len(P), int)
+    S, smes, st = collections.defaultdict(list), collections.defaultdict(list), np.zeros(len(P), int); pas = np.zeros(len(P), bool)
+    for k, *body in pasy:                        # pás návrhu tak úzký, že v něm čáry mřížky nic nedokážou: výplně kolem zadané lomené čáry
+        pas |= np.array([p[1] == k for p in P]) & (shapely.distance(shapely.point_on_surface(G), shapely.linestrings(body)) < 1.5)
+    st[pas] = 1
     for i, g in enumerate(sk):
-        S[g].append(i)
+        if not pas[i]:
+            S[g].append(i)
     for ii in S.values():
         u = ku[ii[0]]; r = M.R.get(u, Polygon()); g = sjednot(G[ii]) if len(ii) > 1 else G[ii[0]]; c, v, n, z = M.dukaz(u, g) if u >= 0 else (0, 0, 0, 0)
         if v < .8:                               # žádná čára jistě vidět není: rozhodne okolní mřížka, nebo čáry schované jen pod popiskem a obrysem
@@ -583,9 +587,8 @@ def podle_mrizky(V, P, zakl, sirky):
         cary = shapely.linestrings([(a, b) for d in V.p.get_cdrawings() if d['type'] in ('s', 'fs') and d.get('color') and max(d['color']) < .45 for i in d['items'] if i[0] == 'l' for a, b in [i[1:3]] if a != b]); TC = STRtree(cary); nc = 0
         for u, ii in smes.items():
             r = M.R[u]
-            sikme = np.array([x for i in ii for e in [shapely.get_coordinates(G[i])] for x in zip(e, e[1:]) if abs(x[0][1] - x[1][1]) > .02]) if rez else []; sikme = shapely.linestrings(sikme) if len(sikme) else np.array([], dtype=object)
             for g in plochy(sjednot(G[ii])):
-                c = np.r_[cary[TC.query(g, predicate='intersects')], sikme[shapely.intersects(sikme, g)] if len(sikme) else sikme]; F = [x for x in shapely.get_parts(shapely.polygonize([shapely.unary_union([g.boundary, *shapely.intersection(c, g)])])) if g.contains(x.representative_point())] if len(c) else [g]; por, k = P[ii[0]][0], KU[u]; nc += 1
+                c = cary[TC.query(g, predicate='intersects')]; F = [x for x in shapely.get_parts(shapely.polygonize([shapely.unary_union([g.boundary, *shapely.intersection(c, g)])])) if g.contains(x.representative_point())] if len(c) else [g]; por, k = P[ii[0]][0], KU[u]; nc += 1
                 if sum(f.area for f in F) < .9999 * g.area:      # skoro rovnoběžné čáry: kus, který se nepodařilo složit, nesmí vypadnout
                     F += [x for x in plochy(g.difference(sjednot(F))) if x.area > .01]
                 for f in F:
@@ -1078,7 +1081,7 @@ def plochy_vykresu(V, c, L, H0, H, cast):
         P = podle_zkratek(V, P, c['zkratky'])
     print(f'  výplní {n0}, po překryvech {len(P)}')
     if c.get('mrizka'):
-        X = podle_mrizky(V, P, zakl, c['mrizka']); P, st = [x[:3] for x in X], np.array([x[3] for x in X])
+        X = podle_mrizky(V, P, zakl, c['mrizka'], c.get('navrh_pasy', ())); P, st = [x[:3] for x in X], np.array([x[3] for x in X])
     elif c.get('mrizka_cary'):
         sk = np.arange(len(P)) if len(P) < 2500 else puvodni(P); st = delka_mrizky(V, P, sk, c['mrizka_cary'])[sk] >= .15
     elif c.get('vzor') or c.get('bily_navrh'):
