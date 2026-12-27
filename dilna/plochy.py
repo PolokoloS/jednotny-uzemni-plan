@@ -29,24 +29,28 @@ def kr(r):
 F = [(x['t'], x.get('r', x['t']), x['c'], x.get('i'), Polygon(kr(x['g'][0]), [kr(r) for r in x['g'][1:]])) for x in d['f']]
 G = [f[4] if f[4].is_valid else shapely.make_valid(f[4]) for f in F]; T = STRtree(G)
 V = pv.Vykres(f'{PDF}/{kod}.pdf'); L = pv.Vlicovani(v['transformace'], c.get('dpi', 100)); H = pv.hranice(kod)
+PODEZ = []
 KODY = set(f[1] for f in F) | set(c.get('barvy', {}).values()); ok = spatne = mimo = 0; chyby = collections.Counter(); zn = zo = 0; vedle = []
 for t, b in V.texty:
     p = L.do_mapy(Point((b.bounds[0] + b.bounds[2]) / 2, (b.bounds[1] + b.bounds[3]) / 2))
     if not H.buffer(-10).contains(p): continue
     if t in KODY:
         j = [i for i in T.query(p, predicate='intersects')]
-        if not j: mimo += 1; chyby[(t, 'nic')] += 1; continue
+        if not j: mimo += 1; chyby[(t, 'nic')] += 1; PODEZ.append((1, p.x, p.y, 90, f'{t} v nicem')); continue
         if any(F[i][1] == t for i in j): ok += 1
         elif any(F[i][1] == t and G[i].distance(p) < 12 for i in T.query(p.buffer(12))): ok += 1
-        else: spatne += 1; chyby[(t, F[j[0]][1])] += 1
+        else: spatne += 1; chyby[(t, F[j[0]][1])] += 1; PODEZ.append((1, p.x, p.y, 90, f'{t} je {F[j[0]][1]}'))
     elif c.get('oznaceni') and re.match(c['oznaceni'], t):
         j = [i for i in T.query(p.buffer(25), predicate='intersects') if F[i][2] == 2]
         if j: zn += 1
-        else: zo += 1; vedle.append(t)
+        else:
+            dd = min((G[i].distance(p) for i in T.query(p.buffer(400)) if F[i][2] == 2), default=999); zo += 1; vedle.append(f'{t}:{dd * .637:.0f}m'); PODEZ.append((2, p.x, p.y, 140, f'{t} navrh {dd * .637:.0f} m'))
 U = shapely.union_all(G); diry = [g for g in pv.plochy(H.buffer(-25).difference(U.buffer(.5))) if g.area > 60]
 print(f'  KONTROLA zkratky: sedi {ok}, nesedi {spatne}, mimo {mimo}; {chyby.most_common(14)}')
 print(f'  KONTROLA oznaceni zmen v navrhu {zn}, mimo {zo} {vedle[:30]}')
 print(f'  KONTROLA dir {len(diry)}, celkem {sum(g.area for g in diry) * .4058 / 1e4:.2f} ha, nejvetsi {[round(g.area * .4058) for g in sorted(diry, key=lambda g: -g.area)[:6]]} m2')
+for g in sorted(diry, key=lambda g: -g.area)[:10]:
+    q = g.representative_point(); PODEZ.append((0, q.x, q.y, max(90, .7 * max(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1])), f'dira {g.area * .4058:.0f} m2'))
 A = collections.Counter(); [A.update({(f[1], f[2]): g.area * .4058 / 1e4}) for f, g in zip(F, G)]
 print('  HEKTARY', ', '.join(f'{k}{"*" if s == 2 else ""}:{a:.1f}' for (k, s), a in A.most_common(60)))
 # --- nahled ---
@@ -60,3 +64,21 @@ for f, g in sorted(zip(F, G), key=lambda x: x[0][2]):
     x = pv.rgb(pv.STD[f[0]]); prav[m > 0] = x
     if f[2] == 2: prav[(m > 0) & srafa] = [int(255 - (255 - t) * .35) for t in x]
 Image.fromarray(np.hstack([lev, np.zeros((h, 6, 3), np.uint8), prav])).save(f'vystup/n/{kod}.jpg', quality=66)
+
+# --- list podezrelych mist: dvojice vykres | vysledek ---
+from PIL import ImageDraw
+def dvojice(x, y, r, px=250):
+    b = (x - r, y - r, x + r, y + r); q = L.do_pdf(box(*b)).bounds; zz = px / max(q[2] - q[0], q[3] - q[1]); pm = V.p.get_pixmap(matrix=fitz.Matrix(zz * 2, zz * 2), clip=fitz.Rect(*q), alpha=False)
+    l = cv2.resize(np.frombuffer(pm.samples, np.uint8).reshape(pm.height, pm.width, pm.n)[..., :3], (px, px), interpolation=cv2.INTER_AREA); m = np.full((px, px, 3), 255, np.uint8); yy, xx = np.mgrid[0:px, 0:px]; sr = (xx + yy) % 8 < 3; z = px / (2 * r)
+    for i in sorted(T.query(box(*b)), key=lambda i: F[i][2]):
+        k = np.zeros((px, px), np.uint8)
+        for q2 in pv.plochy(G[i]): cv2.fillPoly(k, [np.round((np.asarray(rr.coords) - (b[0], b[3])) * (z, -z)).astype(np.int32) for rr in [q2.exterior, *q2.interiors]], 1)
+        c3 = pv.rgb(pv.STD[F[i][0]]); m[k > 0] = c3
+        if F[i][2] == 2: m[(k > 0) & sr] = [int(255 - (255 - t) * .35) for t in c3]
+    o = np.hstack([l, np.zeros((px, 3, 3), np.uint8), m]); cv2.circle(o, (px // 2, px // 2), 6, (255, 0, 0), 2); cv2.circle(o, (px + 3 + px // 2, px // 2), 6, (255, 0, 0), 2); return o
+PODEZ.sort(key=lambda x: x[0]); PODEZ = PODEZ[:32]
+if PODEZ:
+    n = len(PODEZ); sl = 4; ra = -(-n // sl); W, Hh = 503 + 10, 250 + 22; o = Image.new('RGB', (sl * W, ra * Hh), 'white'); dr = ImageDraw.Draw(o)
+    for i, (_, x, y, r, t) in enumerate(PODEZ):
+        o.paste(Image.fromarray(dvojice(x, y, r)), ((i % sl) * W, (i // sl) * Hh + 16)); dr.text(((i % sl) * W + 2, (i // sl) * Hh + 2), t.encode('ascii', 'replace').decode(), fill='black')
+    o.save(f'vystup/n/{kod}_chyby.jpg', quality=70)

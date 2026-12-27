@@ -1,13 +1,13 @@
-import subprocess, sys, time, shutil
+import subprocess, sys, time, shutil, json
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, 'dilna'); sys.path.insert(0, 'scripts')
 from obce import ZDROJE
 import vykresy
-KODY = [int(k) for k in open('dilna/kody.txt').read().split()]
+KODY = [int(k) for k in open('dilna/kody.txt').read().split()]; NAHLED = [x.split() for x in open('dilna/nahledy.txt').read().strip().splitlines()]
 shutil.rmtree('vystup', ignore_errors=True)
 for x in ZDROJE:
-    if x['obec'] in KODY: vykresy.stahni(x, x['obec'])
-def jedna(k):
-    t = time.time(); r = subprocess.run(['python', '-u', 'dilna/plochy.py', str(k), '--mrizka'], capture_output=True, text=True); return f'##### {r.stdout[-6000:]}\n{r.stderr[-1800:]}\n   celkem {time.time() - t:.0f} s'
+    if x['obec'] in KODY or str(x['obec']) in [n[0] for n in NAHLED]: vykresy.stahni(x, x['obec'])
+def spust(a):
+    t = time.time(); r = subprocess.run(['python', '-u', *a], capture_output=True, text=True); return f'##### {r.stdout[-7000:]}\n{r.stderr[-1800:]}\n   celkem {time.time() - t:.0f} s'
 with ThreadPoolExecutor(3) as p:
-    for r in p.map(jedna, KODY): print(r, flush=True)
+    for r in p.map(spust, [['dilna/plochy.py', str(k)] for k in KODY] + [['dilna/nahled.py', *n] for n in NAHLED]): print(r, flush=True)

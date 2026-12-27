@@ -301,7 +301,10 @@ class Vlicovani:
 # ---------------------------------------------------------------------------------------------------------------------
 class Vykres:
     def __init__(s, cesta):
-        s.doc = fitz.open(cesta); s.p = s.doc[0]; s.w, s.h = s.p.rect.width, s.p.rect.height; s._dl = None
+        s.doc = fitz.open(cesta); s.p = s.doc[0]; s._dl = None
+        if s.p.rotation:                    # list otočený příznakem: cesty a texty by zůstaly v souřadnicích neotočeného listu
+            s.p.remove_rotation()
+        s.w, s.h = s.p.rect.width, s.p.rect.height
         s.vyplne, s.bile = [], []           # (pořadí, barva, krytí, obdélník, cesta), (šířka, úsečka)
         for d in s.p.get_cdrawings():
             f = d.get('fill')
