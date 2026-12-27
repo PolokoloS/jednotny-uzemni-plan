@@ -1,4 +1,3 @@
 dilna/shluky.py 573884
 dilna/shluky.py 574066
 dilna/shluky.py 574651
-dilna/lad.py 574651 4700,5650,5050,5950 5250,3380,5600,3560
