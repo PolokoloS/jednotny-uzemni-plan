@@ -63,6 +63,7 @@ STEJNA_BARVA = {'PX', 'DV', 'DL', 'DK', 'DX', 'TW', 'TE', 'TS', 'TO', 'TX', 'HX'
 #   oznaceni  tvar označení konkrétních ploch změn vytištěných ve výkresu (skupina typ = kód typu), oznaceni_jen = {začátek označení: první
 #             písmena kódů, kterým smí patřit}
 #   rucne     [(x, y, kód nebo None, stav nebo None)] oprava jedné plochy, bod v souřadnicích PDF
+#   bez_vyplne [(x, y, kód)] silnice, kterou výkres nechal bez výplně (jinak by v mapě zůstala díra)
 #   zrusene   (co soud zrušil, [(x, y), ...]) místa, kde výkres po rozsudku žádnou plochu nemá, karta to řekne
 # ---------------------------------------------------------------------------------------------------------------------
 MINIS = dict(PV='PU', ZV='ZP', DZ='DD', TI='TU', ZP='ZK', ZS='ZZ', W='WU', NZ='AU', NL='LU', NP='NU', NSp='MU')
@@ -105,7 +106,7 @@ OBCE = {
                '#c98d97': 'SM', '#e59a9a': 'SV', '#feddb0': 'DS', '#ba68b0': 'DD', '#d2bdd4': 'TU', '#b0b1b1': 'VL', '#cdd1d1': 'VD', '#bfba92': 'VZ',
                '#faf5eb': 'PU', '#638800': 'ZP', '#88bb54': 'ZS', '#6ab185': 'LU', '#a1d2a1': 'NU', '#e5ffb3': 'MU', '#fef5dc': 'AU', '#c2f3fe': 'WU'}),
     574341: dict(
-        nazev='Police nad Metují', tol=3, mrizka=[0.72], typ=dict(MINIS, OV='OU', NZs='AU'), oznaceni=r'^[BVODK]\d\d(?:/\d)?$',
+        nazev='Police nad Metují', tol=3, mrizka=[0.72], typ=dict(MINIS, OV='OU', NZs='AU'), bez_vyplne=[(2022, 2581, 'DS')], oznaceni=r'^[BVODK]\d\d(?:/\d)?$',
         oznaceni_jen={'B': 'BS', 'V': 'V', 'O': 'O', 'D': 'D', 'K': 'NZW'},
         barvy={'#cc0000': 'BH', '#ff5a32': 'BI', '#ff8080': 'BV', '#ff9900': 'RI', '#ffcc33': 'RH', '#999900': 'RZ', '#c8c800': 'RX', '#ff00ff': 'OV',
                '#9966cc': 'OK', '#ffff00': 'OS', '#66cc99': 'OH', '#d796c8': 'OX', '#ff0099': 'SC', '#ff66cc': 'SM', '#e59999': 'SV', '#e5e5e5': 'PV',
@@ -168,7 +169,7 @@ OBCE = {
     574422: dict(nazev='Slatina nad Úpou', mrizka=[0.72], typ=dict(MINIS, NS='MU'),
                  barvy={'#cc0000': 'BH', '#ff6565': 'BV', '#ff9a00': 'RI', '#ff00ff': 'OV', '#ffff00': 'OS', '#65cc9a': 'OH', '#9a6500': 'VZ', '#7e7eff': 'VD', '#656565': 'TI', '#339a00': 'ZS',
                         '#00b265': 'ZV', '#e5e5e5': 'PV', '#cccccc': 'DS', '#65ffff': 'W', '#ffe5cc': 'NZ', '#9aff9a': 'NL', '#e5ffb2': 'NS', '#b2ffe5': 'NP'}),
-    574481: dict(nazev='Studnice', mrizka=[0.72], zkratky=[('VZ', 'VZx')], typ=dict(MINIS, SR='SX', VZx='VZ'), oznaceni=r'^[ZPK] ?\d+[a-z]?$',
+    574481: dict(nazev='Studnice', mrizka=[0.72], navrh_body=[(508, 367)], zkratky=[('VZ', 'VZx')], typ=dict(MINIS, SR='SX', VZx='VZ'), oznaceni=r'^[ZPK] ?\d+[a-z]?$',
                  barvy={'#cc0000': 'BH', '#ff6666': 'BV', '#ffaf00': 'RI', '#cd00ff': 'OV', '#cd00cd': 'OV', '#ffff00': 'OS', '#66cc99': 'OH', '#e5e5e5': 'PV', '#32c878': 'ZV', '#e59999': 'SV',
                         '#ffaf6e': 'SR', '#cccccc': 'DS', '#b2b2cc': 'DZ', '#7f7f7f': 'TI', '#b2b2b2': 'VL', '#7f7fff': 'VD', '#996600': 'VZ', '#f0ffc8': 'ZO', '#afdc4b': 'ZS', '#96e691': 'ZP',
                         '#e1ffff': 'W', '#fff0e1': 'NZ', '#a0c8d1': 'NL', '#a0f7aa': 'NP'}),
@@ -587,7 +588,7 @@ def podle_mrizky(V, P, zakl, sirky):
                     F += [x for x in plochy(g.difference(sjednot(F))) if x.area > .01]
                 for f in F:
                     q = f.intersection(r); d = [x for x in plochy(f.difference(r)) if chybi(u, x)]; c_, v, _, _ = M.dukaz(u, f)
-                    if d and q.area > .3 * D * D and v >= .8:
+                    if d and q.area > .3 * D * D:
                         out += [(por, k, x, True) for x in plochy(f.difference(sjednot(d)))] + [(por, k, x, False) for x in d]
                     else:
                         out.append((por, k, f, v >= .7 * c_ if c_ + v >= 2.5 else q.area >= .5 * f.area))
@@ -1123,6 +1124,8 @@ def obec(kod, pdf, out):
         for x, y, k, s in c.get('rucne', []):
             Q = [(k or a, s or b, g) if g.contains(Point(x, y)) else (a, b, g) for a, b, g in Q]
         Q = [q for q in zapln(Q) if q[2].area > 1.5]
+        for x, y, k in c.get('bez_vyplne', []):    # silnice, kterou výkres nechal bílou
+            U = sjednot(q[2] for q in Q); Q += [(k, 1, g) for g in plochy(sjednot(Polygon(p.exterior) for p in plochy(U)).difference(U)) if g.contains(Point(x, y))]
         if not c.get('casti') or 'kus' in cast:
             U = sjednot(q[2] for q in Q); print(f'  pokrytí {100 * U.intersection(H0).area / H0.area:.1f} % (hranice obce je zjednodušená)')
         F += prvky(Q, L, hm.buffer(150), c.get('typ', {}), oznac(V, Q, c.get('oznaceni'), c.get('oznaceni_jen', {})), tol)
