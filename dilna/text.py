@@ -3,7 +3,7 @@ import sys, re, urllib.request, urllib.parse, tempfile
 import pymupdf as fitz
 B = 'https://www.mestonachod.cz'
 def get(u): return urllib.request.urlopen(urllib.request.Request(urllib.parse.quote(u, safe=':/?&=%#'), headers={'User-Agent': 'Mozilla/5.0'}), timeout=180).read()
-h = get(f'{B}/urad/vystavba/up-obci/uzemni-plany-obce/detail/?id=34').decode('utf-8', 'replace') if len(sys.argv) < 3 else ''
+h = get(f'{B}/mesto-urad/urad/vystavba/uzemni-planovani/uzemni-plany-obce/detail/?id=34').decode('utf-8', 'replace') if len(sys.argv) < 3 else ''
 if len(h) < 2000:
     for p in ('/urad/vystavba/up-obci/detail/?id=34', '/urad/vystavba/uzemni-plany-obce/detail/?id=34'):
         try: h = get(B + p).decode('utf-8', 'replace'); print(p, len(h))

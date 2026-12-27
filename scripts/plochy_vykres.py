@@ -533,7 +533,7 @@ def z_mrizek(V, P, H, pal, tol, zkratky, z=6.0):
     U = sjednot(p[2] for p in P).buffer(.15).buffer(-.15); barvy = [rgb(h) for h, _ in pal]; kody = [k for _, k in pal]; ZK = [(t, b.centroid) for t, b in V.texty if t in kody]; out = []
     cary = shapely.linestrings([(a, b) for d in V.p.get_cdrawings() if d['type'] in ('s', 'fs') and d.get('color') and max(d['color']) < .05 for i in d['items'] if i[0] == 'l' for a, b in [i[1:3]] if a != b]); T = STRtree(cary)
     for g in plochy(H.difference(U)):
-        if g.area < 2 or 2 * g.area / g.length < .5:
+        if g.area < .8 or 2 * g.area / g.length < .5:
             continue
         b = g.buffer(1).bounds; img, off = V.obraz(b, z); m = id_mapa([g.buffer(-.2)], img.shape[:2], z, off) >= 0; lab = trida_barvy(img, barvy, tol, m)
         for i in np.unique(lab[lab > 0]):              # náhodné shody na hranách písma pryč
@@ -563,10 +563,10 @@ def z_mrizek(V, P, H, pal, tol, zkratky, z=6.0):
                 typ[i] = t
         vsechny = [(t, b.centroid) for t, b in V.texty if t in zkratky]
         for i, k in enumerate(K):                      # pás bez čar mřížky má zkratku vedle sebe; drobná plocha bez výplně (kaple) je dnešní stav
-            if typ[i] is None and k.area > 1:
+            if typ[i] is None and k.area > .8:
                 s = [(k.distance(q), t) for t, q in (ZK if k.area > 15 else vsechny) if k.distance(q) < 10]
                 if s:
-                    out.append((min(s)[1], 2 if k.area > 15 else 1, k))
+                    t = min(s)[1]; out.append((t, 2 if k.area > 15 or t == 'DS' else 1, k))
         out += [(t, 2, k) for t, k in zip(typ, K) if t]
     return out
 
@@ -684,7 +684,7 @@ def z_rastru(V, c, L, H0, H):
             m = (f == t).astype(np.uint8)
             if m.any():
                 m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) if jpeg else m; r = m & (1 - np.minimum(cv2.dilate(cv2.morphologyEx(m, cv2.MORPH_OPEN, elip(c.get('ram_px', 13))), np.ones((5, 5), np.uint8)), 1)); n, cc, st, _ = shluky(r, 8)
-                dl = np.maximum(st[:, 2], st[:, 3]) > (3 * p if jpeg else 6 * p); dl[0] = False; ram |= dl[cc]
+                dl = np.maximum(st[:, 2], st[:, 3]) > (2 * p if jpeg else 6 * p); dl[0] = False; ram |= dl[cc]
         return ram
 
     def cisti(f, i, mensi=1.1):                             # popisek uvnitř návrhu mřížku přeruší a naopak bílé okraje písma ji napodobí
