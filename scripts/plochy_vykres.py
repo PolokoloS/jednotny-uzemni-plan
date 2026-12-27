@@ -47,6 +47,7 @@ def data(p):
 STD = {x['c']: '#%02x%02x%02x' % tuple(x['rgb']) for x in data('standard_ploch.json')}
 VYKRESY = {v['obec']: v for v in data('vykresy.json')}
 HRANICE = data('hranice_obci.json')
+PRESNE = data('js_hranice.json')
 # barvy, které v jednotném standardu patří víc typům: ber jen základní typ, ostatní určí legenda obce (OBCE)
 STEJNA_BARVA = {'PX', 'DV', 'DL', 'DK', 'DX', 'TW', 'TE', 'TS', 'TO', 'TX', 'HX', 'LX', 'NX', 'MX', 'XZ', 'MR', 'NR', 'MO', 'MP', 'NN', 'NP'}
 
@@ -190,14 +191,14 @@ OBCE = {
                  barvy={'#ff6666': 'BV', '#e59999': 'SV', '#ff9900': 'RI', '#ff00ff': 'OV', '#ff99ff': 'OM', '#ffff00': 'OS', '#66cc99': 'OH', '#996600': 'VZ', '#999999': 'VS', '#e5e5e5': 'PV',
                         '#00b266': 'ZV', '#00cc00': 'ZO', '#cccccc': 'DS', '#b2b2cc': 'DZ', '#b2b2e5': 'DX', '#7f7f7f': 'TI', '#997f7f': 'TO', '#66ffff': 'W', '#ffe5cc': 'NZ', '#99ff99': 'NL',
                         '#e5ffb2': 'NSpvo', '#ccccb2': 'NT'}),
-    574066: dict(nazev='Horní Radechová', postup='rastr', perioda=5.0, tol=11, bila=236, ramy=['SV'], typ=dict(MINIS, VS='HU'),
+    574066: dict(nazev='Horní Radechová', postup='rastr', perioda=5.0, tol=11, bila=(215, 24), ramy=['SV'], typ=dict(MINIS, VS='HU'),
                  barvy={'#e8999c': 'SV', '#ff00fe': 'OV', '#989898': 'VS', '#976600': 'VZ', '#744c00': 'VZ', '#cccccc': 'DS', '#7e7e7e': 'TI', '#02b365': 'ZV', '#349800': 'ZS', '#65ffff': 'W',
                         '#ffe4cc': 'NZ', '#e5ffb4': 'NSp', '#97ff9b': 'NL', '#a5f778': 'NL'}),
     574635: dict(nazev='Vysoká Srbská', postup='rastr', perioda=2.4, ramy=['BV'], typ=dict(MINIS, BC='BI', OM='OX', OR='OX', NZp='AP', NZl='AL', NPi='NU'), oznaceni=r'^(?:[ZP]\d+[a-z]?|K-[LV]\d+)$',
                  barvy={'#cc0000': 'BH', '#ff0000': 'BC', '#ff6666': 'BV', '#ff9900': 'RI', '#ff99ff': 'OM', '#ff00ff': 'OR', '#ffff00': 'OS', '#66cc99': 'OH', '#e59999': 'SV', '#cccccc': 'DS',
                         '#7f7f7f': 'TI', '#997f7f': 'TO', '#996600': 'VZ', '#e5e5e5': 'PV', '#00cc00': 'ZO', '#339900': 'ZS', '#66ffff': 'W', '#ffe5cc': 'NZp', '#e5ffb2': 'NZl', '#99ff99': 'NL',
                         '#b2ffe5': 'NPi'}),
-    574651: dict(nazev='Zábrodí', postup='rastr', perioda=4.92, tol=12, bila=236, ramy=['BV', 'VD'], typ=dict(MINIS, RN='RO', OM='OK', X='VE', NSx='MU'),
+    574651: dict(nazev='Zábrodí', postup='rastr', perioda=4.92, tol=12, bila=(215, 22), ramy=['BV', 'VD'], pruhy_cary={'#4d4d4d': ('DS', 7)}, typ=dict(MINIS, RN='RO', OM='OK', X='VE', NSx='MU'),
                  barvy={'#cc0001': 'BH', '#ff4100': 'BV', '#fe9900': 'RI', '#fecc35': 'RN', '#ff00ff': 'OV', '#ff9aff': 'OM', '#ffff01': 'OS', '#fc8d93': 'SV', '#cdcdcd': 'DS', '#7f7f7f': 'TI',
                         '#807ffe': 'VD', '#9a6600': 'VZ', '#804cb1': 'X', '#e5e5e5': 'PV', '#00b266': 'ZV', '#339a03': 'ZS', '#b1ffff': 'W', '#ffeee0': 'NZ', '#7cc559': 'NL', '#0fff9a': 'NP',
                         '#d6ff80': 'NSx'}),
@@ -298,6 +299,14 @@ def hranice(kod):
             x += r[i]; y += r[i + 1]; pts.append((x * HRANICE['krok'], y * HRANICE['krok']))
         if len(pts) >= 3:
             q = shapely.make_valid(Polygon(pts)); out = q if out is None else out.symmetric_difference(q)
+    return out
+
+
+def hranice_presna(kod):
+    """Hranice obce zjednodušená jen na 3 m (data/js_hranice.json, scripts/js_hranice.py), None, když tam obec ještě není."""
+    o = PRESNE['o'].get(str(kod)); out = None
+    for r in o['g'] if o else []:
+        q = shapely.make_valid(Polygon(np.cumsum(np.array(r, float).reshape(-1, 2), axis=0) * PRESNE['krok'])); out = q if out is None else out.symmetric_difference(q)
     return out
 
 
@@ -516,25 +525,32 @@ def z_der(V, P, H, pal, z=5.0, tol=6, okno=260):
     return out
 
 
-def z_mrizek(V, P, H0, pal, tol, z=6.0):
-    """Návrh je bílá plocha s řídkou mřížkou v barvě typu: díra mezi výplněmi dostane typ podle barvy čar uvnitř."""
-    U = sjednot(p[2] for p in P).buffer(.15).buffer(-.15); barvy = [rgb(h) for h, _ in pal]; kody = [k for _, k in pal]; out = []
-    for g in plochy(H0.buffer(3).difference(U)):
-        if g.area < 2 or 2 * g.area / g.length < .5:
+def z_mrizek(V, P, H0, pal, tol, z=6.0, uzke=2.0):
+    """Návrh je bílá plocha s řídkou mřížkou v barvě typu: díra mezi výplněmi dostane typ podle barvy čar uvnitř, bez nich podle zkratky."""
+    U = sjednot(p[2] for p in P).buffer(.15).buffer(-.15); barvy = [rgb(h) for h, _ in pal]; kody = [k for _, k in pal]; ZK = [(t, b.centroid) for t, b in V.texty if t in kody]; out = []
+    for dira in plochy(H0.buffer(3).difference(U)):
+        if dira.area < 2 or 2 * dira.area / dira.length < .5:
             continue
-        b = g.buffer(1).bounds; img, off = V.obraz(b, z); m = id_mapa([g.buffer(-.25)], img.shape[:2], z, off) >= 0; lab = trida_barvy(img, barvy, tol, m)
-        for i in np.unique(lab[lab > 0]):              # náhodné shody na hranách písma pryč
-            n, cc, st, _ = cv2.connectedComponentsWithStats((lab == i).astype(np.uint8), connectivity=8); bad = np.maximum(st[:, 2], st[:, 3]) < 1.2 * z; bad[0] = False; lab[bad[cc]] = 0
-        c = collections.Counter()
-        for i, n in zip(*np.unique(lab[lab > 0], return_counts=True)):
-            c[kody[i - 1]] += int(n)
-        if not c or sum(c.values()) < .015 * m.sum():
-            continue
-        k, n = c.most_common(1)[0]
-        if n >= .85 * sum(c.values()):
-            out.append((k, 2, g)); continue
-        f = nejblizsi(lab, 1e9); f[id_mapa([g.buffer(.3)], img.shape[:2], z, off) < 0] = 0; f = cv2.medianBlur(f, 9)
-        out += [(k, s, t) for k, s, h in polygony(f, [(k, 2) for k in kody], 4, z, off) for t in plochy(h.intersection(g)) if t.area > .5]
+        # úzký pás (navržená silnice) a široká plocha se v jedné díře dotýkají, každá má svůj typ
+        siroke = sjednot(q for q in plochy(dira.buffer(-uzke).buffer(1.05 * uzke).intersection(dira)) if q.area > 4); pasy = [q for q in plochy(dira.difference(siroke)) if q.area > 6 * uzke ** 2] if not siroke.is_empty else [dira]
+        for g in [*plochy(dira.difference(sjednot(pasy))), *pasy] if pasy and not siroke.is_empty else [dira]:
+            if g.area < .5:
+                continue
+            b = g.buffer(1).bounds; img, off = V.obraz(b, z); m = id_mapa([g.buffer(-.2)], img.shape[:2], z, off) >= 0; lab = trida_barvy(img, barvy, tol, m); c = collections.Counter()
+            for i in np.unique(lab[lab > 0]):              # náhodné shody na hranách písma pryč
+                n, cc, st, _ = cv2.connectedComponentsWithStats((lab == i).astype(np.uint8), connectivity=8); bad = np.maximum(st[:, 2], st[:, 3]) < 1.2 * z; bad[0] = False; lab[bad[cc]] = 0
+            for i, n in zip(*np.unique(lab[lab > 0], return_counts=True)):
+                c[kody[i - 1]] += int(n)
+            if sum(c.values()) < .015 * m.sum():
+                zk = [(g.distance(q), t) for t, q in ZK if g.distance(q) < 9]
+                if zk and g.area > 3:
+                    out.append((min(zk)[1], 2, g))
+                continue
+            k, n = c.most_common(1)[0]
+            if n >= .7 * sum(c.values()):
+                out.append((k, 2, g)); continue
+            f = nejblizsi(lab, 1e9); f[id_mapa([g.buffer(.3)], img.shape[:2], z, off) < 0] = 0; f = cv2.medianBlur(f, 9)
+            out += [(k, s, t) for k, s, h in polygony(f, [(k, 2) for k in kody], 4, z, off) for t in plochy(h.intersection(g)) if t.area > .5]
     return out
 
 
@@ -586,20 +602,23 @@ def mozaika(V):
     return a, z
 
 
-def bila_mrizka(a, uvnitr, p, prah):
-    """Čáry bílé mřížky v obrázku: tenké, rovné a stejná čára leží i o periodu vedle. Bílé okraje písmen a popisků tím neprojdou."""
-    w = cv2.inRange(a, (prah,) * 3, (255,) * 3) // 255; w[~uvnitr] = 0; n, dl = int(round(p)), int(.7 * p)
-    w &= 1 - np.minimum(cv2.dilate(cv2.morphologyEx(w, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)), np.ones((5, 5), np.uint8)), 1); out = np.zeros_like(w)
+def bila_mrizka(a, uvnitr, p, prah, rozdil):
+    """Čáry bílé mřížky v obrázku: světlejší než okolí po obou stranách, rovné a stejná čára leží i o periodu vedle. Bílé okraje písmen tím neprojdou."""
+    mn = cv2.min(cv2.min(a[..., 0], a[..., 1]), a[..., 2]); mn[~uvnitr] = 0; n, dl = int(round(p)), max(6, int(.6 * p)); out = np.zeros_like(mn)
     for svisle in (0, 1):
-        t = w.T if svisle else w; h = cv2.morphologyEx(np.ascontiguousarray(t), cv2.MORPH_OPEN, np.ones((1, dl), np.uint8)); s = cv2.dilate(h, np.ones((5, 1), np.uint8)); v = np.zeros_like(h); v[n:] |= s[:-n]; v[:-n] |= s[n:]; h &= v
+        t = np.ascontiguousarray(mn.T) if svisle else mn; w = ((cv2.morphologyEx(t, cv2.MORPH_TOPHAT, np.ones((9, 1), np.uint8)) >= rozdil) & (t >= prah)).astype(np.uint8)
+        h = cv2.morphologyEx(cv2.morphologyEx(w, cv2.MORPH_CLOSE, np.ones((1, 5), np.uint8)), cv2.MORPH_OPEN, np.ones((1, dl), np.uint8)); s = cv2.dilate(h, np.ones((5, 1), np.uint8)); v = np.zeros_like(h); v[n:] |= s[:-n]; v[:-n] |= s[n:]; h &= v
         out |= h.T if svisle else h
+    # osamocené rovné kousky (písmo) pryč: shluk musí mít čar aspoň za čtyři periody
+    k = int(p) | 1; m, cc, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(out, np.ones((k, k), np.uint8)), connectivity=8); dost = np.bincount(cc[out > 0], minlength=m) >= 4 * p * 2.5; dost[0] = False
+    out[~dost[cc]] = 0
     return out
 
 
 def z_rastru(V, c, L, H0, H):
     """Výkres jako obrázek s barvami legendy (i mírně zašuměnými z JPEG): kousky jedné barvy, návrh ohraničuje bílá mřížka, čáry a písmo doplní okolí."""
     a, z = mozaika(V); b = H.bounds; o = (max(0, int(b[0] * z)), max(0, int(b[1] * z))); a = np.ascontiguousarray(a[o[1]:int(b[3] * z) + 1, o[0]:int(b[2] * z) + 1]); p = c['perioda'] * z
-    tol, sum_ = c.get('tol', 1), c.get('tol', 1) > 4; uvnitr = id_mapa([H], a.shape[:2], z, o) >= 0; m3 = np.ones((3, 3), np.uint8); mr = bila_mrizka(a, uvnitr, p, c.get('bila', 250)); u_cary = cv2.dilate(mr, np.ones((7, 7) if sum_ else (5, 5), np.uint8)) > 0
+    tol, sum_ = c.get('tol', 1), c.get('tol', 1) > 4; uvnitr = id_mapa([H], a.shape[:2], z, o) >= 0; m3 = np.ones((3, 3), np.uint8); mr = bila_mrizka(a, uvnitr, p, *c.get('bila', (250, 20))); u_cary = cv2.dilate(mr, np.ones((7, 7) if sum_ else (5, 5), np.uint8)) > 0
     print(f'  obrázek {a.shape[1]} × {a.shape[0]}, {z:.3f} px na bod, mřížka po {p:.2f} px, čar mřížky {int(mr.sum())} px'); s = cv2.medianBlur(a, 3) if sum_ else a; kody = list(dict.fromkeys(c['barvy'].values())); f = np.zeros(a.shape[:2], np.uint8)
     for i, k in enumerate(kody):
         m = np.zeros(a.shape[:2], np.uint8)
@@ -612,6 +631,9 @@ def z_rastru(V, c, L, H0, H):
             continue
         n, cc, st, _ = cv2.connectedComponentsWithStats(m, connectivity=4); v = m > 0; okraj = v & (cv2.erode(m, m3) == 0); u, ob = np.bincount(cc[okraj & u_cary], minlength=n), np.bincount(cc[okraj], minlength=n)
         ok = st[:, 4] >= (24 if sum_ else 10); ok[0] = False; nv = ok & (u >= 6) & (u >= .3 * ob) & (st[:, 4] <= 3 * p * p); f[ok[cc]] = 2 * i + 1; f[nv[cc]] = 2 * i + 2
+    for h, (k, sire) in c.get('pruhy_cary', {}).items():       # silnice nakreslená jen jako silná čára
+        r = np.array(rgb(h)); m = cv2.morphologyEx(cv2.inRange(s, tuple(int(v) for v in np.maximum(r - tol, 0)), tuple(int(v) for v in np.minimum(r + tol, 255))) // 255, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (sire, sire)))
+        f[(m > 0) & uvnitr] = 2 * kody.index(k) + 1
     f = nejblizsi(f, c.get('dosah', 4) * z); f[~uvnitr] = 0; f = cv2.medianBlur(f, 5); tridy = [(k, s) for k in kody for s in (1, 2)]
     if c.get('ramy'):                           # územní rezerva je jen rám v barvě typu, uvnitř platí dnešní plocha
         K = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (c.get('ram_px', 33),) * 2); ram = np.zeros(f.shape, bool)
@@ -619,7 +641,12 @@ def z_rastru(V, c, L, H0, H):
             m = (f == t).astype(np.uint8)
             if k in c['ramy'] and m.any():
                 r = m & (1 - np.minimum(cv2.dilate(cv2.morphologyEx(m, cv2.MORPH_OPEN, K), np.ones((5, 5), np.uint8)), 1)); n, cc, st, _ = cv2.connectedComponentsWithStats(r, connectivity=8)
-                dut = np.array([False] + [st[j, 4] >= 900 and min(st[j, 2], st[j, 3]) > 2.5 * p and st[j, 4] < .62 * st[j, 2] * st[j, 3] for j in range(1, n)]); ram |= dut[cc]
+                for j in np.nonzero(st[:, 4] >= 600)[0]:
+                    x, y, w, h, n4 = st[j]
+                    if j and min(w, h) > 2 * p:                          # rám má uvnitř díru větší, než je sám
+                        q = (cc[y:y + h, x:x + w] == j).astype(np.uint8); ven, _ = cv2.findContours(q, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE); cele = cv2.drawContours(np.zeros_like(q), ven, -1, 1, -1)
+                        if int(cele.sum()) > 2 * n4:
+                            ram[y:y + h, x:x + w] |= q > 0
         g = f.copy(); g[ram] = 0; f = np.where(ram, nejblizsi(g, 1e9), f).astype(np.uint8)
     return polygony(f, tridy, 12, z, o, sieve=c.get('sito', 80))
 
@@ -820,8 +847,8 @@ def obec(kod, pdf, out):
     for i, cast in enumerate(c.get('casti') or [{}]):
         o = cast.get('oblast'); raster_h = V.p.get_pixmap(matrix=fitz.Matrix(100 / 72, 100 / 72), alpha=False).height if o else 0; raster_w = V.w * 100 / 72
         L = Vlicovani(v['casti'][i]['transformace'] if c.get('casti') else v['transformace'], c.get('dpi', 100), (int(o[0] * raster_w), int(o[1] * raster_h)) if o else (0, 0))
-        hm = kusy[cast['kus']] if 'kus' in cast else sjednot(kusy); H0, H = L.do_pdf(hm), L.do_pdf(hm.buffer(150))
-        X = nachod(V, H) if c.get('postup') == 'nachod' else z_obrazku(V, c, L, H0, H) if c.get('postup') == 'obrazek' else z_rastru(V, c, L, H0, H) if c.get('postup') == 'rastr' else plochy_vykresu(V, c, L, H0, H, cast)
+        hm = kusy[cast['kus']] if 'kus' in cast else sjednot(kusy); hp = hranice_presna(kod); H0, H = L.do_pdf(hm), L.do_pdf(hm.buffer(150))
+        X = nachod(V, H) if c.get('postup') == 'nachod' else z_obrazku(V, c, L, H0, H) if c.get('postup') == 'obrazek' else z_rastru(V, c, L, H0, L.do_pdf(hp.buffer(3)) if hp else H) if c.get('postup') == 'rastr' else plochy_vykresu(V, c, L, H0, H, cast)
         Q = uhlad(sloz(X), *((25, 2.5) if c.get('postup') in ('obrazek', 'rastr') else ()))
         for x, y, k, s in c.get('rucne', []):
             Q = [(k or a, s or b, g) if g.contains(Point(x, y)) else (a, b, g) for a, b, g in Q]

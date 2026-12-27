@@ -26,6 +26,14 @@ if '--mrizka' in sys.argv and not c.get('postup'):
     W = collections.Counter(w for w, a, b in V.bile if abs(a[0] - b[0]) < .05 or abs(a[1] - b[1]) < .05); print('  osove bile cary:', W.most_common(6), 'vsechny:', collections.Counter(w for w, *_ in V.bile).most_common(6))
     for w, _ in W.most_common(4):
         l = pv.delka_mrizky(V, P, sk, [w]); hi = l >= .15; print(f'  sirka {w}: ploch s mrizkou {int(hi.sum())} z {len(l)}, typy', collections.Counter(kodp[i] for i in np.nonzero(hi)[0]).most_common(12), 'rozdeleni', np.histogram(l[A > 20], [0, .02, .05, .1, .15, .2, .3, .5, 1, 9])[0].tolist())
+if not c.get('postup'):
+    V = pv.Vykres(f'{PDF}/{kod}.pdf'); L = pv.Vlicovani(v['transformace'], c.get('dpi', 100)); HH = L.do_pdf(pv.hranice(kod)).bounds; nez = collections.Counter(); pocet = collections.Counter(); pal = [np.array(pv.rgb(h)) for h in c['barvy']] if c.get('barvy') else []
+    for s_, h, kr, a, it in V.vyplne:
+        if a[2] < HH[0] or a[0] > HH[2] or a[3] < HH[1] or a[1] > HH[3]: continue
+        dd = min((int(np.abs(np.array(pv.rgb(h)) - q).max()) for q in pal), default=999)
+        if dd > c.get('tol', 2):
+            g = pv.vypln(it); nez[(h, dd)] += g.area if g is not None else 0; pocet[(h, dd)] += 1
+    print('  VYPLNE mimo legendu (barva, vzdalenost od nejblizsi): ', [(k[0], k[1], round(a), pocet[k]) for k, a in nez.most_common(16)])
 d = pv.obec(kod, PDF, 'data/js')
 # --- kontroly ---
 def kr(r):
@@ -80,6 +88,14 @@ def dvojice(x, y, r, px=250):
         c3 = pv.rgb(pv.STD[F[i][0]]); m[k > 0] = c3
         if F[i][2] == 2: m[(k > 0) & sr] = [int(255 - (255 - t) * .35) for t in c3]
     o = np.hstack([l, np.zeros((px, 3, 3), np.uint8), m]); cv2.circle(o, (px // 2, px // 2), 6, (255, 0, 0), 2); cv2.circle(o, (px + 3 + px // 2, px // 2), 6, (255, 0, 0), 2); return o
+if '--detaily' in sys.argv:
+    r = 210; B = H.bounds; ok = []; bun = collections.Counter()
+    for f, g in zip(F, G):
+        q = g.representative_point(); bun[(int((q.x - B[0]) // (1.4 * r)), int((q.y - B[1]) // (1.4 * r)))] += 1 + 2 * (f[2] == 2)
+    LIST = [(9, B[0] + (i + .5) * 1.4 * r, B[1] + (j + .5) * 1.4 * r, r, f'okno {i},{j}: {n}') for (i, j), n in bun.most_common(12)]; W, Hh = 1003 + 10, 500 + 22; o = Image.new('RGB', (2 * W, 6 * Hh), 'white'); dr = ImageDraw.Draw(o)
+    for i, (_, x, y, rr, t) in enumerate(LIST):
+        o.paste(Image.fromarray(dvojice(x, y, rr, 500)), ((i % 2) * W, (i // 2) * Hh + 16)); dr.text(((i % 2) * W + 2, (i // 2) * Hh + 2), t, fill='black')
+    o.save(f'vystup/n/{kod}_det.jpg', quality=72)
 PODEZ.sort(key=lambda x: x[0]); PODEZ = PODEZ[:32]
 if PODEZ:
     n = len(PODEZ); sl = 4; ra = -(-n // sl); W, Hh = 503 + 10, 250 + 22; o = Image.new('RGB', (sl * W, ra * Hh), 'white'); dr = ImageDraw.Draw(o)

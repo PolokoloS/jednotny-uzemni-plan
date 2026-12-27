@@ -5,3 +5,4 @@ pillow
 pyproj
 shapely
 rasterio
+scipy
