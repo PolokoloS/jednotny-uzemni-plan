@@ -1,0 +1,34 @@
+### 574422 list 2235 x 3194, stran 1, vyplni 80939, textu 0, bilych car 2576, obrazku 2
+  obrazek 470x174 v [55, 3090, 280, 3174]
+  obrazek 305x305 v [1307, 152, 1417, 262]
+LEGENDA (barva, kryti, text)
+BARVY (skutecna plocha v bodech, pocet, zkratky uvnitr)
+  #ffe5cc 1.0    1445702   5299x  
+  #9aff9a 1.0    1171186   8829x  
+  #b2ffe5 1.0     410807   1362x  
+  #e5ffb2 1.0     230251   4980x  
+  #ff6565 1.0     104136   8980x  
+  #cccccc 1.0      34196  12288x  
+  #ffffff 1.0      31708  15480x  
+  #339a00 1.0      30957   2813x  
+  #65ffff 1.0      29057   2710x  
+  #9a6500 1.0      16961    181x  
+  #000000 1.0      15889  10506x  
+  #00b265 1.0       9401   1071x  
+  #7e7eff 1.0       5089     53x  
+  #ffff00 1.0       3758     38x  
+  #ff00ff 1.0       3467    148x  
+  #dd00dd 1.0       3375    189x  
+  #007100 1.0       3062    399x  
+  #e5e5e5 1.0       2082   3787x  
+  #656565 1.0       1932     20x  
+  #cc0000 1.0       1494     33x  
+  #ff0000 1.0       1039    230x  
+  #65cc9a 1.0       1030    114x  
+  #ff9a00 1.0        960    381x  
+  #007eff 1.0         93      9x  
+  #cc00cc 1.0         43      1x  
+  #0000ff 1.0         40     12x  
+ZKRATKY 
+BILE CARY sirka: 0.72:2576
+TEXTY S MERITKEM A NADPISY 

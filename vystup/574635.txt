@@ -1,0 +1,52 @@
+### 574635 list 2438 x 2041, stran 1, vyplni 100963, textu 4749, bilych car 25502, obrazku 43
+  obrazek 2496x3456 v [0, 392, 599, 1221]
+  obrazek 2496x3456 v [599, 392, 1198, 1221]
+  obrazek 2496x3456 v [1198, 392, 1797, 1221]
+LEGENDA (barva, kryti, text)
+  #ff9900 1.0 1x [23,1658] plochy staveb pro rodinnou rekreaci
+  #ffff00 1.0 1x [23,1719] občanské vybavení - tělovýchovná a sportovní zařízení
+  #66cc99 1.0 1x [23,1740] občanské vybavení - hřbitovy
+  #996600 1.0 1x [23,1843] výroba a skladování - zemědělská výroba
+  #ffe5cc 1.0 1x [23,1945] plochy zemědělské - orná půda
+  #e5ffb2 1.0 1x [23,1965] plochy zemědělské - louky, pastviny, trvalé travní porosty
+  #cc0000 1.0 1x [62,1598] bydlení v bytových domech
+  #ff0000 1.0 2x [62,1618] bydlení v rodinných domech - čisté
+  #ff6666 1.0 2x [62,1638] bydlení v rodinných domech - venkovské
+  #ff99ff 1.0 2x [62,1678] občanské vybavení - kulturně reprezentační
+  #ff00ff 1.0 2x [62,1698] občanské vybavení - rekreační vybavenost
+  #e59999 1.0 2x [62,1760] smíšené obytné - venkovské
+  #cccccc 1.0 2x [62,1782] dopravní infrastruktura - silniční
+  #7f7f7f 1.0 2x [62,1802] technická infrastruktura - inženýrské sítě
+  #997f7f 1.0 2x [62,1822] technická infrastruktura - konzervované skládky
+  #e5e5e5 1.0 2x [62,1864] veřejná prostranství
+  #00cc00 1.0 1x [62,1884] zeleň - ochranná a izolační
+  #339900 1.0 2x [62,1904] zeleň - soukromá a vyhrazená
+  #66ffff 1.0 2x [62,1924] plochy vodní a vodohospodářské
+  #99ff99 1.0 2x [62,1986] plochy lesní
+  #b2ffe5 1.0 2x [62,2006] plochy přírodní - interakční prvky
+BARVY (skutecna plocha v bodech, pocet, zkratky uvnitr)
+  #ffffff 1.0    3613280      5x  T:19, Polsko:1, Z1:1, R2:1, P1:1, K-L1:1
+  #339900 1.0        900      2x  ZS:2
+  #e59999 1.0        879      2x  SV:2
+  #997f7f 1.0        879      2x  TO:2
+  #ff99ff 1.0        879      2x  OM:2
+  #66ffff 1.0        879      2x  W:2
+  #ff6666 1.0        878      2x  BV:2
+  #cccccc 1.0        878      2x  DS:2
+  #99ff99 1.0        878      2x  NL:2
+  #ff00ff 1.0        878      2x  OR:2
+  #b2ffe5 1.0        871      2x  NPi:2
+  #7f7f7f 1.0        864      2x  TI:2
+  #ff0000 1.0        864      2x  BC:2
+  #e5e5e5 1.0        864      2x  PV:2
+  #ffe5cc 1.0        460      1x  NZp:1
+  #e5ffb2 1.0        453      1x  NZl:1
+  #cc0000 1.0        439      1x  BH:1
+  #ffff00 1.0        439      1x  OS:1
+  #00cc00 1.0        439      1x  ZO:1
+  #996600 1.0        439      1x  VZ:1
+  #66cc99 1.0        439      1x  OH:1
+  #ff9900 1.0        432      1x  RI:1
+ZKRATKY NZl:92, T:80, NL:60, BV:55, PV:54, SV:53, NZp:45, NPi:40, ZS:38, DS:29, W:20, RI:12, ZO:9, BC:8, TI:8, OM:8, OR:4, TO:4, LBK5:2, LBK:2, VZ:2, OS:2, OH:2, BH:2, P1:2, Z1:2, R2:2, Hora:1, H076:1, LBC6:1, LBC3:1, LBC4:1, LBC2:1, LBK1:1, Z10:1, Z19:1, Z8b:1, Z3:1, Z8a:1, Z2:1, Z5:1, Z14:1, Z4:1, Z17:1, Z11:1, Z23:1, Z6:1, Z9:1, Z13:1, Z12:1, Z27:1, Z20:1, Z26:1, Z18:1, P2:1, Z7:1, Z21:1, Z22:1, Z16:1
+BILE CARY sirka: 0.48:25363, 0.72:139
+TEXTY S MERITKEM A NADPISY 1 : 5000 | 1: 5000

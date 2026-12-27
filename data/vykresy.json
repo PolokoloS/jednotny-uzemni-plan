@@ -805,6 +805,46 @@
   ]
  },
  {
+  "obec": 573388,
+  "nazev": "Litoboř",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/19_15810172227.pdf",
+  "zip": false,
+  "verze": "Územní plán Litoboř, úplné znění po změně č. 1 (účinné od 17. 8. 2023)",
+  "iou": 0.994,
+  "meritko": 5000,
+  "otoceni": 0.0,
+  "oken": 9,
+  "vyrazeno_oken": 0,
+  "chyba_max_m": 1.05,
+  "chyba_rms_m": 0.64,
+  "pokryti": 1.0,
+  "prijato": true,
+  "transformace": [
+   [
+    1.270571,
+    -0.000146,
+    -626315.834158
+   ],
+   [
+    -0.00017,
+    -1.270046,
+    -1015568.248968
+   ]
+  ],
+  "dlazdic": 182,
+  "kb": 1028,
+  "extent3857": [
+   1781024,
+   6522198,
+   1783789,
+   6526681
+  ],
+  "zoom": [
+   12,
+   17
+  ]
+ },
+ {
   "obec": 573868,
   "nazev": "Náchod",
   "pdf": "https://mestonachod.cz/mesto/uzemni-plan/up-uplne-zneni-zmena-c-4/hlavn%C3%AD_vykres.pdf",
@@ -838,6 +878,46 @@
    6511859,
    1805809,
    6526340
+  ],
+  "zoom": [
+   12,
+   17
+  ]
+ },
+ {
+  "obec": 573884,
+  "nazev": "Bezděkov nad Metují",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/5_1481982747.pdf",
+  "zip": false,
+  "verze": "Územní plán Bezděkov nad Metují, účinný od 23. 2. 2019",
+  "iou": 0.9922,
+  "meritko": 5000,
+  "otoceni": 0.0,
+  "oken": 10,
+  "vyrazeno_oken": 0,
+  "chyba_max_m": 0.62,
+  "chyba_rms_m": 0.34,
+  "pokryti": 1.0,
+  "prijato": true,
+  "transformace": [
+   [
+    1.269627,
+    -0.000244,
+    -610725.015459
+   ],
+   [
+    -0.000515,
+    -1.269083,
+    -1010508.967334
+   ]
+  ],
+  "dlazdic": 259,
+  "kb": 1860,
+  "extent3857": [
+   1804474,
+   6531672,
+   1808411,
+   6537364
   ],
   "zoom": [
    12,
@@ -885,6 +965,46 @@
   ]
  },
  {
+  "obec": 573931,
+  "nazev": "Brzice",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/7_7891983254.pdf",
+  "zip": false,
+  "verze": "Územní plán Brzice, účinný od 17. 8. 2023",
+  "iou": 0.9926,
+  "meritko": 5000,
+  "otoceni": 0.0,
+  "oken": 8,
+  "vyrazeno_oken": 0,
+  "chyba_max_m": 0.21,
+  "chyba_rms_m": 0.14,
+  "pokryti": 1.0,
+  "prijato": true,
+  "transformace": [
+   [
+    1.270285,
+    -3.5e-05,
+    -631563.229875
+   ],
+   [
+    -2.9e-05,
+    -1.269842,
+    -1013491.820946
+   ]
+  ],
+  "dlazdic": 493,
+  "kb": 2234,
+  "extent3857": [
+   1773374,
+   6519948,
+   1778747,
+   6529338
+  ],
+  "zoom": [
+   12,
+   17
+  ]
+ },
+ {
   "obec": 573965,
   "nazev": "Červený Kostelec",
   "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/10_4312216534.pdf",
@@ -918,6 +1038,86 @@
    6522149,
    1796667,
    6534292
+  ],
+  "zoom": [
+   12,
+   17
+  ]
+ },
+ {
+  "obec": 573973,
+  "nazev": "Česká Čermná",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/11_8521410117.pdf",
+  "zip": false,
+  "verze": "Územní plán Česká Čermná, účinný od 12. 7. 2024",
+  "iou": 0.9955,
+  "meritko": 5000,
+  "otoceni": 0.0,
+  "oken": 10,
+  "vyrazeno_oken": 0,
+  "chyba_max_m": 1.95,
+  "chyba_rms_m": 0.83,
+  "pokryti": 1.0,
+  "prijato": true,
+  "transformace": [
+   [
+    1.270225,
+    9.1e-05,
+    -612716.21743
+   ],
+   [
+    0.0,
+    -1.270062,
+    -1022965.866948
+   ]
+  ],
+  "dlazdic": 406,
+  "kb": 2221,
+  "extent3857": [
+   1803699,
+   6511029,
+   1809370,
+   6518299
+  ],
+  "zoom": [
+   12,
+   17
+  ]
+ },
+ {
+  "obec": 573981,
+  "nazev": "Česká Metuje",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/12_38514104619.pdf",
+  "zip": false,
+  "verze": "Územní plán Česká Metuje, účinný od 26. 11. 2011",
+  "iou": 0.977,
+  "meritko": 4952,
+  "otoceni": 0.0,
+  "oken": 10,
+  "vyrazeno_oken": 0,
+  "chyba_max_m": 2.77,
+  "chyba_rms_m": 1.9,
+  "pokryti": 1.0,
+  "prijato": true,
+  "transformace": [
+   [
+    1.270949,
+    -0.000501,
+    -615394.695297
+   ],
+   [
+    0.002423,
+    -1.270583,
+    -1005311.054743
+   ]
+  ],
+  "dlazdic": 455,
+  "kb": 1884,
+  "extent3857": [
+   1796227,
+   6538654,
+   1803669,
+   6545121
   ],
   "zoom": [
    12,
@@ -998,6 +1198,46 @@
    6520276,
    1800010,
    6524847
+  ],
+  "zoom": [
+   12,
+   17
+  ]
+ },
+ {
+  "obec": 574066,
+  "nazev": "Horní Radechová",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/15_896105140.pdf",
+  "zip": false,
+  "verze": "Územní plán Horní Radechová, úplné znění po změnách č. 1 a 2 (účinné od 16. 7. 2020)",
+  "iou": 0.992,
+  "meritko": 5000,
+  "otoceni": 0.0,
+  "oken": 9,
+  "vyrazeno_oken": 0,
+  "chyba_max_m": 1.15,
+  "chyba_rms_m": 0.6,
+  "pokryti": 1.0,
+  "prijato": true,
+  "transformace": [
+   [
+    1.267524,
+    0.000222,
+    -616724.006996
+   ],
+   [
+    -0.000295,
+    -1.26904,
+    -1014404.902108
+   ]
+  ],
+  "dlazdic": 277,
+  "kb": 2117,
+  "extent3857": [
+   1795535,
+   6524442,
+   1800683,
+   6530104
   ],
   "zoom": [
    12,
@@ -1199,6 +1439,86 @@
   ]
  },
  {
+  "obec": 574210,
+  "nazev": "Machov",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/21_946189450.pdf",
+  "zip": false,
+  "verze": "Územní plán Machov, úplné znění po změnách č. 1 až 3 (účinné od 9. 7. 2024)",
+  "iou": 0.9946,
+  "meritko": 5000,
+  "otoceni": 0.0,
+  "oken": 18,
+  "vyrazeno_oken": 0,
+  "chyba_max_m": 0.7,
+  "chyba_rms_m": 0.26,
+  "pokryti": 1.0,
+  "prijato": true,
+  "transformace": [
+   [
+    1.269965,
+    -3.6e-05,
+    -608963.300516
+   ],
+   [
+    2.3e-05,
+    -1.270181,
+    -1011049.819337
+   ]
+  ],
+  "dlazdic": 817,
+  "kb": 3293,
+  "extent3857": [
+   1807587,
+   6529102,
+   1816820,
+   6537496
+  ],
+  "zoom": [
+   12,
+   17
+  ]
+ },
+ {
+  "obec": 574236,
+  "nazev": "Mezilečí",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/22_33610133149.pdf",
+  "zip": false,
+  "verze": "Územní plán Mezilečí, účinný od 1. 7. 2023",
+  "iou": 0.9886,
+  "meritko": 5000,
+  "otoceni": 0.0,
+  "oken": 11,
+  "vyrazeno_oken": 0,
+  "chyba_max_m": 0.3,
+  "chyba_rms_m": 0.16,
+  "pokryti": 1.0,
+  "prijato": true,
+  "transformace": [
+   [
+    1.269977,
+    -0.000147,
+    -628804.214302
+   ],
+   [
+    0.000449,
+    -1.269787,
+    -1013295.399531
+   ]
+  ],
+  "dlazdic": 260,
+  "kb": 934,
+  "extent3857": [
+   1776946,
+   6523880,
+   1780226,
+   6529867
+  ],
+  "zoom": [
+   12,
+   17
+  ]
+ },
+ {
   "obec": 574279,
   "nazev": "Nové Město nad Metují",
   "pdf": "https://www.novemestonm.cz/modules/file_storage/download.php?file=793b0cb9%7C3328",
@@ -1359,6 +1679,126 @@
   ]
  },
  {
+  "obec": 574422,
+  "nazev": "Slatina nad Úpou",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/26_4410161018.pdf",
+  "zip": false,
+  "verze": "Územní plán Slatina nad Úpou, účinný od 1. 6. 2020",
+  "iou": 0.9953,
+  "meritko": 5000,
+  "otoceni": 0.0,
+  "oken": 11,
+  "vyrazeno_oken": 0,
+  "chyba_max_m": 0.71,
+  "chyba_rms_m": 0.3,
+  "pokryti": 1.0,
+  "prijato": true,
+  "transformace": [
+   [
+    1.26986,
+    0.000112,
+    -624951.162506
+   ],
+   [
+    2.1e-05,
+    -1.270069,
+    -1013774.453269
+   ]
+  ],
+  "dlazdic": 444,
+  "kb": 3235,
+  "extent3857": [
+   1782522,
+   6521718,
+   1788000,
+   6529998
+  ],
+  "zoom": [
+   12,
+   17
+  ]
+ },
+ {
+  "obec": 574465,
+  "nazev": "Stárkov",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/27_3864154332.pdf",
+  "zip": false,
+  "verze": "Územní plán Stárkov, účinný od 31. 3. 2020",
+  "iou": 0.9808,
+  "meritko": 14880,
+  "otoceni": 0.0,
+  "oken": 19,
+  "vyrazeno_oken": 0,
+  "chyba_max_m": 0.61,
+  "chyba_rms_m": 0.27,
+  "pokryti": 1.0,
+  "prijato": true,
+  "transformace": [
+   [
+    1.280192,
+    1.2e-05,
+    -618535.573654
+   ],
+   [
+    -6e-06,
+    -1.280205,
+    -1006533.179582
+   ]
+  ],
+  "dlazdic": 735,
+  "kb": 3486,
+  "extent3857": [
+   1792577,
+   6533615,
+   1802279,
+   6542774
+  ],
+  "zoom": [
+   12,
+   17
+  ]
+ },
+ {
+  "obec": 574481,
+  "nazev": "Studnice",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/28_99410161532.pdf",
+  "zip": false,
+  "verze": "Územní plán Studnice, účinný od 4. 1. 2016",
+  "iou": 0.7937,
+  "meritko": 5020,
+  "otoceni": 0.0,
+  "oken": 8,
+  "vyrazeno_oken": 0,
+  "chyba_max_m": 0.36,
+  "chyba_rms_m": 0.21,
+  "pokryti": 1.0,
+  "prijato": true,
+  "transformace": [
+   [
+    1.270002,
+    -0.000198,
+    -622247.855212
+   ],
+   [
+    -0.000139,
+    -1.269885,
+    -1018001.032507
+   ]
+  ],
+  "dlazdic": 479,
+  "kb": 2392,
+  "extent3857": [
+   1788116,
+   6515536,
+   1794557,
+   6524060
+  ],
+  "zoom": [
+   12,
+   17
+  ]
+ },
+ {
   "obec": 574546,
   "nazev": "Kramolna",
   "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/18_92622171758.pdf",
@@ -1399,6 +1839,86 @@
   ]
  },
  {
+  "obec": 574562,
+  "nazev": "Velká Jesenice",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/30_6422153718.pdf",
+  "zip": false,
+  "verze": "Územní plán Velká Jesenice, úplné znění po změně č. 1 (účinné od 23. 11. 2023)",
+  "iou": 0.8764,
+  "meritko": 5382,
+  "otoceni": 0.0,
+  "oken": 11,
+  "vyrazeno_oken": 0,
+  "chyba_max_m": 0.34,
+  "chyba_rms_m": 0.14,
+  "pokryti": 0.968,
+  "prijato": true,
+  "transformace": [
+   [
+    1.270012,
+    -9.5e-05,
+    -627890.981556
+   ],
+   [
+    -7.7e-05,
+    -1.27,
+    -1025534.729551
+   ]
+  ],
+  "dlazdic": 620,
+  "kb": 3329,
+  "extent3857": [
+   1780334,
+   6504882,
+   1790562,
+   6512656
+  ],
+  "zoom": [
+   12,
+   17
+  ]
+ },
+ {
+  "obec": 574635,
+  "nazev": "Vysoká Srbská",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/34_56322163047.pdf",
+  "zip": false,
+  "verze": "Územní plán Vysoká Srbská, úplné znění po změně č. 1 (účinné od 1. 4. 2022)",
+  "iou": 0.9875,
+  "meritko": 4980,
+  "otoceni": 0.0,
+  "oken": 13,
+  "vyrazeno_oken": 0,
+  "chyba_max_m": 0.8,
+  "chyba_rms_m": 0.39,
+  "pokryti": 1.0,
+  "prijato": true,
+  "transformace": [
+   [
+    1.270132,
+    -0.000118,
+    -611577.745098
+   ],
+   [
+    -5.2e-05,
+    -1.270274,
+    -1013314.719804
+   ]
+  ],
+  "dlazdic": 350,
+  "kb": 1714,
+  "extent3857": [
+   1803326,
+   6528533,
+   1810028,
+   6533362
+  ],
+  "zoom": [
+   12,
+   17
+  ]
+ },
+ {
   "obec": 574643,
   "nazev": "Vysokov",
   "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/35_1012112819.pdf",
@@ -1432,6 +1952,46 @@
    6514339,
    1796952,
    6518962
+  ],
+  "zoom": [
+   12,
+   17
+  ]
+ },
+ {
+  "obec": 574651,
+  "nazev": "Zábrodí",
+  "pdf": "https://www.mestonachod.cz/urad/vystavba/up-obci/prilohy/36_23622164525.pdf",
+  "zip": false,
+  "verze": "Územní plán Zábrodí, právní stav po změně č. 1 (účinné od 6. 7. 2022)",
+  "iou": 0.8779,
+  "meritko": 5000,
+  "otoceni": 0.0,
+  "oken": 13,
+  "vyrazeno_oken": 0,
+  "chyba_max_m": 0.63,
+  "chyba_rms_m": 0.34,
+  "pokryti": 1.0,
+  "prijato": true,
+  "transformace": [
+   [
+    1.270092,
+    -0.000182,
+    -619202.976602
+   ],
+   [
+    -2.9e-05,
+    -1.269968,
+    -1014480.110967
+   ]
+  ],
+  "dlazdic": 399,
+  "kb": 1979,
+  "extent3857": [
+   1792076,
+   6522987,
+   1798028,
+   6530076
   ],
   "zoom": [
    12,

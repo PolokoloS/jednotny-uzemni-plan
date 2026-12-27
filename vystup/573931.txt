@@ -1,0 +1,54 @@
+### 573931 list 2384 x 3710, stran 1, vyplni 449, textu 4080, bilych car 88173, obrazku 0
+LEGENDA (barva, kryti, text)
+  #ffe600 1.0 1x [34,3161] rekrea c e ind ivid uální
+  #ffd732 1.0 1x [34,3189] rekrea c e jiná
+  #dc508c 1.0 2x [34,3218] o b ča nské vyb a vení veřejné
+  #ffff7d 1.0 1x [34,3275] o b ča nské vyb a vení - spo rt
+  #cdc396 1.0 1x [34,3304] o b ča nské vyb a vení - hřb ito vy
+  #739b00 1.0 2x [34,3332] vyb ra ná veřejná pro stra nství s převa ho u zeleně
+  #93ff93 1.0 2x [34,3361] zeleň o c hra nná a izo la ční
+  #e59999 1.0 2x [34,3389] sm íšené o b ytné venko vské
+  #faf5eb 1.0 2x [34,3418] d o pra va silniční
+  #d2bcd4 1.0 1x [34,3446] vo d ní ho spo d ářství
+  #beb991 1.0 2x [34,3475] výro b a zem ěd ělská a lesnic ká
+  #fff9c6 1.0 1x [34,3532] zem ěd ělské
+  #e5ffb2 1.0 1x [34,3589] s využ itím d le ko m b ina c e ind exů
+  #d2286e 1.0 1x [103,3246] o b ča nské vyb a vení ko m erční
+  #fff9c6 1.0 2x [718,2014] MNpw o
+  #e59999 1.0 3x [986,2625] MNpw o
+  #6ab085 1.0 1x [1052,562] MNpw o
+  #faf5eb 1.0 2x [1124,3021] MNpw o
+  #ffd732 1.0 1x [1200,2766] MNpw o
+  #faf5eb 1.0 1x [1604,3516] OBJEDN
+  #6ab085 1.0 1x [1647,3458] k. ú. Chvalkovice v Čechá ch
+  #e5ffb2 1.0 1x [1622,3458] k. ú. Chvalkovice v Čechá ch
+  #e5ffb2 1.0 1x [1858,2849] MNpw o
+  #000000 1.0 1x [2165,3464] Expo rt výkresu: 14.07.2023 19:50:09   Do c um ent Pa th: B:\_Surpm o \ORP N
+BARVY (skutecna plocha v bodech, pocet, zkratky uvnitr)
+  #fff9c6 1.0    1643001     64x  AZ:58, W:11, LE:8, T:5, SV:3, TW:1, OV:1, DS:1, OH:1
+  #6ab085 1.0    1393241     60x  LE:45, T:6, AZ:4, DS:4, W:3, SV:2
+  #ffffff 1.0     313059      5x  
+  #e59999 1.0     179992    105x  SV:93, Z15:1, Z14:1, Z5:1, Z4:1, Z1:1, Z2:1, Z16:1, Z8:1
+  #faf5eb 1.0      78775     12x  DS:10, OV:2, VZ:1
+  #e5ffb2 1.0      31572     52x  W:3, T:3, MN:1
+  #6bebff 1.0      19390     39x  W:4, T:4
+  #beb991 1.0      16895      6x  VZ:5
+  #ffe600 1.0       8113     15x  RI:13
+  #ffd732 1.0       4513      3x  RX:3
+  #739b00 1.0       3963      5x  PZ:5, Z23:1, Z24:1
+  #dc508c 1.0       3392      9x  OV:5
+  #93ff93 1.0       3132      4x  ZO:4
+  #d2286e 1.0       2506      2x  OK:2, Z21:1
+  #cdc396 1.0       2040      5x  OH:4
+  #ffff7d 1.0       2006      2x  OS:2
+  #d2bcd4 1.0       1869      3x  TW:2
+  #000000 1.0       1372     33x  
+  #2d2b70 1.0        696      9x  
+  #0033ff 1.0        574      1x  
+  #00ff00 1.0        487      4x  
+  #231f20 1.0        470      6x  
+  #ffff00 1.0        365      4x  
+  #ed1c23 1.0        131      1x  
+ZKRATKY SV:105, AZ:64, LE:60, T:41, W:39, DS:28, RI:15, OV:9, VZ:6, PZ:5, OH:5, ZO:4, N:3, TW:3, RX:3, Z1:2, P1:2, OK:2, OS:2, Z22:1, Z21:1, Z20:1, Z19:1, Z18:1, Z15:1, Z14:1, Z5:1, Z4:1, Z2:1, Z16:1, Z8:1, Z3:1, Z7:1, Z6:1, Z9:1, Z10:1, Z11:1, Z13:1, Z12:1, Z23:1, Z24:1, MN:1, RBC:1, RBK:1, LBC:1, LBK:1, S:1, PD:1, URB:1
+BILE CARY sirka: 2.0:54402, 1.0:33771
+TEXTY S MERITKEM A NADPISY HLAVNÍ VÝKRES | HLAVN | 1:5 000

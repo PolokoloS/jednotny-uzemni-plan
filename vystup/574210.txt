@@ -1,0 +1,142 @@
+### 574210 list 3600 x 3373, stran 1, vyplni 78015, textu 1094, bilych car 7009, obrazku 1
+  obrazek 290x325 v [3188, 2154, 3257, 2232]
+LEGENDA (barva, kryti, text)
+  #ffe5cc 1.0 2x [454,587] U lipky
+  #bebebe 1.0 2x [521,599] U lipky
+  #b2b2b2 1.0 2x [523,1694] äLGRYND
+  #dcf082 1.0 9x [548,1695] äLGRYND
+  #cccccc 1.0 1x [541,1695] äLGRYND
+  #dcf082 1.0 5x [594,1872] 9KiMNX
+  #c8f0ff 1.0 1x [598,1875] 9KiMNX
+  #ffe5cc 1.0 1x [632,604] 1DSODFKWiFK
+  #bebebe 1.0 2x [627,1869] 9KiMNX
+  #96be82 1.0 3x [652,1870] 9KiMNX
+  #bebebe 1.0 1x [720,2334] Brlenka
+  #96be82 1.0 6x [744,601] 1DSODFKWiFK
+  #006400 1.0 2x [782,600] 1DSODFKWiFK
+  #dcf082 1.0 11x [788,1502] 7ĜHVOLFH
+  #dcf082 1.0 6x [809,2008] 3HWHUiN
+  #dcf082 1.0 3x [842,741] Sekyra
+  #dcf082 1.0 3x [844,1252] 9GROtFK
+  #96be82 1.0 1x [881,748] Sekyra
+  #96be82 1.0 2x [937,964] U brodu
+  #96be82 1.0 2x [905,1253] 9GROtFK
+  #96be82 1.0 1x [977,2146] ÒOHKOH
+  #bee6b4 1.0 2x [991,1258] 9GROtFK
+  #dcf082 1.0 7x [1008,2146] ÒOHKOH
+  #96be82 1.0 1x [1086,892] 7ĜHVOLFH
+  #dcf082 1.0 1x [1092,2755] .HNRQþLQiP
+  #ffff00 1.0 2x [1122,1628] 1t]Ni6UEVNi
+  #ff8080 1.0 4x [1112,1666] äLGRYND
+  #bee6b4 1.0 3x [1133,2750] .HNRQþLQiP
+  #96be82 1.0 1x [1145,467] Nad Horou
+  #96be82 1.0 1x [1176,2476] )DELiQND
+  #bee6b4 1.0 3x [1148,2476] )DELiQND
+  #dcf082 1.0 1x [1220,469] Nad Horou
+  #96be82 1.0 1x [1192,2755] .HNRQþLQiP
+  #0000ff 1.0 1x [1192,3022] 6WURXåHQVNêSRWRN
+  #bee6b4 1.0 10x [1193,3042] 6WURXåHQVNêSRWRN
+  #ff8080 1.0 4x [1245,1622] 1t]Ni6UEVNi
+  #ff9900 1.0 3x [1249,3045] 6WURXåHQVNêSRWRN
+  #dcf082 1.0 2x [1321,1212] 0DFKRYVNêãHIHO
+  #dcf082 1.0 3x [1324,1632] 3RGãHIHOHP
+  #bebebe 1.0 5x [1328,3041] 6WURXåHQVNêSRWRN
+  #96be82 1.0 1x [1411,720] Pod Horou
+  #96be82 1.0 4x [1416,1131] âDQGiOND
+  #339900 1.0 1x [1397,1636] 3RGãHIHOHP
+  #ffe5cc 1.0 2x [1394,1775] %RUVNêSRWRN
+  #96be82 1.0 3x [1397,2295] Bukovina
+  #96be82 1.0 1x [1446,1001] 3RGâDQGiONRX
+  #ff8080 1.0 2x [1448,1631] 3RGãHIHOHP
+  #e59999 1.0 2x [1436,1633] 3RGãHIHOHP
+  #bee6b4 1.0 3x [1427,2295] Bukovina
+  #bebebe 1.0 1x [1430,2557] U traverz
+  #96be82 1.0 5x [1440,2559] U traverz
+  #b4dc64 1.0 3x [1473,2009] Rakousy
+  #dcf082 1.0 1x [1506,1787] %RUVNêSRWRN
+  #dcf082 1.0 6x [1544,1003] 3RGâDQGiONRX
+  #dcf082 1.0 1x [1542,1249] 9NRSHþNiFK
+  #ff8080 1.0 2x [1565,1675] Machov
+  #96be82 1.0 2x [1573,2002] Rakousy
+  #dcf082 1.0 1x [1592,1666] Machov
+  #dcf082 1.0 5x [1623,975] 9NDPHQt
+  #96be82 1.0 1x [1651,1246] 9NRSHþNiFK
+  #ff0099 1.0 6x [1658,1668] Machov
+  #cccccc 1.0 4x [1643,1673] Machov
+  #96be82 1.0 4x [1699,2202] 8VWXGiQN\
+  #cccccc 1.0 1x [1735,973] 9NDPHQt
+  #ff0099 1.0 1x [1748,1592] äLGRYND
+  #dcf082 1.0 1x [1793,1173] Kobylka
+  #339900 1.0 1x [1784,1592] äLGRYND
+  #cccccc 1.0 3x [1796,1734] Na Kopci
+  #dcf082 1.0 3x [1860,393] Borovina
+  #dcf082 1.0 2x [1843,1101] Kamenec
+  #cccccc 1.0 1x [1838,1243] 2OãRYLQD
+  #dcf082 1.0 11x [1841,1624] Trnkava
+  #ff8080 1.0 13x [1852,1731] Na Kopci
+  #dcf082 1.0 9x [1886,529] =DU\EQtNHP
+  #dcf082 1.0 5x [1860,1249] 2OãRYLQD
+  #96be82 1.0 2x [1884,1587] äLGRYND
+  #96be82 1.0 1x [1918,398] Borovina
+  #96be82 1.0 1x [1930,1249] 2OãRYLQD
+  #ff8080 1.0 4x [1909,1629] Trnkava
+  #96be82 1.0 1x [1935,2262] 6WĜtSHN
+  #bee6b4 1.0 2x [1970,397] Borovina
+  #dcf082 1.0 2x [1954,873] Chlumberk
+  #96be82 1.0 4x [1944,1456] 1DãDUWiNX
+  #0000ff 1.0 1x [1967,1470] 1DãDUWiNX
+  #dcf082 1.0 5x [2013,1464] 1DãDUWiNX
+  #dcf082 1.0 3x [2072,988] .UDFtNRYDKRUD
+  #006400 1.0 4x [2070,2747] .DPHQLþQi
+  #0000ff 1.0 1x [2145,1396] Stekelnice
+  #ff8080 1.0 2x [2146,1399] Stekelnice
+  #0000ff 1.0 1x [2168,2617] &YLþQiVNiOD
+  #96be82 1.0 4x [2168,2620] &YLþQiVNiOD
+  #96be82 1.0 2x [2180,1397] Stekelnice
+  #cccccc 1.0 2x [2189,1399] Stekelnice
+  #96be82 1.0 1x [2286,2857] LEGENDA
+  #dcf082 1.0 3x [2311,2202] .DPHQLþQi
+  #bebebe 1.0 2x [2359,2848] LEGENDA
+  #bee6b4 1.0 1x [2596,1645] äHUQRYLãWČ
+  #dcf082 1.0 2x [2601,2288] =WUDFHQêSRWRN
+  #96be82 1.0 4x [2655,1644] äHUQRYLãWČ
+  #96be82 1.0 2x [2658,2053] /KRWVNêãHIHO
+  #ffffff 1.0 2x [2628,2282] =WUDFHQêSRWRN
+  #bebebe 1.0 5x [2744,2292] =WUDFHQêSRWRN
+  #96be82 1.0 2x [2846,1436] ýHUQêGĤO
+  #c8f0ff 1.0 2x [2947,1437] ýHUQêGĤO
+  #ff9900 1.0 1x [3059,2362] PLOCHY REKREACE - PRO RODINNOU REKREACI (RI)
+BARVY (skutecna plocha v bodech, pocet, zkratky uvnitr)
+  #ffffff 1.0    5596287    827x  I.B.2:1, LEGENDA:1, STAV:1, REZERVA:1, B01:1, R1/2:1
+  #96be82 1.0    2879572   9826x  NL:100, BV:1, Brlenka:1, Rakousy:1, Rez:1, Kazatelna:1, Kout:1, Podkova:1, Borovina:1
+  #dcf082 1.0    1901095  20927x  ZP:177, VZ:1, Sekyra:1, Kobylka:1, Chlum:1, Kamenec:1, Chlumberk:1, Trnkava:1, Z44:1
+  #bee6b4 1.0     404547   4123x  NP:38, Bukovina:1, Z14/1:1
+  #ffe5cc 1.0     374015   1790x  NZ:34, DS:2, Z35a:1
+  #ff8080 1.0     137868  13634x  BV:57, Z8:1, Z2:1, Z4:1, Z20:1, Z19:1
+  #f0d796 1.0      52137     35x  
+  #bebebe 1.0      35735   1456x  
+  #b4dc64 1.0      27522    257x  OSX:6
+  #cccccc 1.0      27443   4748x  DS:3
+  #0000ff 1.0      18365    191x  
+  #339900 1.0      18101    270x  ZS:11, P9b:1
+  #000000 1.0      16245   2081x  
+  #b2b2b2 1.0      14494    293x  VL:7, Z32:1
+  #996600 1.0      12601    410x  VZ:5
+  #e59999 1.0      10435    377x  SV:4, P7a:1
+  #ff0099 1.0       9226   1199x  SC:4, Z17:1
+  #006400 1.0       6246   8975x  
+  #ffff00 1.0       5463    116x  OS:4
+  #c8f0ff 1.0       5207   3446x  W:3
+  #ff9900 1.0       4161    407x  RI:7
+  #ff00ff 1.0       3423    123x  OV:4
+  #00b266 1.0       2937    142x  ZV:4, PV:1
+  #66cc99 1.0       2321     49x  OH:3
+  #997f7f 1.0       2098      7x  TO:3
+  #005f00 1.0       1684     30x  
+  #7f7f7f 1.0       1030     53x  TI:1
+  #e5e5e5 1.0        927      4x  PV:1
+  #fff0e1 1.0        891      1x  NZ:1
+  #ff00b7 1.0        152   2086x  
+ZKRATKY ZP:264, NL:139, BV:136, NP:58, DS:47, NZ:43, RI:33, W:32, ZS:20, SC:15, VL:11, VZ:9, OV:8, SV:8, ZV:8, OS:7, OSX:7, TI:6, OH:3, TO:3, PV:2, B01:2, Z41:1, Rez:1, Kout:1, Chlum:1, Slez:1, Bor:1, Z31:1, P9a:1, P34:1, P7a:1, Z10:1, Z32:1, Z33:1, Z11:1, Z13:1, Z8:1, Z1:1, Z2:1, Z4:1, Z45:1, Z5:1, Z6:1, Z30:1, Z29:1, Z27:1, Z44:1, Z24:1, Z23:1, Z22:1, Z17:1, Z21:1, Z20:1, Z19:1, Z18:1, Z16:1, Z39:1, Z40:1, Z37:1, Z43:1, Z35a:1, Z28:1, Z35b:1, K01:1, K02:1, K03:1, K04:1, P9b:1, P7b:1
+BILE CARY sirka: 0:4833, 0.72:2176
+TEXTY S MERITKEM A NADPISY 1: 5 000 | LEGENDA

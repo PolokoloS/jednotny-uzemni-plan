@@ -1,0 +1,7 @@
+### 574651 list 2324 x 2834, stran 1, vyplni 0, textu 0, bilych car 0, obrazku 1
+  obrazek 9943x12125 v [0, 0, 2324, 2834]
+LEGENDA (barva, kryti, text)
+BARVY (skutecna plocha v bodech, pocet, zkratky uvnitr)
+ZKRATKY 
+BILE CARY sirka: 
+TEXTY S MERITKEM A NADPISY 

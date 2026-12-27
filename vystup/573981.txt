@@ -1,0 +1,45 @@
+### 573981 list 2976 x 2551, stran 1, vyplni 30582, textu 0, bilych car 610, obrazku 10
+  obrazek 8362x9883 v [825, 533, 1829, 1719]
+  obrazek 7870x9883 v [33, 411, 977, 1597]
+  obrazek 8361x8537 v [673, 1597, 1677, 2622]
+LEGENDA (barva, kryti, text)
+BARVY (skutecna plocha v bodech, pocet, zkratky uvnitr)
+  #fff7e0 1.0    1461671   1589x  
+  #eff5f5 1.0    1343754    182x  
+  #8ee085 1.0     668209   3352x  
+  #e7ffc2 1.0     657985   3314x  
+  #6e6edd 1.0      72197   1418x  
+  #c1d5d7 1.0      72025     11x  
+  #ffbb99 1.0      39745    734x  
+  #9cfcc4 1.0      35685    492x  
+  #e699ff 1.0      28700    174x  
+  #000000 1.0      26254   2987x  
+  #ff0000 1.0      17300     80x  
+  #ffccff 1.0      17288    367x  
+  #e0896c 1.0      16971     72x  
+  #ff8a99 1.0      15954    283x  
+  #bed2a2 1.0      13663    418x  
+  #99e6ff 1.0      11922    870x  
+  #ddff57 1.0      10716    206x  
+  #ffcc33 1.0      10271   1186x  
+  #ffff00 1.0       8825    747x  
+  #c59877 1.0       5734     26x  
+  #ffff7f 1.0       3965    630x  
+  #bfbfbf 1.0       3897     36x  
+  #c9a082 1.0       3598     32x  
+  #ffaa00 1.0       2876     17x  
+  #a3938f 1.0       2840     24x  
+  #79a6d2 1.0       2584     38x  
+  #ffb3ff 1.0       2220     26x  
+  #bb99ff 1.0       2208     58x  
+  #b3ffb9 1.0       1876     12x  
+  #e0ffb3 1.0       1362      8x  
+  #ff7083 1.0       1359     13x  
+  #ffff70 1.0       1046     20x  
+  #bababa 1.0        980      5x  
+  #ff571a 1.0        935      6x  
+  #ff884d 1.0        779      4x  
+  #002408 1.0         93   4755x  
+ZKRATKY 
+BILE CARY sirka: 0.48:610
+TEXTY S MERITKEM A NADPISY 

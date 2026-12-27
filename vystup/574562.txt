@@ -1,0 +1,47 @@
+### 574562 list 3572 x 2526, stran 1, vyplni 48504, textu 794, bilych car 2824, obrazku 1
+  obrazek 371x437 v [2962, 1721, 3051, 1826]
+LEGENDA (barva, kryti, text)
+  #ffe5cc 1.0 9x [508,1402] Volovka
+  #cccccc 1.0 1x [568,1391] Volovka
+  #cccccc 1.0 1x [1220,1736] 9HVHOLFHQDG0HWXMt
+  #f0ffd1 1.0 3x [1227,1750] 9HVHOLFHQDG0HWXMt
+  #80b46e 1.0 24x [1263,1759] 9HVHOLFHQDG0HWXMt
+  #c4feb3 1.0 10x [1357,1760] 9HVHOLFHQDG0HWXMt
+  #afffff 1.0 1x [1381,1749] 9HVHOLFHQDG0HWXMt
+  #ffe5cc 1.0 19x [1769,624] 9HONi-HVHQLFH
+  #000000 1.0 3x [1769,631] 9HONi-HVHQLFH
+  #ff8080 1.0 7x [1801,632] 9HONi-HVHQLFH
+  #99cc00 1.0 2x [1814,645] 9HONi-HVHQLFH
+  #808080 1.0 1x [3075,2064] 3/2&+<Ò=(01Ë&+5(=(59EDUHYQRVWGOHIXQNþQtKRY\XåLWt
+BARVY (skutecna plocha v bodech, pocet, zkratky uvnitr)
+  #ffe5cc 1.0    2194615   9815x  NZ:100, R02/1:3, K43:2, DS:1, R03/1:1
+  #afffff 1.0    1076145   1918x  W:10
+  #80b46e 1.0     476091   3564x  NL:37
+  #ffff7f 1.0     172545    505x  NSrs:5, K56:1
+  #c4feb3 1.0     159179   2754x  NP:18, K44:1, K82/1:1
+  #ff8080 1.0     113652   9169x  BV:21, Z18:1, Z1:1, Z77/1:1, Z73/1:1, Z76/1:1
+  #bebebe 1.0     100228    961x  
+  #99cc00 1.0      93191   2931x  ZP:28, R01/1:1, OV:1
+  #f0ffd1 1.0      69010    626x  NSzp:8, K83/1:1
+  #cccccc 1.0      58947   4339x  DS:8, Z61:1
+  #b2b2b2 1.0      44973    653x  VL:9, Z7:2
+  #ffcc33 1.0      44947    635x  RH:8, Z62:1, Z64:1, Z65:1, Z66a:1
+  #339900 1.0      30803    626x  ZS:17
+  #000000 1.0      28658   1983x  
+  #f0d796 1.0      15951     53x  
+  #ff00ff 1.0      11260    369x  OV:3, Z58:1
+  #996600 1.0       8597    247x  VZ:4
+  #999999 1.0       8313    731x  
+  #ff9900 1.0       8004    193x  RI:3
+  #7f7f7f 1.0       5454     75x  
+  #ffff00 1.0       5021     57x  OS:2
+  #99997f 1.0       4761    256x  Z51:1, P50:1, VX:1
+  #e5e5e5 1.0       3587    549x  PV:4
+  #00b266 1.0       3526    124x  ZV:6
+  #e59999 1.0       3422    103x  SV:2
+  #cc0000 1.0       2026     94x  BH:1, BV:1
+  #66cc99 1.0       1460     20x  OH:1
+  #808080 1.0        289      4x  
+ZKRATKY NZ:155, BV:113, NL:65, ZP:56, NP:33, ZS:31, DS:25, VL:18, W:18, RH:17, OV:14, NSzp:11, PV:10, ZV:8, VZ:6, NSrs:6, TI:4, SV:4, RI:4, OS:3, BH:3, VX:3, OH:2, K44:2, Z7:2, K43:2, K46:2, P35:2, A:2, B:2, C:2, Z41:1, Z32:1, Z54:1, K55:1, K56:1, Z57:1, Z58:1, Z59:1, Z60:1, Z61:1, Z62:1, Z64:1, Z65:1, K47:1, Z29:1, Z15:1, Z2:1, Z18:1, Z48:1, Z51:1, P50:1, Z52:1, Z67:1, Z4:1, Z40:1, Z37:1, Z1:1, Z63:1, Z22:1, Z24:1, Z66a:1, K45:1, Z21a:1, Z21b:1, P36:1, Z70a:1, H087:1, N:1, Z42:1
+BILE CARY sirka: 0.72:2824
+TEXTY S MERITKEM A NADPISY 1: 5000
