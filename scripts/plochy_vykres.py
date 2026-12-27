@@ -588,6 +588,8 @@ def podle_mrizky(V, P, zakl, sirky):
             r = M.R[u]
             for g in plochy(sjednot(G[ii])):
                 c = cary[TC.query(g, predicate='intersects')]; F = [x for x in shapely.get_parts(shapely.polygonize([shapely.unary_union([g.boundary, *shapely.intersection(c, g)])])) if g.contains(x.representative_point())] if len(c) else [g]; por, k = P[ii[0]][0], KU[u]; nc += 1
+                if sum(f.area for f in F) < .9999 * g.area:      # skoro rovnoběžné čáry: kus, který se nepodařilo složit, nesmí vypadnout
+                    F += [x for x in plochy(g.difference(sjednot(F))) if x.area > .01]
                 for f in F:
                     q = f.intersection(r); d = [x for x in plochy(f.difference(r)) if chybi(u, x)]; c_, v = M.dukaz(u, f)
                     if d and q.area > .3 * D * D and v >= .8:
